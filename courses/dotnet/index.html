@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>.NET From Zero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: a calm, exact course you return to daily
+   IDEA a metro map: the route from zero to interview-ready, one station per lesson, one line colour per week
+   PICTURE the full route drawn large at the top; stations fill in as lessons are completed
+   COLOUR white ground, .NET purple as the dominant field, week line colours, coral accent for traps
+   TYPE Figtree 800 for titles, Figtree for text, JetBrains Mono for code
+   LAYOUT laptop: purple title strip, map full width, next-up and week list below; phone: title, map, next-up, list */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#100d18);--ink:light-dark(#17131f,#ecebf3);--mute:light-dark(#5d5870,#a8a3bb);--line:light-dark(#e6e2ef,#2a2638);--soft:light-dark(#f4f1fc,#1a1626);--pur:light-dark(#512bd4,#8f72ff);--purd:light-dark(#3d1fa8,#b6a3ff);--acc:light-dark(#e8432a,#ff7a5c);--ok:light-dark(#00875a,#39c98d);--code:light-dark(#f7f5fc,#161320);--cm:light-dark(#6b7280,#8b8fa3);--st:light-dark(#0b7a54,#7fd8a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Figtree,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--pur)}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{background:#512bd4;color:#fff;padding:22px max(5vw,16px) 0}
+.top h1{margin:0;font-weight:800;font-size:clamp(32px,5vw,48px);line-height:1.05;letter-spacing:-.02em;text-wrap:balance}
+.toprow{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between;max-width:1240px;margin:0 auto}
+.sub{margin:6px 0 0;max-width:60ch;color:#e4dcff}
+.stats{display:flex;gap:24px;flex-wrap:wrap}
+.stat b{display:block;font-size:28px;font-weight:800;line-height:1.1}
+.stat span{font-size:14px;color:#e4dcff}
+nav{display:flex;gap:4px;overflow-x:auto;max-width:1240px;margin:18px auto 0}
+nav a{flex:none;color:#fff;text-decoration:none;padding:12px 16px;border-radius:10px 10px 0 0;font-weight:600;min-height:44px}
+nav a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(5vw,16px) 64px}
+.fig{position:relative;width:100%}
+.fig svg{display:block;width:100%;height:100%}
+.fig text{font:600 14px Figtree,sans-serif}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:20px}
+.next h2{margin:4px 0 8px;font-size:24px;line-height:1.2}
+.lbl{font-size:14px;color:var(--mute);font-weight:600}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--pur);background:var(--pur);color:#fff;font-weight:700;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--pur)}
+.btn.small{min-height:36px;padding:6px 12px;font-size:14px}
+.weeks{display:grid;gap:18px;margin-top:28px}
+.week h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:10px}
+.dot{width:14px;height:14px;border-radius:50%;flex:none}
+.week ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.week li a{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;text-decoration:none;color:var(--ink);min-height:44px}
+.week li a:hover{border-color:var(--pur)}
+.chk{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-size:13px;color:#fff}
+.chk.on{background:var(--ok);border-color:var(--ok)}
+.search{width:100%;max-width:420px;font:16px Figtree,sans-serif;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.lesson h1{font-size:clamp(30px,4.4vw,44px);line-height:1.08;letter-spacing:-.02em;margin:6px 0 10px;text-wrap:balance}
+.why{font-size:18px;color:var(--mute);max-width:70ch;margin:0 0 24px}
+.box{border-radius:14px;padding:20px;border:1px solid var(--line)}
+.box h2{font-size:18px;margin:0 0 8px}
+.eli5{background:color-mix(in srgb,var(--pur) 9%,var(--bg));border-color:color-mix(in srgb,var(--pur) 30%,var(--bg))}
+.eli5 p{font-size:17px;margin:0}
+.sr ul,.sr ol{padding-left:20px;margin:8px 0}
+.sr li{margin:4px 0}
+.sr p{margin:8px 0}
+code{font:14px 'JetBrains Mono',ui-monospace,monospace;background:var(--code);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.codes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;margin:24px 0}
+.cblock{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--code)}
+.chead{display:flex;justify-content:space-between;align-items:center;padding:8px 8px 8px 14px;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
+pre{margin:0;padding:14px;overflow-x:auto;font:13.5px/1.55 'JetBrains Mono',ui-monospace,monospace;tab-size:4}
+pre .c{color:var(--cm)}
+pre .s{color:var(--st)}
+.say{background:#512bd4;color:#fff;border:0}
+.say p{font-size:17px;margin:0 0 12px}
+.say .btn{background:#fff;color:#512bd4;border-color:#fff}
+.trap{border-color:color-mix(in srgb,var(--acc) 45%,var(--bg));background:color-mix(in srgb,var(--acc) 8%,var(--bg))}
+.trap h2{color:var(--acc)}
+.stackgap{display:grid;gap:16px;margin:16px 0}
+.quiz .q{padding:14px 0;border-top:1px solid var(--line)}
+.quiz .q:first-of-type{border-top:0}
+.quiz .qt{font-weight:700;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;padding:10px 14px;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.opt:hover{border-color:var(--pur)}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opt.wrong{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 10%,var(--bg))}
+.fb{margin:8px 0 0;font-size:15px}
+.lfoot{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.tblw{overflow-x:auto;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-size:14px}
+td:first-child{font-weight:700}
+.card{min-height:260px;display:grid;align-content:center;gap:14px;text-align:center;padding:32px;border-radius:18px;background:var(--soft);border:1px solid var(--line)}
+.card .qtext{font-size:clamp(20px,2.6vw,26px);font-weight:700;line-height:1.3;text-wrap:balance}
+.card .ans{font-size:17px;text-align:left;max-width:70ch;margin:0 auto}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:var(--bg);color:var(--ink);padding:8px 14px;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--pur);color:#fff}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.plan .panel h3{margin:0 0 4px;font-size:18px;display:flex;gap:10px;align-items:center}
+.plan ul{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.plan li a{color:var(--ink)}
+.build{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:flex-start}
+.build input,.plan input{width:20px;height:20px;margin-top:3px;flex:none;accent-color:var(--ok)}
+textarea{width:100%;min-height:80px;font:14px 'JetBrains Mono',monospace;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.vpart{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding:18px 0;border-top:1px solid var(--line)}
+.vnum{width:44px;height:44px;border-radius:50%;background:#512bd4;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.vpart h3{margin:0 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips a{font-size:14px;padding:4px 10px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--ink)}
+.note{font-size:14px;color:var(--mute)}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.meters{display:grid;gap:8px;margin-top:10px}
+.meter{display:grid;grid-template-columns:4.6em minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px}
+.meter .bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden}
+.meter .bar i{display:block;height:100%;border-radius:5px}
+.meter .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chk.on{font-weight:800}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+.pulse{transform-box:fill-box;transform-origin:center;animation:ring 1.6s ease-out infinite}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none;opacity:0}}
+@media(max-width:860px){.codes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}.stats{gap:16px}.stat b{font-size:22px}table{font-size:13px}th,td{padding:6px 8px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;border:0;padding:3px 8px}.stack td::before{content:attr(data-l);font-weight:600;color:var(--mute)}.card{padding:20px}}
+</style>
+<link rel="stylesheet" href="../../shared/family.css">
+<script src="../../shared/family.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="toprow">
+    <div>
+      <h1>Learn .NET from zero</h1>
+      <p class="sub">C#, ASP.NET Core, EF Core, testing, messaging and deployment, taught for a Node.js developer. Every lesson: like you're five, like a senior engineer, Node next to C#, and an interview line.</p>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <nav id="nav">
+    <a href="#route">Route</a>
+    <a href="#plan">8-week plan</a>
+    <a href="#mapping">Node → .NET</a>
+    <a href="#practice">Practice</a>
+    <a href="#video">Roadmap video</a>
+  </nav>
+</header>
+<main class="wrap" id="view"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const LESSONS = [
+{
+id:'setup', w:1, t:'How .NET works, and your first program',
+why:'Before writing C#, know what actually runs your code. It is the first thing interviewers check when you say you are new to .NET.',
+eli5:'Node is one kitchen where your JavaScript gets cooked the moment it arrives. .NET is a two-step kitchen: first your C# recipe is translated into a universal recipe card (IL), then a chef (the CLR) reads the card and cooks it very fast for your exact stove (JIT).',
+sr:`<p><b>.NET</b> is the platform: a runtime (the <b>CLR</b>), a huge standard library (the BCL), and the <b>SDK</b> with the <code>dotnet</code> command. <b>C#</b> is the main language on it.</p>
+<ul><li><b>Compile:</b> <code>dotnet build</code> turns C# into <b>IL</b> (intermediate language) inside a <code>.dll</code>.</li>
+<li><b>Run:</b> the CLR loads the dll and the <b>JIT</b> compiler turns IL into machine code as methods are first called. Tiered compilation re-optimises hot methods later.</li>
+<li><b>Native AOT</b> can compile everything ahead of time for fast start-up (good for small services and serverless).</li>
+<li><b>Project files:</b> <code>.csproj</code> is your <code>package.json</code>; a <code>.sln</code>/<code>.slnx</code> groups several projects; packages come from <b>NuGet</b>.</li>
+<li><b>Versions:</b> use <b>.NET 10</b>, the current long-term support (LTS) release. Most companies run LTS versions.</li></ul>
+<p>Unlike Node, C# is <b>statically typed and compiled</b>: many mistakes are caught at build time, not at runtime.</p>`,
+ts:`// Node: run the file directly
+// npm init -y
+// npm install zod
+// node index.js
+console.log("Hello from Node");`,
+cs:`// .NET: create, build and run a project
+// dotnet new console -n HelloDotnet
+// cd HelloDotnet
+// dotnet add package Humanizer
+// dotnet run
+
+// Program.cs (top-level statements: no Main needed)
+Console.WriteLine("Hello from .NET");
+
+string name = "Dipansh";
+int years = 5;
+Console.WriteLine($"{name} has almost {years} years of experience");`,
+say:'C# compiles to IL in a dll. At runtime the CLR loads it and the JIT compiles IL to native machine code, with tiered compilation re-optimising hot paths. The SDK gives me the dotnet CLI, csproj is like package.json, and packages come from NuGet. I use .NET 10, the current LTS.',
+trap:'Saying "C# is interpreted like JavaScript". It is compiled twice: to IL at build time, then to machine code by the JIT at runtime.',
+tryit:'Install the .NET 10 SDK, run <code>dotnet --info</code>, then <code>dotnet new console</code>, change the message, and run it. Open the .csproj and compare it with a package.json.',
+iq:'What happens between writing C# and the code running on the CPU?',
+quiz:[
+['What does dotnet build produce?',['Machine code only','IL inside a .dll','JavaScript','A Docker image'],1,'Build produces IL in an assembly (.dll). The JIT turns it into machine code at runtime.'],
+['Which file is the closest equivalent of package.json?',['Program.cs','appsettings.json','.csproj','.sln'],2,'The .csproj lists the target framework and NuGet package references.']
+]},
+{
+id:'basics', w:1, t:'C# basics: types, variables, strings, control flow',
+why:'You will read and write this every minute. The goal is to make C# syntax automatic, so in interviews you think about the problem, not the semicolons.',
+eli5:'In JavaScript a box can hold anything: a toy today, a sandwich tomorrow. In C# every box has a label printed on it ("only numbers"), and the compiler refuses to put the wrong thing in. That feels strict at first, but it stops a lot of mistakes.',
+sr:`<ul><li><b>Built-in types:</b> <code>int</code>, <code>long</code>, <code>double</code>, <code>decimal</code> (use for money), <code>bool</code>, <code>char</code>, <code>string</code>, <code>DateTime</code>/<code>DateTimeOffset</code>, <code>Guid</code>.</li>
+<li><b>var</b> is still statically typed: the compiler infers the type once and it never changes.</li>
+<li><b>Strings</b> are immutable. Use interpolation <code>$"..."</code>; use <code>StringBuilder</code> when building strings in a loop.</li>
+<li><b>Control flow</b> is like JS: <code>if</code>, <code>for</code>, <code>foreach</code>, <code>while</code>, plus <b>switch expressions</b> and <b>pattern matching</b>, which you will use a lot.</li>
+<li><b>Methods</b> declare parameter and return types. Optional parameters and named arguments exist.</li></ul>
+<p>Money tip from your payments work: C# has <code>decimal</code>, a base-10 type, so <code>0.1m + 0.2m == 0.3m</code> is true. Many teams still store minor units as <code>long</code>.</p>`,
+ts:`function fee(amount: number, method: "bank" | "card"): number {
+  if (amount <= 0) {
+    throw new Error("Amount must be positive");
+  }
+  const rate = method === "card" ? 0.025 : 0.01;
+  return amount * rate;
+}
+
+const methods = ["bank", "card"];
+for (const m of methods) {
+  console.log(m);
+}`,
+cs:`static decimal Fee(decimal amount, string method)
+{
+    if (amount <= 0)
+    {
+        throw new ArgumentException("Amount must be positive");
+    }
+
+    decimal rate = method switch
+    {
+        "card" => 0.025m,
+        "bank" => 0.01m,
+        _ => throw new ArgumentException("Unknown method")
+    };
+
+    return amount * rate;
+}
+
+string[] methods = ["bank", "card"];   // collection expression
+foreach (var m in methods)
+{
+    Console.WriteLine(m);
+}`,
+say:'C# is statically typed. var only infers the type at compile time, so it is still strongly typed. For money I use decimal or integer minor units, never double. Strings are immutable, so in loops I use StringBuilder.',
+trap:'Thinking var makes a variable dynamic like JavaScript let. It does not. The type is fixed at compile time. (C# does have dynamic, but you almost never use it.)',
+tryit:'Write a method <code>Commission(long amountInFils, int percent)</code> that returns the commission in fils, and a switch expression that maps a status string to a message.',
+iq:'Is var in C# dynamically typed? Which type would you use for money?',
+quiz:[
+['var total = 10; then total = "ten"; What happens?',['It works','Compile error','Runtime error','total becomes object'],1,'var infers int at compile time, so assigning a string is a compile error.'],
+['Which type is base-10 and safe for currency maths?',['double','float','decimal','int'],2,'decimal is a base-10 type, so 0.1m + 0.2m equals exactly 0.3m.']
+]},
+{
+id:'valueref', w:1, t:'Value types vs reference types',
+why:'A classic .NET interview question that also explains many bugs (a copy where you expected a shared object, or the other way round).',
+eli5:'A value type is like giving your friend a photocopy of your drawing: if they scribble on it, your drawing is safe. A reference type is like giving your friend the address of your house: if they paint the door, you see the change too.',
+sr:`<ul><li><b>Value types</b> (<code>struct</code>, <code>int</code>, <code>bool</code>, <code>decimal</code>, <code>DateTime</code>, enums): the variable holds the data itself. Assigning <b>copies</b> it.</li>
+<li><b>Reference types</b> (<code>class</code>, <code>string</code>, arrays, delegates): the variable holds a <b>reference</b> to an object on the managed heap. Assigning copies the reference, so both point at the same object.</li>
+<li>"Value types live on the stack" is only partly true. Locals usually do, but a struct field inside a class lives on the heap with that object. The precise answer is that value types are stored <b>inline</b> wherever they are declared.</li>
+<li><b>Boxing:</b> putting a value type into an <code>object</code> or interface variable copies it onto the heap. It costs an allocation, so avoid it in hot loops.</li>
+<li><b>ref / out / in</b> pass a variable by reference. <code>out</code> is common in <code>TryParse</code>-style methods.</li>
+<li><code>string</code> is a reference type but behaves like a value because it is immutable.</li></ul>`,
+ts:`// JS: primitives copy, objects share
+let a = 5;
+let b = a;
+b = 10;            // a is still 5
+
+const p1 = { amount: 100 };
+const p2 = p1;
+p2.amount = 200;   // p1.amount is now 200`,
+cs:`public struct MoneyStruct { public long Amount; }
+public class MoneyClass { public long Amount; }
+
+var s1 = new MoneyStruct { Amount = 100 };
+var s2 = s1;          // full copy
+s2.Amount = 200;      // s1.Amount is still 100
+
+var c1 = new MoneyClass { Amount = 100 };
+var c2 = c1;          // same object
+c2.Amount = 200;      // c1.Amount is now 200
+
+// out parameter, the TryParse pattern
+if (int.TryParse("42", out int parsed))
+{
+    Console.WriteLine(parsed);
+}`,
+say:'Value types like structs and ints hold their data directly, and assignment copies them. Reference types like classes hold a reference to a heap object, so assignment shares it. Value types are stored inline where they are declared, so a struct field in a class is on the heap. Converting a value type to object is boxing, which allocates.',
+trap:'Answering "structs are always on the stack". Say "stored inline: usually the stack for locals, but inside the object when it is a field".',
+tryit:'Create a struct and a class with the same fields. Pass each into a method that changes a field. Print both afterwards and explain the difference out loud.',
+iq:'What is the difference between a struct and a class? What is boxing?',
+quiz:[
+['s2 = s1 where s1 is a struct; you change s2.Amount. What happens to s1?',['It changes too','It is unchanged','Compile error','It becomes null'],1,'Structs are copied on assignment.'],
+['What is boxing?',['Wrapping a class in a struct','Copying a value type to the heap as an object','Compressing a string','Casting int to long'],1,'Boxing allocates a heap object holding a copy of the value.']
+]},
+{
+id:'nullable', w:1, t:'Null safety: nullable types and ?? operators',
+why:'Null bugs are the most common crash in any language. Modern C# makes the compiler warn you about them, and interviewers expect you to use it.',
+eli5:'Imagine every lunchbox could secretly be empty. Nullable types put a sticker on the boxes that might be empty ("maybe empty: check first"). Boxes without the sticker are promised to have food.',
+sr:`<ul><li><b>Nullable value types:</b> <code>int?</code> means "an int or null" (it is <code>Nullable&lt;int&gt;</code>).</li>
+<li><b>Nullable reference types (NRT):</b> switched on in new projects with <code>&lt;Nullable&gt;enable&lt;/Nullable&gt;</code>. Then <code>string</code> means "never null" and <code>string?</code> means "might be null". The compiler warns when you might dereference null.</li>
+<li>Operators you already know from TS: <code>?.</code> (null-conditional), <code>??</code> (null-coalescing), <code>??=</code>.</li>
+<li><code>!</code> is the <b>null-forgiving</b> operator: it silences the warning. Use it rarely; each one is a promise you have to keep.</li>
+<li><code>required</code> properties force callers to set them when creating the object.</li>
+<li>Pattern: <code>if (order is null) return Results.NotFound();</code></li></ul>
+<p>Warnings are not errors by default. Many teams add <code>&lt;WarningsAsErrors&gt;nullable&lt;/WarningsAsErrors&gt;</code>.</p>`,
+ts:`interface Customer {
+  email?: string;
+}
+
+function emailOrDefault(c: Customer | null): string {
+  return c?.email ?? "unknown@example.com";
+}`,
+cs:`public class Customer
+{
+    public required string Name { get; init; }
+    public string? Email { get; set; }   // may be null
+}
+
+static string EmailOrDefault(Customer? customer)
+{
+    return customer?.Email ?? "unknown@example.com";
+}
+
+Customer? found = null;
+if (found is null)
+{
+    Console.WriteLine("Not found");
+}`,
+say:'With nullable reference types enabled, string means non-null and string? means it may be null, and the compiler warns me before I dereference something that might be null. I use ?. and ?? like in TypeScript, the required modifier for mandatory properties, and I avoid the ! operator except where I can prove it is safe.',
+trap:'Sprinkling ! everywhere to silence warnings. It hides exactly the bugs the feature exists to catch.',
+tryit:'Turn on Nullable in a console project. Write a method returning <code>Customer?</code> from a list, call <code>.Name</code> on the result, read the warning, then fix it properly.',
+iq:'What are nullable reference types and what does the ! operator do?',
+quiz:[
+['With NRT enabled, what does string? mean?',['A nullable string','A dynamic string','An optional parameter','A string that is never empty'],0,'The ? marks that the reference may be null.'],
+['What does the null-forgiving operator ! do at runtime?',['Throws if null','Nothing, it only silences the compiler','Converts null to empty string','Logs a warning'],1,'It is compile-time only. If the value is null you still get a NullReferenceException.']
+]},
+{
+id:'oop', w:1, t:'OOP in C#: classes, properties, interfaces, inheritance',
+why:'.NET code is built from classes and interfaces, and dependency injection depends on interfaces. Interviewers ask about OOP and SOLID far more in .NET roles than in Node roles.',
+eli5:'An interface is a job description: "a payment gateway must be able to Charge and Refund". A class is a real worker who does that job. Lean and N-Genius are two different workers with the same job description, so the boss (your code) can use either one.',
+sr:`<ul><li><b>Properties</b> (<code>public string Name { get; set; }</code>) replace public fields. They can have <code>init</code> (set only on creation) and private setters.</li>
+<li><b>Constructors</b> set things up. <b>Primary constructors</b> (<code>class OrderService(AppDbContext db)</code>) are common in modern DI code.</li>
+<li><b>Access modifiers:</b> <code>public</code>, <code>private</code> (the default for members), <code>protected</code>, <code>internal</code> (same assembly), plus <code>protected internal</code> and <code>private protected</code>.</li>
+<li><b>Interface vs abstract class:</b> an interface is a contract (a class can implement many). An abstract class can hold shared state and code, but a class inherits only one.</li>
+<li><b>virtual / override</b> enable polymorphism. <code>sealed</code> stops inheritance.</li>
+<li><b>static</b> members belong to the type, not an instance.</li>
+<li><b>SOLID</b>: your GatewayResolver is a textbook <b>Open/Closed</b> plus <b>Dependency Inversion</b> example.</li></ul>`,
+ts:`interface PaymentGateway {
+  charge(amountMinor: number): Promise<string>;
+}
+
+class LeanGateway implements PaymentGateway {
+  constructor(private readonly apiKey: string) {}
+
+  async charge(amountMinor: number): Promise<string> {
+    return "lean_txn_123";
+  }
+}`,
+cs:`public interface IPaymentGateway
+{
+    string Name { get; }
+    Task<string> ChargeAsync(long amountMinor);
+}
+
+public class LeanGateway(string apiKey) : IPaymentGateway
+{
+    public string Name => "lean";
+
+    public Task<string> ChargeAsync(long amountMinor)
+    {
+        // call Lean's API with apiKey...
+        return Task.FromResult("lean_txn_123");
+    }
+}
+
+public abstract class GatewayBase : IPaymentGateway
+{
+    public abstract string Name { get; }
+    public abstract Task<string> ChargeAsync(long amountMinor);
+
+    protected void Log(string message) => Console.WriteLine($"[{Name}] {message}");
+}`,
+say:'I code against interfaces, like IPaymentGateway, so implementations can be swapped and tested. An interface is a contract and a class can implement many. An abstract class can share code and state but allows single inheritance. In KanzPay I used this adapter pattern so adding a provider did not change the business logic: that is open/closed and dependency inversion.',
+trap:'Using an abstract class just to share one helper method. Prefer composition (inject a helper) and keep inheritance shallow.',
+tryit:'Write <code>IPaymentGateway</code> with two implementations and a <code>GatewayResolver</code> that picks one by name from a <code>Dictionary&lt;string, IPaymentGateway&gt;</code>.',
+iq:'Interface vs abstract class: when would you use each?',
+quiz:[
+['How many classes can a C# class inherit from?',['Any number','One','Two','None'],1,'Single class inheritance, but it can implement many interfaces.'],
+['What does internal mean?',['Visible to subclasses','Visible inside the same assembly','Visible only inside the class','Visible everywhere'],1,'internal is visible within the same assembly (project).']
+]},
+{
+id:'records', w:1, t:'Records, immutability and pattern matching',
+why:'Records are the modern way to write DTOs, events and value objects in C#. You will see them in every ASP.NET Core codebase.',
+eli5:'A record is like a receipt. Once it is printed you do not erase it: if something changes, you print a new receipt. Two receipts with the same items and prices count as equal.',
+sr:`<ul><li><code>public record PaymentCaptured(Guid PaymentId, long AmountMinor);</code> gives you properties, a constructor, <b>value equality</b>, <code>ToString</code> and deconstruction in one line.</li>
+<li><b>Value equality:</b> two records with the same values are <code>==</code>. Two class instances are equal only if they are the same object (unless you override Equals).</li>
+<li><b>Non-destructive mutation:</b> <code>var updated = old with { Status = "PAID" };</code> creates a copy.</li>
+<li><code>record struct</code> is the value-type version.</li>
+<li><b>Pattern matching</b> pairs well with records: property patterns, relational patterns and switch expressions.</li></ul>
+<p>Use records for DTOs, API requests and responses, messages and events. Use classes for EF Core entities, because those have identity and are tracked and changed.</p>`,
+ts:`type PaymentStatus = "PENDING" | "PAID" | "FAILED";
+
+interface Payment {
+  readonly id: string;
+  readonly status: PaymentStatus;
+  readonly amountMinor: number;
+}
+
+const paid = { ...payment, status: "PAID" };`,
+cs:`public enum PaymentStatus { Pending, Paid, Failed }
+
+public record Payment(Guid Id, PaymentStatus Status, long AmountMinor);
+
+var payment = new Payment(Guid.NewGuid(), PaymentStatus.Pending, 15075);
+var paid = payment with { Status = PaymentStatus.Paid };
+
+string Describe(Payment p) => p switch
+{
+    { Status: PaymentStatus.Paid, AmountMinor: > 100_000 } => "Large payment received",
+    { Status: PaymentStatus.Paid } => "Payment received",
+    { Status: PaymentStatus.Failed } => "Payment failed",
+    _ => "Waiting"
+};`,
+say:'Records give value equality, immutability by default and non-destructive mutation with the with expression. I use them for DTOs, requests and domain events, and classes for EF Core entities that have identity and change over time. Pattern matching with switch expressions keeps branching on state readable.',
+trap:'Using records for EF Core entities. Value equality and immutability fight with change tracking, so entities should be classes.',
+tryit:'Model <code>OrderPlaced</code>, <code>OrderPaid</code>, <code>OrderCancelled</code> as records and write a switch expression that returns the next allowed status.',
+iq:'What is the difference between a record and a class?',
+quiz:[
+['Two records with the same property values compared with ==?',['false','true','Compile error','Depends on hash'],1,'Records use value equality.'],
+['What does with do on a record?',['Mutates it in place','Creates a modified copy','Deletes properties','Locks it'],1,'It is non-destructive: it returns a new record.']
+]},
+{
+id:'collections', w:2, t:'Collections and generics',
+why:'Arrays, lists and maps are in every coding round. In .NET interviews you are expected to pick the right collection and know its cost.',
+eli5:'A List is a row of numbered lockers. A Dictionary is a wall of lockers with name tags, so you find "Riya" instantly. A HashSet is a guest list: it only tells you whether someone is on it, and nobody appears twice.',
+sr:`<ul><li><code>List&lt;T&gt;</code>: like a JS array. Index O(1), add at end amortised O(1), Contains O(n).</li>
+<li><code>Dictionary&lt;TKey,TValue&gt;</code>: like a JS Map. Lookup O(1) average. Use <code>TryGetValue</code> instead of checking then reading.</li>
+<li><code>HashSet&lt;T&gt;</code>: unique items, O(1) Contains.</li>
+<li><code>Queue&lt;T&gt;</code>, <code>Stack&lt;T&gt;</code>, <code>PriorityQueue&lt;TElement,TPriority&gt;</code> for BFS, DFS and top-K problems.</li>
+<li><b>Generics</b> keep types: <code>List&lt;Order&gt;</code>. You write your own with <code>&lt;T&gt;</code> and add constraints: <code>where T : class</code>, <code>where T : IEntity</code>, <code>where T : new()</code>.</li>
+<li>Expose read-only views: return <code>IReadOnlyList&lt;T&gt;</code> from methods.</li>
+<li>Thread-safe versions: <code>ConcurrentDictionary</code>, <code>ConcurrentQueue</code>.</li></ul>
+<p>Unlike Java, .NET generics are kept at runtime, so <code>List&lt;int&gt;</code> stores ints without boxing.</p>`,
+ts:`const counts = new Map<string, number>();
+for (const word of words) {
+  const current = counts.get(word) ?? 0;
+  counts.set(word, current + 1);
+}
+
+const seen = new Set<number>();
+seen.add(5);
+console.log(seen.has(5));`,
+cs:`var counts = new Dictionary<string, int>();
+foreach (var word in words)
+{
+    counts.TryGetValue(word, out int current);  // 0 if missing
+    counts[word] = current + 1;
+}
+
+var seen = new HashSet<int>();
+seen.Add(5);
+Console.WriteLine(seen.Contains(5));
+
+// A generic method with a constraint
+public interface IEntity { Guid Id { get; } }
+
+static T FindById<T>(IEnumerable<T> items, Guid id) where T : IEntity
+{
+    foreach (var item in items)
+    {
+        if (item.Id == id)
+        {
+            return item;
+        }
+    }
+    throw new KeyNotFoundException();
+}`,
+say:'For lookups by key I use Dictionary with TryGetValue, O(1) on average. For uniqueness checks HashSet. List for ordered data with index access. Generics keep type safety without boxing because .NET keeps generic types at runtime, and constraints like where T : IEntity let generic code call members safely.',
+trap:'Calling list.Contains inside a loop (O(n²)). Convert to a HashSet first.',
+tryit:'Solve Two Sum in C# with a Dictionary, then "first non-repeating character" with a Dictionary of counts. Say the time complexity out loud.',
+iq:'Which collection would you use for fast lookups by key, and what is its complexity?',
+quiz:[
+['Average complexity of Dictionary lookup?',['O(n)','O(log n)','O(1)','O(n log n)'],2,'Hash-based lookup is O(1) on average.'],
+['What does where T : IEntity do?',['Makes T nullable','Restricts T to types that implement IEntity','Creates an IEntity','Nothing at runtime'],1,'It is a generic constraint, so you can use IEntity members on T.']
+]},
+{
+id:'linq', w:2, t:'LINQ and deferred execution',
+why:'LINQ is used everywhere in .NET, including EF Core queries. Deferred execution and IEnumerable vs IQueryable are top interview questions.',
+eli5:'LINQ is like writing a shopping list ("milk, then only the cold ones, then sort by price") without going to the shop yet. Nothing happens until someone actually walks to the shop, and that is when you call ToList or loop over it.',
+sr:`<ul><li>Methods like JS array methods: <code>Where</code> (filter), <code>Select</code> (map), <code>OrderBy</code>, <code>GroupBy</code>, <code>Any</code>, <code>All</code>, <code>First/FirstOrDefault</code>, <code>Sum</code>, <code>Count</code>, <code>Take/Skip</code>.</li>
+<li><b>Deferred execution:</b> most operators only build a pipeline. It runs when enumerated (<code>foreach</code>, <code>ToList</code>, <code>Count</code>). Enumerating twice runs it twice, so materialise with <code>ToList()</code> when you reuse a result.</li>
+<li><b>IEnumerable&lt;T&gt;</b>: runs in memory, in C#.</li>
+<li><b>IQueryable&lt;T&gt;</b>: builds an <b>expression tree</b> that a provider (EF Core) translates into <b>SQL</b>. Filters stay in the database.</li>
+<li>Calling <code>AsEnumerable()</code> or <code>ToList()</code> too early pulls every row into memory and filters in C#. That is a classic performance bug.</li></ul>`,
+ts:`const total = orders
+  .filter(o => o.status === "PAID")
+  .map(o => o.amountMinor)
+  .reduce((sum, a) => sum + a, 0);`,
+cs:`long total = orders
+    .Where(o => o.Status == PaymentStatus.Paid)
+    .Select(o => o.AmountMinor)
+    .Sum();
+
+// Group: revenue per seller, biggest first
+var bySeller = orders
+    .GroupBy(o => o.SellerId)
+    .Select(g => new { SellerId = g.Key, Revenue = g.Sum(o => o.AmountMinor) })
+    .OrderByDescending(x => x.Revenue)
+    .ToList();
+
+// IQueryable: this WHERE runs in PostgreSQL
+var recent = await db.Orders
+    .Where(o => o.CreatedAt > DateTime.UtcNow.AddDays(-7))
+    .ToListAsync();
+
+// Bug: loads the whole table, then filters in memory
+var slow = db.Orders.AsEnumerable().Where(o => o.SellerId == sellerId).ToList();`,
+say:'LINQ is deferred: it builds a query that runs when enumerated, so I materialise with ToList if I reuse it. IEnumerable runs in memory, while IQueryable builds an expression tree that EF Core translates to SQL, so filtering and paging stay in the database. A common bug is calling ToList or AsEnumerable too early and pulling the whole table into memory.',
+trap:'Thinking Where runs immediately. It does nothing until enumeration, and it runs again each time you enumerate.',
+tryit:'Given a list of orders, write LINQ for: total paid amount, top 3 sellers by revenue, and whether any order is over 1,00,000. Then write the same against a DbSet and look at the generated SQL with <code>ToQueryString()</code>.',
+iq:'What is the difference between IEnumerable and IQueryable?',
+quiz:[
+['When does a LINQ Where actually run?',['When it is written','When the result is enumerated','At compile time','Never'],1,'Deferred execution: it runs on enumeration.'],
+['db.Orders.Where(x => x.Total > 100) is IQueryable. Where does the filter run?',['In C# memory','In the database as SQL','In the browser','On a background thread'],1,'EF Core translates the expression tree into a SQL WHERE.']
+]},
+{
+id:'delegates', w:2, t:'Delegates, lambdas, events and extension methods',
+why:'Minimal APIs, LINQ, middleware and DI registration are all built on lambdas and extension methods. Without this, ASP.NET Core code looks like magic.',
+eli5:'A delegate is a phone number for a method. You can hand the number to someone else, and they can call your method later. A lambda is a tiny method you write on the spot, right where you hand over the number.',
+sr:`<ul><li><b>Delegate:</b> a type-safe reference to a method. Built-in ones: <code>Func&lt;T,TResult&gt;</code> (returns a value), <code>Action&lt;T&gt;</code> (returns nothing), <code>Predicate&lt;T&gt;</code>.</li>
+<li><b>Lambda:</b> <code>x =&gt; x * 2</code>, just like arrow functions. They capture variables (closures) like JS.</li>
+<li><b>Events:</b> the <code>event</code> keyword is a delegate with publish/subscribe rules (like Node's EventEmitter). Remember to unsubscribe, or you get memory leaks.</li>
+<li><b>Extension methods:</b> static methods in a static class with <code>this</code> on the first parameter. They look like instance methods: <code>builder.Services.AddDbContext(...)</code> and all of LINQ are extension methods.</li>
+<li><b>Expression trees</b> (<code>Expression&lt;Func&lt;T,bool&gt;&gt;</code>) are lambdas as data, which is how EF Core reads your lambda and writes SQL.</li></ul>`,
+ts:`type Rule = (amount: number) => boolean;
+
+const isLarge: Rule = amount => amount > 100000;
+
+function applyRule(amount: number, rule: Rule): boolean {
+  return rule(amount);
+}`,
+cs:`Func<long, bool> isLarge = amount => amount > 100_000;
+Action<string> log = message => Console.WriteLine(message);
+
+bool ApplyRule(long amount, Func<long, bool> rule) => rule(amount);
+
+// Extension method: adds ToMajorUnits() to long
+public static class MoneyExtensions
+{
+    public static decimal ToMajorUnits(this long minor)
+    {
+        return minor / 100m;
+    }
+}
+
+long fils = 15075;
+Console.WriteLine(fils.ToMajorUnits());   // 150.75
+
+// This is why services.AddX() works: it is an extension on IServiceCollection
+public static class PaymentsRegistration
+{
+    public static IServiceCollection AddPayments(this IServiceCollection services)
+    {
+        services.AddScoped<IPaymentGateway, LeanGateway>();
+        return services;
+    }
+}`,
+say:'A delegate is a type-safe method reference. Func returns a value and Action does not, and lambdas are the short syntax for them, with closures like JavaScript. Extension methods are static methods that appear as instance methods, which is how LINQ and the services.AddX registration pattern work. EF Core reads lambdas as expression trees to generate SQL.',
+trap:'Subscribing to an event from a short-lived object and never unsubscribing. The publisher keeps the subscriber alive.',
+tryit:'Write an extension method <code>AddPayments(this IServiceCollection)</code> and a <code>Func&lt;Order,bool&gt;</code> list of fraud rules, then check an order against all of them with <code>All</code>.',
+iq:'What are Func and Action, and how do extension methods work?',
+quiz:[
+['Func<int, string> means...',['Takes string, returns int','Takes int, returns string','Takes int, returns nothing','Takes nothing'],1,'The last type argument of Func is the return type.'],
+['What makes a method an extension method?',['The extend keyword','A static method in a static class with this on the first parameter','An interface','The partial keyword'],1,'The this modifier on the first parameter of a static method.']
+]},
+{
+id:'exceptions', w:2, t:'Exceptions, using/IDisposable and garbage collection',
+why:'Resource leaks (DB connections, HTTP clients, files) and wrong error handling are common in code reviews and in "how does memory work in .NET?" questions.',
+eli5:'Borrowing a library book: using means "I promise to return it when I am done, even if I trip on the way". The garbage collector is a cleaner who throws away toys nobody is holding any more, checking the newest toys most often.',
+sr:`<ul><li><code>try / catch / finally</code> like JS. Catch <b>specific</b> exceptions, and rethrow with <code>throw;</code> (not <code>throw ex;</code>, which loses the stack trace).</li>
+<li>Use exceptions for exceptional cases. For expected failures (validation, "not found"), many teams return a <b>Result</b> object instead.</li>
+<li><b>IDisposable</b>: types holding unmanaged or expensive resources have <code>Dispose()</code>. <code>using var x = ...;</code> disposes at the end of the scope, even after an exception. Async: <code>IAsyncDisposable</code> with <code>await using</code>.</li>
+<li><b>GC:</b> generational. Gen 0 (new, collected often), Gen 1, Gen 2 (long-lived). Objects of 85 KB or more go to the <b>Large Object Heap</b>. Most objects die young, so Gen 0 collections are cheap.</li>
+<li><b>HttpClient</b>: do not create and dispose one per request (socket exhaustion). Use <code>IHttpClientFactory</code> or typed clients.</li></ul>`,
+ts:`try {
+  await gateway.charge(1000);
+} catch (err) {
+  if (err instanceof TimeoutError) {
+    // retry later
+  }
+  throw err;
+} finally {
+  await client.close();
+}`,
+cs:`public class PaymentDeclinedException(string reason) : Exception(reason);
+
+try
+{
+    await gateway.ChargeAsync(1000);
+}
+catch (TimeoutException)
+{
+    // expected: schedule a retry
+}
+catch (PaymentDeclinedException ex)
+{
+    logger.LogWarning("Declined: {Reason}", ex.Message);
+    throw;   // keeps the original stack trace
+}
+
+// Disposed at the end of the scope, even if an exception is thrown
+await using var connection = new NpgsqlConnection(connectionString);
+await connection.OpenAsync();
+
+// Register once at startup, inject where needed
+builder.Services.AddHttpClient<LeanClient>(client =>
+{
+    client.BaseAddress = new Uri("https://api.example-bank.com");
+    client.Timeout = TimeSpan.FromSeconds(10);
+});`,
+say:'I catch specific exceptions and rethrow with throw; to keep the stack trace. Anything holding a resource implements IDisposable and I wrap it in using or await using so it is released even on errors. The GC is generational: gen 0 is collected often and cheaply, long-lived objects move to gen 2, and big objects go to the large object heap. For outgoing HTTP I use IHttpClientFactory to avoid socket exhaustion.',
+trap:'Writing throw ex; inside a catch. It resets the stack trace. Use throw;.',
+tryit:'Write a typed HttpClient for a fake gateway with a timeout, and a custom exception. Wrap a call in try/catch that handles timeouts differently from declines.',
+iq:'Why should you not create a new HttpClient per request? What does using do?',
+quiz:[
+['Inside catch, which keeps the original stack trace?',['throw ex;','throw;','throw new Exception();','return ex;'],1,'throw; rethrows the same exception without resetting the stack.'],
+['Which GC generation holds brand-new objects?',['Gen 2','Gen 1','Gen 0','LOH'],2,'New objects start in Gen 0, collected most often.']
+]},
+{
+id:'async', w:2, t:'async/await, Task and cancellation',
+why:'The most important C# topic for backend interviews. It looks like JavaScript but runs on a thread pool, and the differences are exactly what they ask about.',
+eli5:'In Node there is one waiter who never waits at a table: he takes an order, moves on, and comes back when the food is ready. In .NET there is a team of waiters (the thread pool). await means "I will not stand here waiting, I will go help others", and any free waiter can finish the job when the food is ready.',
+sr:`<ul><li><code>Task</code> is like a Promise; <code>Task&lt;T&gt;</code> returns a value. <code>await</code> frees the thread while I/O is in progress.</li>
+<li><b>Big difference from Node:</b> .NET has many threads. The code after <code>await</code> can resume on a <b>different thread</b>. CPU work can run in parallel, so shared state needs locks or thread-safe types.</li>
+<li><code>Task.WhenAll</code> is <code>Promise.all</code>; <code>Task.WhenAny</code> is like <code>Promise.race</code>.</li>
+<li><b>Never block</b> on async code with <code>.Result</code> or <code>.Wait()</code>. In ASP.NET Core it causes <b>thread pool starvation</b> under load; in UI apps it can deadlock.</li>
+<li><b>async void</b> only for event handlers: exceptions cannot be awaited or caught by the caller. Use <code>async Task</code>.</li>
+<li><b>CancellationToken</b>: pass it all the way down (EF Core, HttpClient). ASP.NET Core gives you one that fires when the client disconnects.</li>
+<li><code>ConfigureAwait(false)</code> matters mostly in libraries. ASP.NET Core has no synchronization context, so app code usually does not need it.</li>
+<li><code>ValueTask</code> avoids an allocation when results are often available synchronously (for example, a cache hit).</li></ul>`,
+ts:`async function loadDashboard(userId: string) {
+  const [orders, wallet] = await Promise.all([
+    getOrders(userId),
+    getWallet(userId),
+  ]);
+  return { orders, wallet };
+}`,
+cs:`public async Task<Dashboard> LoadDashboardAsync(Guid userId, CancellationToken ct)
+{
+    Task<List<Order>> ordersTask = orderRepo.GetOrdersAsync(userId, ct);
+    Task<Wallet> walletTask = walletRepo.GetWalletAsync(userId, ct);
+
+    await Task.WhenAll(ordersTask, walletTask);
+
+    return new Dashboard(ordersTask.Result, walletTask.Result);  // safe: already completed
+}
+
+// Minimal API: ASP.NET Core injects a token that fires if the client disconnects
+app.MapGet("/dashboard/{userId:guid}", async (Guid userId, DashboardService service, CancellationToken ct) =>
+{
+    var dashboard = await service.LoadDashboardAsync(userId, ct);
+    return Results.Ok(dashboard);
+});
+
+// Do NOT do this in ASP.NET Core:
+// var orders = orderRepo.GetOrdersAsync(userId, ct).Result;   // blocks a thread-pool thread`,
+say:'Task is like a Promise, and await frees the thread during I/O. Unlike Node, .NET uses a thread pool, so continuations can resume on another thread and shared state needs thread safety. I never block with .Result or .Wait because it causes thread pool starvation or deadlocks. I avoid async void, run independent calls with Task.WhenAll, and pass CancellationToken down to EF Core and HttpClient so work stops when the client disconnects.',
+trap:'Calling .Result in a controller "because it was quicker". Under load this starves the thread pool and the whole API slows down.',
+tryit:'Write a method that calls two fake services with <code>Task.Delay</code>, first one after the other, then with <code>Task.WhenAll</code>, and time both with <code>Stopwatch</code>. Add a CancellationToken that cancels after 500 ms.',
+iq:'Why should you never call .Result on a Task in ASP.NET Core? What is the difference from Node\'s event loop?',
+quiz:[
+['Promise.all equivalent in C#?',['Task.Run','Task.WhenAll','Task.WhenAny','Parallel.For'],1,'Task.WhenAll awaits all tasks.'],
+['Main risk of .Result in ASP.NET Core under load?',['Compile error','Thread pool starvation','Memory leak in GC','Lost exceptions'],1,'Blocked threads cannot serve other requests, so the pool starves.'],
+['When is async void acceptable?',['Controller actions','Event handlers','Background services','Never'],1,'Only event handlers, because callers cannot await it or catch its exceptions.']
+]}
+];
+LESSONS.push(
+{
+id:'firstapi', w:3, t:'ASP.NET Core: your first Web API (minimal APIs)',
+why:'This is your Express. After this lesson you can build real endpoints, which is what the job is.',
+eli5:'Program.cs is the reception desk of a hotel. First you hire the staff (services), then you set up the hallway checks (middleware), then you put up signs saying which room handles which request (endpoints).',
+sr:`<p>Every ASP.NET Core app has the same three parts in <code>Program.cs</code>:</p>
+<ol><li><b>Builder:</b> <code>WebApplication.CreateBuilder(args)</code> loads configuration and logging, and you register services into DI.</li>
+<li><b>Pipeline:</b> <code>var app = builder.Build();</code> then middleware (<code>app.UseX()</code>).</li>
+<li><b>Endpoints:</b> <code>app.MapGet/MapPost/...</code>, then <code>app.Run()</code>.</li></ol>
+<ul><li><b>Route parameters and constraints:</b> <code>/orders/{id:guid}</code>.</li>
+<li><b>Model binding:</b> parameters come from the route, query string, headers or JSON body automatically. Services are injected the same way.</li>
+<li><b>Results:</b> <code>Results.Ok</code>, <code>Results.NotFound</code>, <code>Results.Created</code>; <code>TypedResults</code> gives typed results that also document themselves in OpenAPI.</li>
+<li><b>Route groups:</b> <code>app.MapGroup("/api/orders")</code> share a prefix, auth and filters, like an Express Router.</li>
+<li>JSON uses <b>System.Text.Json</b>, camelCase by default.</li>
+<li>OpenAPI docs: <code>builder.Services.AddOpenApi()</code> plus <code>app.MapOpenApi()</code>.</li></ul>`,
+ts:`import express from "express";
+const app = express();
+app.use(express.json());
+
+app.get("/orders/:id", async (req, res) => {
+  const order = await db.findOrder(req.params.id);
+  if (!order) return res.status(404).end();
+  res.json(order);
+});
+
+app.post("/orders", async (req, res) => {
+  const order = await db.createOrder(req.body);
+  res.status(201).json(order);
+});
+
+app.listen(3000);`,
+cs:`// dotnet new webapi -n Shop.Api
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddOpenApi();
+builder.Services.AddScoped<IOrderService, OrderService>();
+
+var app = builder.Build();
+
+app.MapOpenApi();
+
+var orders = app.MapGroup("/api/orders");
+
+orders.MapGet("/{id:guid}", async (Guid id, IOrderService service, CancellationToken ct) =>
+{
+    OrderDto? order = await service.GetAsync(id, ct);
+    return order is null ? Results.NotFound() : Results.Ok(order);
+});
+
+orders.MapPost("/", async (CreateOrderRequest request, IOrderService service, CancellationToken ct) =>
+{
+    OrderDto created = await service.CreateAsync(request, ct);
+    return Results.Created($"/api/orders/{created.Id}", created);
+});
+
+app.Run();
+
+public record CreateOrderRequest(Guid SellerId, long AmountMinor, string Currency);
+public record OrderDto(Guid Id, Guid SellerId, long AmountMinor, string Currency, string Status);`,
+say:'Program.cs has three phases: register services on the builder, build the app and add middleware, then map endpoints. Minimal APIs bind route, query, body and services straight into the handler parameters. I group routes with MapGroup, return typed results, and use records as request and response DTOs instead of exposing entities.',
+trap:'Returning EF Core entities straight from endpoints. You leak internal fields and can hit circular-reference JSON errors. Map to DTO records.',
+tryit:'Create <code>dotnet new webapi</code>. Build an in-memory <code>/api/orders</code> with GET by id, GET list with <code>?status=</code> query, and POST. Call it with a .http file or Postman.',
+iq:'Walk me through what Program.cs does in an ASP.NET Core app.',
+quiz:[
+['In /orders/{id:guid}, what is :guid?',['A comment','A route constraint','A header','A filter'],1,'Route constraints only match values of that type.'],
+['Where should DI services be registered?',['After app.Run()','On builder.Services before Build()','Inside each endpoint','In appsettings.json'],1,'Services are registered on the builder, before Build().']
+]},
+{
+id:'controllers', w:3, t:'Controllers vs minimal APIs',
+why:'Many existing company codebases use controllers, and new ones often use minimal APIs. You need to read and write both.',
+eli5:'Minimal APIs are like short sticky notes on each door. Controllers are like a folder per department, with a page for every task. Same hotel, different ways of organising.',
+sr:`<ul><li><b>Controllers:</b> classes inheriting <code>ControllerBase</code>, with <code>[ApiController]</code>, <code>[Route]</code> and <code>[HttpGet]</code> attributes. Dependencies come through the constructor.</li>
+<li><code>[ApiController]</code> gives automatic 400 responses for invalid models, binding source inference and ProblemDetails.</li>
+<li>Return <code>ActionResult&lt;T&gt;</code> so you can return either the object or <code>NotFound()</code>.</li>
+<li><b>Filters</b> (action, exception, authorization filters) are controller-specific cross-cutting hooks. Minimal APIs have endpoint filters.</li>
+<li><b>When to use which:</b> minimal APIs are lighter and faster to write, and work well with vertical slices. Controllers suit big teams used to MVC conventions. Both run on the same pipeline, DI and auth.</li></ul>`,
+ts:`// Express router as a "controller"
+const router = express.Router();
+router.get("/:id", ordersController.getById);
+app.use("/api/orders", router);`,
+cs:`[ApiController]
+[Route("api/[controller]")]
+public class OrdersController(IOrderService orderService) : ControllerBase
+{
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<OrderDto>> GetById(Guid id, CancellationToken ct)
+    {
+        OrderDto? order = await orderService.GetAsync(id, ct);
+        if (order is null)
+        {
+            return NotFound();
+        }
+        return order;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<OrderDto>> Create(CreateOrderRequest request, CancellationToken ct)
+    {
+        OrderDto created = await orderService.CreateAsync(request, ct);
+        return CreatedAtAction(nameof(GetById), new { id = created.Id }, created);
+    }
+}
+
+// Program.cs
+// builder.Services.AddControllers();
+// app.MapControllers();`,
+say:'Both run on the same pipeline, DI and auth. Controllers group actions in classes with attribute routing and filters, and ApiController adds automatic validation responses. Minimal APIs map handlers directly and are lighter. I can work in either. For new services I lean to minimal APIs with route groups, and in an existing controller codebase I follow its conventions.',
+trap:'Saying minimal APIs are "only for demos". They are production-ready and support auth, validation, filters and OpenAPI.',
+tryit:'Rewrite your minimal orders API as an <code>OrdersController</code>. Notice what moved (routing attributes, constructor DI) and what stayed the same (services, DTOs).',
+iq:'Controllers or minimal APIs: which would you choose and why?',
+quiz:[
+['What does [ApiController] add?',['Database access','Automatic 400 on invalid models and binding inference','Authentication','Caching'],1,'It enables automatic model-validation responses and binding source inference.'],
+['Return type that allows NotFound() or the DTO?',['Task<OrderDto>','ActionResult<OrderDto>','IResult only','void'],1,'ActionResult<T> lets you return either.']
+]},
+{
+id:'middleware', w:3, t:'The middleware pipeline',
+why:'Express users understand middleware, but in ASP.NET Core the order is strict and is asked about directly.',
+eli5:'Middleware is a line of security guards in a corridor. Each guard can check the visitor, send them back, or let them walk on to the next guard. On the way out, the visitor passes the same guards in reverse order.',
+sr:`<ul><li>Each middleware gets <code>HttpContext</code> and <code>next</code>. It can act before calling <code>await next(context)</code>, after it, or short-circuit by not calling it.</li>
+<li><b>Order matters</b> and runs top to bottom on the request, bottom to top on the response. A typical order:<br>
+<code>UseExceptionHandler → UseHttpsRedirection → UseCors → UseAuthentication → UseAuthorization → UseRateLimiter → endpoints</code></li>
+<li>Authentication must come before Authorization; the exception handler first so it wraps everything.</li>
+<li>Custom middleware: inline with <code>app.Use</code>, or a class with an <code>InvokeAsync(HttpContext)</code> method.</li>
+<li>Middleware is created once (a singleton), so inject scoped services into <code>InvokeAsync</code> parameters, not the constructor.</li></ul>`,
+ts:`app.use((req, res, next) => {
+  const start = Date.now();
+  res.on("finish", () => {
+    console.log(req.method, req.url, Date.now() - start, "ms");
+  });
+  next();
+});`,
+cs:`var app = builder.Build();
+
+app.UseExceptionHandler();
+app.UseHttpsRedirection();
+app.UseAuthentication();
+app.UseAuthorization();
+
+// Inline middleware: timing + correlation id
+app.Use(async (context, next) =>
+{
+    var stopwatch = Stopwatch.StartNew();
+    string correlationId = context.Request.Headers["X-Correlation-Id"].FirstOrDefault()
+        ?? Guid.NewGuid().ToString();
+    context.Response.Headers["X-Correlation-Id"] = correlationId;
+
+    await next(context);   // the rest of the pipeline runs here
+
+    app.Logger.LogInformation("{Method} {Path} took {Ms} ms",
+        context.Request.Method, context.Request.Path, stopwatch.ElapsedMilliseconds);
+});
+
+// Class-based middleware
+public class TenantMiddleware(RequestDelegate next)
+{
+    public async Task InvokeAsync(HttpContext context, ITenantStore tenants)   // scoped service here
+    {
+        string? tenantId = context.Request.Headers["X-Tenant"];
+        if (tenantId is null)
+        {
+            context.Response.StatusCode = 400;
+            return;   // short-circuit
+        }
+        await next(context);
+    }
+}
+// app.UseMiddleware<TenantMiddleware>();`,
+say:'Middleware is a chain where each component can run code before and after calling next, or short-circuit. Order is critical: the exception handler first, then HTTPS, CORS, authentication before authorization, then endpoints. Middleware instances are singletons, so scoped services go into InvokeAsync parameters, not the constructor.',
+trap:'Putting UseAuthorization before UseAuthentication. The user is not known yet, so every protected endpoint fails.',
+tryit:'Add a correlation-id middleware and a timing log. Then add a middleware that returns 503 when a "maintenance" flag in config is true. Move it around and watch what changes.',
+iq:'How does the middleware pipeline work, and why does order matter?',
+quiz:[
+['Correct order?',['UseAuthorization then UseAuthentication','UseAuthentication then UseAuthorization','Order does not matter','Only one is needed'],1,'You must know who the user is before checking what they may do.'],
+['A middleware that does not call next...',['Crashes','Short-circuits the pipeline','Runs twice','Is skipped'],1,'It ends the request there.']
+]},
+{
+id:'di', w:3, t:'Dependency injection and lifetimes',
+why:'Asked in almost every .NET interview. Singleton vs scoped vs transient, and the captive dependency bug.',
+eli5:'DI is a toy library. Instead of every kid building their own toy car, they ask the librarian, who hands one over. Some toys are shared by the whole school (singleton), some belong to one class for the day (scoped, one per request), and some are brand new every time you ask (transient).',
+sr:`<ul><li>Built into ASP.NET Core: register in <code>builder.Services</code>, receive through constructors or handler parameters.</li>
+<li><b>Singleton:</b> one instance for the app's lifetime. Must be thread-safe. Examples: caches, configuration wrappers, HttpClient handlers.</li>
+<li><b>Scoped:</b> one per HTTP request. <b>DbContext is scoped.</b> Good for unit-of-work style services.</li>
+<li><b>Transient:</b> new every time it is resolved. Lightweight, stateless services.</li>
+<li><b>Captive dependency:</b> a singleton that holds a scoped service (like DbContext) keeps it alive forever and shares it between threads. That causes stale data and threading bugs. In Development, ASP.NET Core's scope validation throws on this.</li>
+<li>In a singleton or background service, create a scope: <code>IServiceScopeFactory.CreateScope()</code>.</li>
+<li><b>Keyed services</b> (<code>AddKeyedScoped&lt;IPaymentGateway, LeanGateway&gt;("lean")</code>) fit your gateway resolver.</li></ul>
+<p>Why DI at all: loose coupling, swapping implementations, and easy testing with fakes.</p>`,
+ts:`// Node usually wires dependencies by hand
+const db = new Db(connectionString);
+const repo = new OrderRepository(db);
+const service = new OrderService(repo);
+const controller = new OrderController(service);`,
+cs:`builder.Services.AddSingleton<IClock, SystemClock>();
+builder.Services.AddScoped<IOrderService, OrderService>();
+builder.Services.AddTransient<IFeeCalculator, FeeCalculator>();
+builder.Services.AddDbContext<AppDbContext>(o => o.UseNpgsql(connectionString));  // scoped
+
+// Keyed services for multiple gateways
+builder.Services.AddKeyedScoped<IPaymentGateway, LeanGateway>("bank");
+builder.Services.AddKeyedScoped<IPaymentGateway, NGeniusGateway>("card");
+
+public class CheckoutService(
+    [FromKeyedServices("card")] IPaymentGateway cardGateway,
+    AppDbContext db)
+{
+    // ...
+}
+
+// Captive dependency bug: singleton holding a scoped DbContext
+public class BadCache(AppDbContext db) { }   // registered as singleton: wrong
+
+// Fix: create a scope when needed
+public class SettlementJob(IServiceScopeFactory scopeFactory)
+{
+    public async Task RunAsync()
+    {
+        using var scope = scopeFactory.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        // use db for this run only
+    }
+}`,
+say:'ASP.NET Core has built-in DI with three lifetimes: singleton for the whole app and must be thread-safe, scoped for one request (DbContext is scoped), and transient for a new instance each time. The classic bug is a captive dependency, where a singleton holds a scoped service like DbContext. It lives forever and is shared across threads. Background services create their own scope with IServiceScopeFactory.',
+trap:'Registering a service that uses DbContext as a singleton. Scope validation catches it in Development, but people sometimes turn validation off instead of fixing it.',
+tryit:'Register a service three times with different lifetimes and log <code>GetHashCode()</code> in two places in one request and across two requests. Explain the output.',
+iq:'Explain singleton, scoped and transient. What is a captive dependency?',
+quiz:[
+['Default lifetime of AddDbContext?',['Singleton','Scoped','Transient','Per thread'],1,'DbContext is scoped, one per request.'],
+['A singleton depends on a scoped service. This is called...',['Lazy loading','A captive dependency','Boxing','Scope chaining'],1,'The scoped service gets captured and lives as long as the singleton.']
+]},
+{
+id:'config', w:3, t:'Configuration, options pattern and logging',
+why:'Real services have secrets, environments and logs. Interviewers check whether you know the .NET way instead of process.env everywhere.',
+eli5:'Configuration is the settings menu of a game. Default settings come in the box (appsettings.json), you can change some for "practice mode" (Development), and the arcade owner can override anything with switches on the machine (environment variables).',
+sr:`<ul><li><b>Sources, later ones win:</b> <code>appsettings.json</code> → <code>appsettings.{Environment}.json</code> → user secrets (Development) → environment variables → command line.</li>
+<li>Environment comes from <code>ASPNETCORE_ENVIRONMENT</code> (Development, Staging, Production).</li>
+<li>Nested keys in env vars use a double underscore: <code>Payments__Lean__ApiKey</code>.</li>
+<li><b>Options pattern:</b> bind a section to a class and inject <code>IOptions&lt;T&gt;</code> (fixed), <code>IOptionsSnapshot&lt;T&gt;</code> (per request) or <code>IOptionsMonitor&lt;T&gt;</code> (live reload). Validate at startup with <code>ValidateDataAnnotations().ValidateOnStart()</code>.</li>
+<li>Secrets: <code>dotnet user-secrets</code> locally, a vault (Azure Key Vault, AWS Secrets Manager) in production. Never commit them.</li>
+<li><b>Logging:</b> inject <code>ILogger&lt;T&gt;</code> and use <b>message templates</b> (<code>{OrderId}</code>), not string interpolation, so logs are structured and searchable. Serilog or OpenTelemetry for sinks.</li></ul>`,
+ts:`const leanApiKey = process.env.LEAN_API_KEY;
+if (!leanApiKey) {
+  throw new Error("LEAN_API_KEY missing");
+}
+logger.info({ orderId }, "Order created");`,
+cs:`// appsettings.json
+// { "Payments": { "Lean": { "BaseUrl": "https://sandbox.example.com", "TimeoutSeconds": 10 } } }
+
+public class LeanOptions
+{
+    [Required, Url] public string BaseUrl { get; set; } = "";
+    [Required] public string ApiKey { get; set; } = "";
+    [Range(1, 60)] public int TimeoutSeconds { get; set; } = 10;
+}
+
+builder.Services.AddOptions<LeanOptions>()
+    .Bind(builder.Configuration.GetSection("Payments:Lean"))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();   // app fails fast if config is wrong
+
+public class LeanClient(HttpClient http, IOptions<LeanOptions> options, ILogger<LeanClient> logger)
+{
+    public async Task CaptureAsync(Guid paymentId)
+    {
+        // Structured log: PaymentId becomes a searchable field
+        logger.LogInformation("Capturing payment {PaymentId} via {BaseUrl}", paymentId, options.Value.BaseUrl);
+    }
+}
+
+// Production override via env var: Payments__Lean__ApiKey=...`,
+say:'Configuration layers appsettings, the environment-specific file, user secrets, environment variables and command-line arguments, with later sources overriding. I bind sections to typed classes with the options pattern and validate on start so bad config fails at deploy, not at 2 AM. Logs use ILogger with message templates, so fields like PaymentId are structured and searchable.',
+trap:'Logging with $"Payment {id}". It works, but the log is plain text. Use the template form so the id is a field.',
+tryit:'Move your gateway URL and timeout into appsettings, bind with the options pattern, add <code>ValidateOnStart</code>, break the config on purpose and watch the app refuse to start.',
+iq:'How does configuration work in ASP.NET Core, and what is the options pattern?',
+quiz:[
+['Env var for Payments:Lean:ApiKey?',['PAYMENTS.LEAN.APIKEY','Payments__Lean__ApiKey','Payments-Lean-ApiKey','Payments:Lean:ApiKey only'],1,'A double underscore separates sections in environment variables.'],
+['Which reloads options when config changes, outside a request?',['IOptions','IOptionsSnapshot','IOptionsMonitor','IConfigurationRoot'],2,'IOptionsMonitor gives the current value and change notifications.']
+]},
+{
+id:'validation', w:4, t:'Validation and error handling (ProblemDetails)',
+why:'Clean, consistent errors are what separates a production API from a tutorial one. You already think this way from your Zod and security work.',
+eli5:'Validation is the bouncer at the door checking tickets before anyone enters. Error handling is the calm announcer: if something goes wrong inside, everyone hears the same clear message, not a scary scream.',
+sr:`<ul><li><b>Validation:</b> data annotations (<code>[Required]</code>, <code>[Range]</code>) on DTOs, or <b>FluentValidation</b> for richer rules. Controllers with <code>[ApiController]</code> validate automatically; .NET 10 adds built-in validation for minimal APIs with <code>builder.Services.AddValidation()</code>.</li>
+<li><b>ProblemDetails</b> (RFC 9457) is the standard JSON error shape: <code>type</code>, <code>title</code>, <code>status</code>, <code>detail</code>, plus extra fields. Enable with <code>AddProblemDetails()</code>.</li>
+<li><b>Global exception handling:</b> implement <code>IExceptionHandler</code> and register it, plus <code>app.UseExceptionHandler()</code>. Map known exceptions to status codes, log the rest, and never leak stack traces in Production.</li>
+<li><b>Result pattern:</b> for expected failures (insufficient balance, not found) return a result instead of throwing. Exceptions stay for the unexpected.</li></ul>`,
+ts:`const CreatePayment = z.object({
+  amountMinor: z.number().int().positive(),
+  currency: z.enum(["AED", "INR"]),
+});
+
+app.post("/payments", (req, res) => {
+  const parsed = CreatePayment.safeParse(req.body);
+  if (!parsed.success) {
+    return res.status(400).json(parsed.error.flatten());
+  }
+});`,
+cs:`// FluentValidation (NuGet: FluentValidation)
+public class CreatePaymentValidator : AbstractValidator<CreatePaymentRequest>
+{
+    public CreatePaymentValidator()
+    {
+        RuleFor(x => x.AmountMinor).GreaterThan(0);
+        RuleFor(x => x.Currency).Must(c => c is "AED" or "INR").WithMessage("Unsupported currency");
+    }
+}
+
+// Global exception handler
+public class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
+{
+    public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
+    {
+        logger.LogError(exception, "Unhandled exception");
+
+        var problem = new ProblemDetails
+        {
+            Status = StatusCodes.Status500InternalServerError,
+            Title = "Something went wrong",
+            Detail = "Please retry. Quote the trace id if it keeps happening."
+        };
+        problem.Extensions["traceId"] = context.TraceIdentifier;
+
+        context.Response.StatusCode = problem.Status.Value;
+        await context.Response.WriteAsJsonAsync(problem, ct);
+        return true;
+    }
+}
+
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+// app.UseExceptionHandler();`,
+say:'I validate at the edge with data annotations or FluentValidation and return 400 ProblemDetails, the standard error format. Unexpected errors go through a global IExceptionHandler that logs with a trace id and returns a safe 500 without stack traces. For expected business failures like insufficient balance I return a Result instead of throwing, so exceptions stay exceptional.',
+trap:'Using exceptions for normal control flow (for example, throwing NotFound for every lookup). It is slow and hides real errors in the logs.',
+tryit:'Add FluentValidation to your POST /orders, register a global exception handler, and make one endpoint throw. Check that the response is ProblemDetails and the log has the trace id.',
+iq:'How do you handle validation and unhandled exceptions consistently in an ASP.NET Core API?',
+quiz:[
+['ProblemDetails is...',['A logging library','A standard JSON format for HTTP API errors','A database table','A middleware order'],1,'It is defined by RFC 9457 (which replaced RFC 7807).'],
+['Best place for catching unhandled exceptions app-wide?',['try/catch in every endpoint','IExceptionHandler with UseExceptionHandler','Program.Main','The database'],1,'One global handler keeps responses consistent.']
+]},
+{
+id:'auth', w:4, t:'Authentication and authorization (JWT, roles, policies)',
+why:'Security is in the Karya-style JDs and every senior round. You built an OTP/JWT/Redis auth module, so this is where you can shine in .NET too.',
+eli5:'Authentication is showing your ID card at the gate ("I am Dipansh"). Authorization is the guard checking your card against the list of rooms you may enter ("Dipansh may enter the admin room? No.").',
+sr:`<ul><li><b>Authentication</b> handlers read credentials and build a <code>ClaimsPrincipal</code> (<code>HttpContext.User</code>) with claims like <code>sub</code> and <code>role</code>.</li>
+<li><b>JWT bearer:</b> package <code>Microsoft.AspNetCore.Authentication.JwtBearer</code>. Configure issuer, audience, signing key and lifetime validation.</li>
+<li><b>Authorization:</b> <code>.RequireAuthorization()</code> on endpoints or <code>[Authorize]</code> on controllers. <b>Roles</b> are simple; <b>policies</b> are flexible (claims, custom requirements, resource-based checks such as "seller owns this order").</li>
+<li>401 = not authenticated, 403 = authenticated but not allowed.</li>
+<li><b>ASP.NET Core Identity</b> manages users, password hashing and lockout. For external login: OpenID Connect (Entra ID, Auth0, Keycloak).</li>
+<li>Passwords: <code>PasswordHasher&lt;TUser&gt;</code> (PBKDF2) or BCrypt; never store plain text.</li>
+<li>Revocation is still the JWT weakness: short access tokens, refresh tokens with rotation, and a deny list in Redis, as you did in oxy-auth.</li></ul>`,
+ts:`function requireRole(role: string) {
+  return (req, res, next) => {
+    if (!req.user) return res.status(401).end();
+    if (req.user.role !== role) return res.status(403).end();
+    next();
+  };
+}`,
+cs:`builder.Services
+    .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidateAudience = true,
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:SigningKey"]!)),
+            ClockSkew = TimeSpan.FromSeconds(30)
+        };
+    });
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("AdminOnly", policy => policy.RequireRole("admin"))
+    .AddPolicy("SellerOnly", policy => policy.RequireClaim("seller_id"));
+
+var app = builder.Build();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapGet("/admin/settlements", () => Results.Ok())
+   .RequireAuthorization("AdminOnly");
+
+app.MapGet("/me", (ClaimsPrincipal user) =>
+{
+    string? userId = user.FindFirstValue(ClaimTypes.NameIdentifier);
+    return Results.Ok(new { userId });
+}).RequireAuthorization();`,
+say:'Authentication builds the ClaimsPrincipal from the token. I use the JwtBearer handler validating issuer, audience, signature and lifetime. Authorization then uses roles or, better, policies, including resource-based checks like "this seller owns this order". In my Node auth module I used short-lived access tokens, refresh tokens and Redis for revocation, and the same design maps directly onto ASP.NET Core.',
+trap:'Validating the signature but setting ValidateLifetime or ValidateAudience to false "to make it work". That accepts expired or foreign tokens.',
+tryit:'Add a <code>/login</code> that issues a JWT for a hard-coded user (learning only), protect <code>/orders</code>, and add an AdminOnly policy. Test 401 without a token and 403 with a non-admin token.',
+iq:'How do you secure an ASP.NET Core API with JWT, and what is the difference between roles and policies?',
+quiz:[
+['Which builds HttpContext.User from the token?',['Authorization','Authentication','CORS','Routing'],1,'The authentication handler validates the token and creates the principal.'],
+['"Seller can edit only their own orders" is best done with...',['A role','A resource-based authorization policy','CORS','A route constraint'],1,'It depends on the resource, so use a policy or resource-based check.']
+]},
+{
+id:'efbasics', w:4, t:'EF Core basics: DbContext, entities, migrations',
+why:'Entity Framework Core is the Prisma or Drizzle of .NET and it is in almost every .NET job description.',
+eli5:'EF Core is a translator between your C# objects and the database. You say "add this order and save", and it writes the SQL for you. Migrations are the diary of every change you made to the database layout, so every computer can replay the same changes.',
+sr:`<ul><li><b>DbContext</b> is a unit of work plus change tracker; each <code>DbSet&lt;T&gt;</code> maps to a table.</li>
+<li><b>Entities</b> are classes. Configure them with conventions, attributes, or (cleanest) the <b>Fluent API</b> in <code>IEntityTypeConfiguration&lt;T&gt;</code>.</li>
+<li>Provider for PostgreSQL: <code>Npgsql.EntityFrameworkCore.PostgreSQL</code>, then <code>UseNpgsql(connectionString)</code>.</li>
+<li><b>Migrations:</b> <code>dotnet ef migrations add InitialCreate</code>, then <code>dotnet ef database update</code> (needs the dotnet-ef tool and the Design package). Review the generated SQL before production: <code>dotnet ef migrations script</code>.</li>
+<li><b>SaveChanges</b> sends all tracked inserts, updates and deletes in <b>one transaction</b>.</li>
+<li>Use the async methods (<code>ToListAsync</code>, <code>SaveChangesAsync</code>) and pass the CancellationToken.</li></ul>`,
+ts:`// Prisma
+const order = await prisma.order.create({
+  data: { sellerId, amountMinor: 15075, currency: "AED" },
+});
+
+const paid = await prisma.order.findMany({
+  where: { status: "PAID" },
+  orderBy: { createdAt: "desc" },
+  take: 20,
+});`,
+cs:`public class Order
+{
+    public Guid Id { get; set; }
+    public Guid SellerId { get; set; }
+    public long AmountMinor { get; set; }
+    public string Currency { get; set; } = "AED";
+    public PaymentStatus Status { get; set; } = PaymentStatus.Pending;
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
+public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+{
+    public DbSet<Order> Orders => Set<Order>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Order>(order =>
+        {
+            order.ToTable("orders");
+            order.Property(o => o.Currency).HasMaxLength(3);
+            order.Property(o => o.Status).HasConversion<string>();
+            order.HasIndex(o => new { o.SellerId, o.CreatedAt });
+        });
+    }
+}
+
+// Program.cs
+builder.Services.AddDbContext<AppDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
+// Create
+var order = new Order { Id = Guid.NewGuid(), SellerId = sellerId, AmountMinor = 15075 };
+db.Orders.Add(order);
+await db.SaveChangesAsync(ct);
+
+// Query
+var latestPaid = await db.Orders
+    .Where(o => o.Status == PaymentStatus.Paid)
+    .OrderByDescending(o => o.CreatedAt)
+    .Take(20)
+    .ToListAsync(ct);`,
+say:'EF Core maps entity classes to tables through a DbContext, which is also a change tracker and unit of work. I configure the model with the Fluent API, manage schema with migrations and review the generated SQL before production. SaveChanges sends all changes in one transaction. It is close to Prisma in spirit, but with LINQ queries translated to SQL and built-in change tracking.',
+trap:'Running migrations automatically on app start in production with several instances. They can race. Run migrations as a separate deploy step or bundle.',
+tryit:'Add EF Core with PostgreSQL (in Docker) to your orders API. Create the entity, add a migration, update the database, and replace the in-memory list with real queries.',
+iq:'What is DbContext, and how do migrations work?',
+quiz:[
+['SaveChangesAsync with three inserts and one update runs...',['Four separate transactions','In one transaction','Without a transaction','Only the inserts'],1,'SaveChanges wraps all tracked changes in one transaction by default.'],
+['Command that creates a migration?',['dotnet ef database update','dotnet ef migrations add Name','dotnet build migrations','npm run migrate'],1,'migrations add generates the migration; database update applies it.']
+]},
+{
+id:'efrel', w:4, t:'EF Core relationships, loading, tracking and N+1',
+why:'Most EF Core performance problems in real systems come from this lesson. Interviewers love the N+1 and AsNoTracking questions.',
+eli5:'Asking for 50 orders and then going back to the database 50 more times for each order\'s items is like going to the shop 51 times instead of once with the full list. Include and projections write the full list up front.',
+sr:`<ul><li><b>Relationships:</b> one-to-many (<code>Order</code> has <code>List&lt;OrderItem&gt;</code>), many-to-many (skip navigations), one-to-one. Foreign keys are configured by convention or Fluent API.</li>
+<li><b>Loading:</b> <b>eager</b> with <code>Include/ThenInclude</code>; <b>explicit</b> with <code>Entry(x).Collection(...).LoadAsync()</code>; <b>lazy</b> (opt-in proxies). Lazy loading in a loop is the classic <b>N+1</b>.</li>
+<li><b>Projections</b> with <code>Select</code> into a DTO fetch only the needed columns. This is often the best read query.</li>
+<li><b>Tracking:</b> by default queried entities are tracked for changes. For read-only queries use <code>AsNoTracking()</code>: less memory and faster.</li>
+<li>Several Includes of collections can cause a "cartesian explosion"; <code>AsSplitQuery()</code> splits them into separate queries.</li>
+<li>See the SQL with <code>ToQueryString()</code> or by logging EF commands.</li></ul>`,
+ts:`// Drizzle relational query
+const orders = await db.query.orders.findMany({
+  where: eq(orders.sellerId, sellerId),
+  with: { items: true },
+});`,
+cs:`public class Order
+{
+    public Guid Id { get; set; }
+    public List<OrderItem> Items { get; set; } = [];
+}
+
+public class OrderItem
+{
+    public Guid Id { get; set; }
+    public Guid OrderId { get; set; }   // FK by convention
+    public string Name { get; set; } = "";
+    public long PriceMinor { get; set; }
+}
+
+// N+1: one query for orders, then one per order (lazy loading or a loop)
+var orders = await db.Orders.ToListAsync(ct);
+foreach (var o in orders)
+{
+    var items = await db.OrderItems.Where(i => i.OrderId == o.Id).ToListAsync(ct);
+}
+
+// Eager loading: one round trip
+var withItems = await db.Orders
+    .AsNoTracking()
+    .Include(o => o.Items)
+    .Where(o => o.SellerId == sellerId)
+    .ToListAsync(ct);
+
+// Projection: only the columns the screen needs
+var summaries = await db.Orders
+    .AsNoTracking()
+    .Where(o => o.SellerId == sellerId)
+    .Select(o => new OrderSummaryDto(o.Id, o.Items.Count, o.Items.Sum(i => i.PriceMinor)))
+    .ToListAsync(ct);`,
+say:'N+1 happens when I load a list and then query per item, often through lazy loading. I fix it with Include for eager loading or, better for reads, a Select projection into a DTO that fetches only needed columns. Read-only queries use AsNoTracking to skip change-tracking overhead. With multiple collection Includes I consider AsSplitQuery to avoid a cartesian explosion, and I check the SQL with ToQueryString.',
+trap:'Turning on lazy loading "for convenience". It hides N+1 queries until production traffic arrives.',
+tryit:'Seed 100 orders with 5 items each. Log SQL. Write the N+1 version, count the queries, then fix it twice: with Include and with a projection.',
+iq:'What is the N+1 problem in EF Core and how do you fix it? When do you use AsNoTracking?',
+quiz:[
+['Best for a read-only list screen?',['Tracked query with lazy loading','AsNoTracking with a Select projection','Load all tables','Raw ADO.NET only'],1,'A projection with no tracking fetches only what is needed.'],
+['AsNoTracking means...',['No SQL is generated','EF does not track the returned entities for changes','No indexes are used','The query is cached'],1,'Entities are not added to the change tracker.']
+]},
+{
+id:'efadv', w:4, t:'EF Core advanced: transactions, concurrency, raw SQL, bulk updates',
+why:'This is where your payment experience meets .NET: idempotency, races and money must be handled correctly in EF Core too.',
+eli5:'Two cashiers try to take money from the same wallet at the same moment. Optimistic concurrency is a version sticker on the wallet: if the sticker changed while you were counting, you start again. A transaction means "all of these steps happen, or none of them".',
+sr:`<ul><li><b>Transactions:</b> SaveChanges is already atomic. For several SaveChanges or raw SQL together: <code>await using var tx = await db.Database.BeginTransactionAsync();</code> ... <code>CommitAsync()</code>.</li>
+<li><b>Optimistic concurrency:</b> a concurrency token. In PostgreSQL map the system column <b>xmin</b>: with Npgsql, a <code>uint</code> property marked <code>[Timestamp]</code> or <code>IsRowVersion()</code>. A conflicting update throws <code>DbUpdateConcurrencyException</code>; reload and retry.</li>
+<li><b>Pessimistic locking:</b> raw SQL <code>SELECT ... FOR UPDATE</code> inside a transaction.</li>
+<li><b>Unique constraints for idempotency:</b> a unique index on <code>ProviderEventId</code>; catch <code>DbUpdateException</code> for the duplicate (Postgres error 23505).</li>
+<li><b>Set-based updates:</b> <code>ExecuteUpdateAsync</code> and <code>ExecuteDeleteAsync</code> run one SQL statement without loading entities. Perfect for "UPDATE ... WHERE status = PENDING".</li>
+<li><b>Raw SQL:</b> <code>FromSql($"...")</code> and <code>Database.SqlQuery&lt;T&gt;</code> are parameterised automatically when you use interpolation. <b>Dapper</b> is a popular micro-ORM for hand-written fast queries.</li></ul>`,
+ts:`// Drizzle: conditional update as an idempotency guard
+const updated = await db
+  .update(paymentSessions)
+  .set({ status: "PAID" })
+  .where(and(eq(paymentSessions.id, id), eq(paymentSessions.status, "PENDING")))
+  .returning();
+
+if (updated.length === 0) {
+  return; // already processed
+}`,
+cs:`// 1) Idempotent webhook: unique index on ProviderEventId
+modelBuilder.Entity<WebhookEvent>()
+    .HasIndex(e => e.ProviderEventId)
+    .IsUnique();
+
+// 2) Conditional update in ONE SQL statement (no entity loading)
+int rows = await db.PaymentSessions
+    .Where(s => s.Id == sessionId && s.Status == SessionStatus.Pending)
+    .ExecuteUpdateAsync(setters => setters
+        .SetProperty(s => s.Status, SessionStatus.Paid)
+        .SetProperty(s => s.PaidAt, DateTime.UtcNow), ct);
+
+if (rows == 0)
+{
+    return;   // someone else already processed it
+}
+
+// 3) Optimistic concurrency with PostgreSQL xmin
+public class Wallet
+{
+    public Guid Id { get; set; }
+    public long BalanceMinor { get; set; }
+
+    [Timestamp]
+    public uint Version { get; set; }   // Npgsql maps this to xmin
+}
+
+try
+{
+    wallet.BalanceMinor -= 2000;
+    await db.SaveChangesAsync(ct);
+}
+catch (DbUpdateConcurrencyException)
+{
+    // reload the wallet and retry, or return 409 Conflict
+}
+
+// 4) Several steps in one transaction
+await using var tx = await db.Database.BeginTransactionAsync(ct);
+db.LedgerEntries.Add(new LedgerEntry { /* ... */ });
+await db.SaveChangesAsync(ct);
+await db.Outbox.AddAsync(new OutboxMessage { /* ... */ }, ct);
+await db.SaveChangesAsync(ct);
+await tx.CommitAsync(ct);`,
+say:'For money I rely on the database. A unique index makes webhook processing idempotent. ExecuteUpdate with a WHERE on the expected status gives an atomic state transition: if zero rows change, it was already processed. For contended rows like wallets I use optimistic concurrency, which in PostgreSQL maps to the xmin column and throws DbUpdateConcurrencyException on a conflict, and I retry or return 409. Multi-step writes such as ledger plus outbox go in one transaction.',
+trap:'Loading an entity, checking the status in C#, then saving. Two requests can both pass the check. Put the condition in the SQL (ExecuteUpdate WHERE) or use a concurrency token.',
+tryit:'Build <code>POST /webhooks/lean</code> that stores the event under a unique ProviderEventId and moves a session from Pending to Paid with ExecuteUpdate. Fire the same webhook 5 times in parallel and prove it is processed once.',
+iq:'How do you prevent a payment webhook from being processed twice with EF Core? What is optimistic concurrency?',
+quiz:[
+['ExecuteUpdateAsync...',['Loads entities then saves','Runs a single UPDATE in the database without loading entities','Only works in SQL Server','Is deprecated'],1,'It is a set-based update translated to one SQL statement.'],
+['A concurrency token conflict throws...',['NullReferenceException','DbUpdateConcurrencyException','TimeoutException','Nothing'],1,'EF Core detects zero affected rows and throws this.']
+]},
+{
+id:'sql', w:5, t:'SQL and PostgreSQL fundamentals for .NET developers',
+why:'The roadmap video puts SQL fundamentals above any library: data modelling, indexes and query plans. EF Core is only as fast as the SQL it produces.',
+eli5:'An index is the index at the back of a book. Without it, you read every page to find "Lean". With it, you jump straight to page 214. But every new page added to the book means updating the index too.',
+sr:`<ul><li><b>Data modelling:</b> tables per entity, foreign keys, normalise first (3NF), denormalise on purpose for read speed. Money as <code>bigint</code> minor units or <code>numeric</code>.</li>
+<li><b>Indexes:</b> B-tree by default. Composite indexes follow the <b>leftmost-prefix rule</b>. Partial indexes (<code>WHERE status = 'PENDING'</code>) keep hot subsets small. Unique indexes enforce rules such as idempotency.</li>
+<li><b>Query plans:</b> <code>EXPLAIN ANALYZE</code> shows Seq Scan vs Index Scan, estimated vs actual rows, and time per step.</li>
+<li><b>Transactions and isolation:</b> PostgreSQL defaults to Read Committed. Use row locks or conditional updates for contended rows.</li>
+<li><b>PostgreSQL extras:</b> <code>jsonb</code> columns (EF Core can map JSON), extensions such as pgvector for semantic search.</li>
+<li><b>Connection pooling:</b> Npgsql pools connections by default; keep DbContext scoped and short-lived.</li></ul>
+<p>Your other study site has the full SQL lessons (JOINs, isolation, locking). This lesson connects them to EF Core.</p>`,
+ts:`-- Same SQL works from Node or .NET
+EXPLAIN ANALYZE
+SELECT id, amount_minor
+FROM orders
+WHERE seller_id = 'a1b2...'
+ORDER BY created_at DESC
+LIMIT 20;`,
+cs:`// Composite index for "latest orders of a seller"
+modelBuilder.Entity<Order>()
+    .HasIndex(o => new { o.SellerId, o.CreatedAt });
+
+// Partial index for the reconciliation job: only pending sessions
+modelBuilder.Entity<PaymentSession>()
+    .HasIndex(s => s.CreatedAt)
+    .HasFilter("status = 'Pending'");   // raw SQL: assumes snake_case columns and the status stored as a string
+
+// See exactly what EF Core sends
+var query = db.Orders
+    .Where(o => o.SellerId == sellerId)
+    .OrderByDescending(o => o.CreatedAt)
+    .Take(20);
+Console.WriteLine(query.ToQueryString());
+// Then paste it into psql with EXPLAIN ANALYZE
+
+// jsonb column mapped to an owned type
+modelBuilder.Entity<Order>().OwnsOne(o => o.Metadata, m => m.ToJson());`,
+say:'I treat EF Core as a SQL generator, so I still design the schema, indexes and constraints myself. I add composite indexes that match the query (leftmost prefix), partial indexes for hot subsets like pending sessions, and unique indexes for idempotency. I check performance with ToQueryString and EXPLAIN ANALYZE, looking for sequential scans and bad row estimates.',
+trap:'Adding an index for every column. Each index slows writes and uses memory. Index for real query patterns.',
+tryit:'Seed 1 million orders in PostgreSQL. Run the seller query with EXPLAIN ANALYZE before and after adding the composite index and write down both timings.',
+iq:'How do you find and fix a slow EF Core query?',
+quiz:[
+['Index (seller_id, created_at). Which query can use it best?',['WHERE created_at > X','WHERE seller_id = X ORDER BY created_at','WHERE amount > 5','None'],1,'Leftmost prefix: seller_id first, then created_at for ordering.'],
+['Which shows the actual plan and timings?',['EXPLAIN','EXPLAIN ANALYZE','SHOW INDEX','VACUUM'],1,'EXPLAIN ANALYZE executes the query and reports real numbers.']
+]}
+);
+LESSONS.push(
+{
+id:'testing', w:5, t:'Testing: xUnit, fakes, integration tests, Testcontainers',
+why:'The roadmap video calls integration testing with Testcontainers one of the core skills. You already wrote ~110 test files in Node, which is a strong story if you can say it in .NET terms.',
+eli5:'A unit test checks one Lego brick. An integration test builds the whole car and drives it around the room. Testcontainers gives every test run its own real, fresh garage (a real PostgreSQL in Docker), so the drive test is honest.',
+sr:`<ul><li><b>xUnit</b>: <code>[Fact]</code> for one case, <code>[Theory]</code> plus <code>[InlineData]</code> for table-driven cases. NUnit and MSTest are alternatives.</li>
+<li><b>Fakes:</b> NSubstitute or Moq create test doubles for interfaces, which is why coding against interfaces matters.</li>
+<li><b>Integration tests:</b> <code>WebApplicationFactory&lt;Program&gt;</code> starts your real app in memory and gives an <code>HttpClient</code>. Override services (for example, a fake gateway) in <code>ConfigureTestServices</code>.</li>
+<li><b>Testcontainers</b> starts real dependencies (PostgreSQL, Redis, RabbitMQ) in Docker per test run, so you test real SQL, constraints and migrations.</li>
+<li>For the test project to see <code>Program</code>, add <code>public partial class Program;</code> at the bottom of Program.cs.</li>
+<li>Test the money paths hardest: idempotency, concurrent webhooks, refunds.</li></ul>`,
+ts:`// Vitest + Supertest
+describe("POST /webhooks/lean", () => {
+  it("processes a duplicate webhook only once", async () => {
+    await request(app).post("/webhooks/lean").send(event).expect(200);
+    await request(app).post("/webhooks/lean").send(event).expect(200);
+    const rows = await db.select().from(ledgerEntries);
+    expect(rows.length).toBe(1);
+  });
+});`,
+cs:`// Unit test
+public class FeeCalculatorTests
+{
+    [Theory]
+    [InlineData(10_000, "card", 250)]
+    [InlineData(10_000, "bank", 100)]
+    public void Calculates_fee_in_minor_units(long amount, string method, long expected)
+    {
+        var calculator = new FeeCalculator();
+        long fee = calculator.Calculate(amount, method);
+        Assert.Equal(expected, fee);
+    }
+}
+
+// Integration test with a real PostgreSQL (NuGet: Testcontainers.PostgreSql)
+public class WebhookTests : IAsyncLifetime
+{
+    private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder()
+        .WithImage("postgres:17")
+        .Build();
+
+    private WebApplicationFactory<Program> _factory = null!;
+
+    public async Task InitializeAsync()
+    {
+        await _postgres.StartAsync();
+        _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("ConnectionStrings:Default", _postgres.GetConnectionString());
+        });
+    }
+
+    [Fact]
+    public async Task Duplicate_webhook_is_processed_once()
+    {
+        HttpClient client = _factory.CreateClient();
+        var payload = new { eventId = "evt_123", sessionId = Guid.NewGuid(), status = "succeeded" };
+
+        await client.PostAsJsonAsync("/webhooks/lean", payload);
+        await client.PostAsJsonAsync("/webhooks/lean", payload);
+
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        Assert.Equal(1, await db.LedgerEntries.CountAsync());
+    }
+
+    public async Task DisposeAsync()
+    {
+        await _factory.DisposeAsync();
+        await _postgres.DisposeAsync();
+    }
+}`,
+say:'I unit-test business rules with xUnit theories and NSubstitute fakes, and integration-test the real HTTP pipeline with WebApplicationFactory against a real PostgreSQL from Testcontainers, so constraints, migrations and SQL are tested for real. In Node I wrote about 110 test files covering payment adapters and webhooks; in .NET I would test the same critical paths: duplicate webhooks, concurrent updates and refunds.',
+trap:'Using the EF Core InMemory provider for integration tests. It does not enforce relational constraints or transactions, so idempotency bugs pass the tests.',
+tryit:'Add an xUnit project. Write one Theory for fee calculation and one WebApplicationFactory plus Testcontainers test for your duplicate-webhook endpoint.',
+iq:'How do you write integration tests for an ASP.NET Core API that uses PostgreSQL?',
+quiz:[
+['[Theory] with [InlineData] is used for...',['Running tests in parallel','Running one test with several input sets','Mocking','Integration tests only'],1,'Theories are parameterised tests.'],
+['Why prefer Testcontainers over EF InMemory for integration tests?',['Faster','It runs a real database with real constraints and SQL','No Docker needed','It is built into .NET'],1,'You test the actual database behaviour.']
+]},
+{
+id:'messaging', w:5, t:'Background work and messaging: queues, topics, idempotent consumers, outbox',
+why:'Fundamental number three in the roadmap video. Every system you built (SQS, webhooks, settlements) is messaging, so this is your strongest .NET system design area.',
+eli5:'A queue is a single ticket line: each ticket is served by exactly one counter. A topic is a radio station: every listener hears the same announcement. Messages can arrive twice (the postman knocks again), so the receiver keeps a list of letters already opened.',
+sr:`<ul><li><b>In-process background work:</b> inherit <code>BackgroundService</code> and override <code>ExecuteAsync</code>. Create a DI scope per unit of work. <code>System.Threading.Channels</code> gives an in-memory producer/consumer queue.</li>
+<li><b>Brokers:</b> RabbitMQ (self-hosted), Azure Service Bus, AWS SQS plus SNS. Libraries such as MassTransit, Wolverine or Rebus wrap them; check the licence of whatever you choose.</li>
+<li><b>Queue vs topic:</b> a queue delivers each message to <b>one</b> consumer (work distribution). A topic <b>broadcasts</b> to every subscription (fan-out events).</li>
+<li><b>Delivery:</b> the default is <b>at-least-once</b>, so duplicates will happen. Make consumers <b>idempotent</b>: store processed message ids under a unique constraint, or use conditional updates.</li>
+<li><b>Outbox pattern:</b> write the business change and the outgoing message in the <b>same DB transaction</b>; a background publisher sends outbox rows to the broker and marks them sent. This prevents "saved but never published" and "published but rolled back".</li>
+<li><b>Inbox pattern:</b> the consumer-side record of processed message ids.</li>
+<li>Poison messages go to a <b>dead-letter queue</b> after N retries with backoff.</li></ul>`,
+ts:`// SQS consumer in Node, made idempotent
+for (const msg of messages) {
+  const inserted = await db
+    .insert(processedMessages)
+    .values({ id: msg.MessageId })
+    .onConflictDoNothing()
+    .returning();
+  if (inserted.length === 0) continue; // duplicate
+  await handle(JSON.parse(msg.Body));
+}`,
+cs:`// Outbox publisher as a BackgroundService
+public class OutboxPublisher(IServiceScopeFactory scopeFactory, IMessageBus bus, ILogger<OutboxPublisher> logger)
+    : BackgroundService
+{
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        while (!stoppingToken.IsCancellationRequested)
+        {
+            using var scope = scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            var pending = await db.Outbox
+                .Where(m => m.SentAt == null)
+                .OrderBy(m => m.CreatedAt)
+                .Take(50)
+                .ToListAsync(stoppingToken);
+
+            foreach (var message in pending)
+            {
+                await bus.PublishAsync(message.Type, message.Payload, message.Id, stoppingToken);
+                message.SentAt = DateTime.UtcNow;
+            }
+
+            await db.SaveChangesAsync(stoppingToken);
+            await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+        }
+    }
+}
+// builder.Services.AddHostedService<OutboxPublisher>();
+
+// Idempotent consumer: the unique key on MessageId rejects duplicates
+public async Task HandleAsync(PaymentCaptured message, Guid messageId, CancellationToken ct)
+{
+    db.ProcessedMessages.Add(new ProcessedMessage { Id = messageId });
+    db.LedgerEntries.Add(LedgerEntry.ForCapture(message));
+    try
+    {
+        await db.SaveChangesAsync(ct);   // both rows, one transaction
+    }
+    catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: "23505" })
+    {
+        // duplicate delivery: already handled, safe to acknowledge
+    }
+}`,
+say:'Brokers usually give at-least-once delivery, so I design idempotent consumers: the processed message id and the business change are saved in one transaction under a unique constraint. On the publishing side I use the outbox pattern, saving the event in the same transaction as the business change and publishing from a background service, so nothing is lost or sent for a rolled-back change. Queues distribute work to one consumer; topics fan out to every subscriber. Failing messages retry with backoff and then go to a dead-letter queue.',
+trap:'Calling the broker inside the request right after SaveChanges. If the publish fails, the order exists but nobody hears about it. That is exactly what the outbox fixes.',
+tryit:'Add an Outbox table and an OutboxPublisher that logs instead of publishing. Then write a consumer that inserts into ProcessedMessages and prove that a duplicate id is ignored.',
+iq:'Explain at-least-once delivery, idempotent consumers and the outbox pattern.',
+quiz:[
+['A message must be handled by exactly one worker. Use...',['A topic','A queue','A webhook','A cache'],1,'Queues deliver each message to one consumer.'],
+['The outbox pattern solves...',['Slow queries','Saving data but failing to publish the event (or the reverse)','CORS errors','Memory leaks'],1,'Business change and event are committed in the same transaction.']
+]},
+{
+id:'caching', w:5, t:'Caching and real-time (Redis, HybridCache, SignalR)',
+why:'You used Redis and Socket.IO heavily. These are their .NET equivalents, so you can reuse your food-app stories directly.',
+eli5:'A cache is keeping your favourite snacks on your desk instead of walking to the kitchen each time, but you must throw them away before they go stale. SignalR is a walkie-talkie between the server and the app: the server can talk first.',
+sr:`<ul><li><b>IMemoryCache:</b> in-process, fastest, but each server has its own copy.</li>
+<li><b>IDistributedCache</b> with Redis (<code>AddStackExchangeRedisCache</code>): shared across instances.</li>
+<li><b>HybridCache</b> (.NET 9 and later): memory plus distributed layers, with <b>stampede protection</b> (only one caller recomputes a missing key) and tag-based invalidation. A good modern default.</li>
+<li><b>Output caching</b> caches whole HTTP responses for GET endpoints.</li>
+<li>Patterns: cache-aside with a TTL; invalidate on write; never cache per-user data under a shared key.</li>
+<li><b>SignalR</b> is the Socket.IO of .NET: hubs, groups and automatic transport fallback. Push from anywhere with <code>IHubContext&lt;T&gt;</code>. To scale out, use a Redis backplane or Azure SignalR Service.</li></ul>`,
+ts:`// Socket.IO: push order updates to a room
+io.to("order:" + orderId).emit("orderUpdated", { status: "PREPARING" });
+
+// Redis cache-aside
+let menu = await redis.get(key);
+if (!menu) {
+  menu = await loadMenu(sellerId);
+  await redis.set(key, JSON.stringify(menu), "EX", 300);
+}`,
+cs:`// HybridCache (NuGet: Microsoft.Extensions.Caching.Hybrid)
+builder.Services.AddHybridCache();
+
+public class MenuService(HybridCache cache, AppDbContext db)
+{
+    public async Task<MenuDto> GetMenuAsync(Guid sellerId, CancellationToken ct)
+    {
+        return await cache.GetOrCreateAsync(
+            $"menu:{sellerId}",
+            async token => await LoadMenuFromDbAsync(sellerId, token),
+            new HybridCacheEntryOptions { Expiration = TimeSpan.FromMinutes(5) },
+            tags: [$"seller:{sellerId}"],
+            cancellationToken: ct);
+    }
+}
+
+// SignalR hub
+public class OrderHub : Hub
+{
+    public Task Follow(Guid orderId) => Groups.AddToGroupAsync(Context.ConnectionId, $"order:{orderId}");
+}
+
+// builder.Services.AddSignalR();
+// app.MapHub<OrderHub>("/hubs/orders");
+
+// Push from a service after a status change
+public class OrderNotifier(IHubContext<OrderHub> hub)
+{
+    public Task StatusChangedAsync(Guid orderId, string status) =>
+        hub.Clients.Group($"order:{orderId}").SendAsync("OrderUpdated", new { orderId, status });
+}`,
+say:'For caching I use cache-aside with TTLs and explicit invalidation on writes: IMemoryCache for a single instance, Redis through IDistributedCache when several instances must share, and HybridCache in newer .NET because it layers both and prevents cache stampedes. For real-time updates, SignalR is the .NET equivalent of Socket.IO with hubs and groups, scaled out with a Redis backplane or Azure SignalR.',
+trap:'Using IMemoryCache behind a load balancer and wondering why users see different data. Each instance has its own memory.',
+tryit:'Cache the seller menu with HybridCache and invalidate it by tag when the menu changes. Add a SignalR hub that pushes order status to a group and test it from a small JS client.',
+iq:'How would you cache data in a multi-instance ASP.NET Core API? What is SignalR?',
+quiz:[
+['Two API instances behind a load balancer must share cached data. Use...',['IMemoryCache only','A distributed cache such as Redis','Static fields','Cookies'],1,'In-memory caches are per instance.'],
+['Socket.IO equivalent in ASP.NET Core?',['gRPC','SignalR','Kestrel','Blazor'],1,'SignalR provides hubs, groups and real-time transports.']
+]},
+{
+id:'architecture', w:6, t:'Architecture: Clean Architecture, vertical slices, CQRS',
+why:'.NET teams talk about architecture a lot. You need to explain these styles, their trade-offs, and when not to use them.',
+eli5:'Clean Architecture is a house with rooms by purpose: the important family rules live in the middle room, and the noisy outside world (database, payment providers) is kept near the door. Vertical slices instead give each feature its own small room with everything it needs.',
+sr:`<ul><li><b>Clean / Onion Architecture:</b> Domain (entities, rules) → Application (use cases, interfaces) → Infrastructure (EF Core, gateways) → API. Dependencies point <b>inward</b>; the domain knows nothing about EF or HTTP.</li>
+<li><b>Vertical slice architecture:</b> organise by feature (<code>Features/Payments/CapturePayment.cs</code> holds request, validator, handler and endpoint). Less ceremony; changes stay in one place.</li>
+<li><b>CQRS:</b> separate commands (change state) from queries (read). Queries can use projections, Dapper or read models; commands go through the domain.</li>
+<li><b>MediatR</b> is a popular way to dispatch commands and queries, but it moved to a commercial licence in 2025. A plain handler class injected through DI works fine. This is exactly the video's point: libraries change, concepts last.</li>
+<li><b>Result pattern</b> for expected failures; <b>domain events</b> for side effects.</li>
+<li>Senior judgement: do not put four projects and three abstraction layers around a CRUD app. Choose structure for the size of the problem.</li></ul>`,
+ts:`// The same idea in Node: a use-case handler
+export async function capturePayment(cmd: CaptureCommand, deps: Deps) {
+  const session = await deps.sessions.get(cmd.sessionId);
+  if (!session) return { ok: false, error: "NOT_FOUND" };
+  // ...
+  return { ok: true };
+}`,
+cs:`// Vertical slice: one file per use case
+namespace Shop.Api.Features.Payments;
+
+public static class CapturePayment
+{
+    public record Command(Guid SessionId, string ProviderEventId);
+
+    public record Result(bool Success, string? Error = null);
+
+    public class Handler(AppDbContext db, ILogger<Handler> logger)
+    {
+        public async Task<Result> HandleAsync(Command command, CancellationToken ct)
+        {
+            int rows = await db.PaymentSessions
+                .Where(s => s.Id == command.SessionId && s.Status == SessionStatus.Pending)
+                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Status, SessionStatus.Paid), ct);
+
+            if (rows == 0)
+            {
+                logger.LogInformation("Session {SessionId} already processed", command.SessionId);
+                return new Result(true);
+            }
+            return new Result(true);
+        }
+    }
+
+    public static void Map(IEndpointRouteBuilder app)
+    {
+        app.MapPost("/payments/capture", async (Command command, Handler handler, CancellationToken ct) =>
+        {
+            Result result = await handler.HandleAsync(command, ct);
+            return result.Success ? Results.Ok() : Results.BadRequest(result.Error);
+        });
+    }
+}`,
+say:'Clean Architecture keeps the domain at the centre with dependencies pointing inward, so EF Core and payment providers are replaceable details. Vertical slices organise by feature, which reduces ceremony. With CQRS, commands go through the domain and queries can be fast projections. I pick the lightest structure that fits: for a small service, vertical slices with plain handlers; for a complex payments domain, a clear domain layer. I can dispatch with plain DI handlers rather than depending on a library whose licence may change.',
+trap:'Over-engineering: a repository wrapping DbContext that wraps a repository, plus MediatR, for a 5-endpoint service. Interviewers ask "why?" and you need a real answer.',
+tryit:'Reorganise your API into <code>Features/Orders</code> and <code>Features/Payments</code> slices. Each slice gets a Command, Handler and Map method.',
+iq:'Clean Architecture vs vertical slice: what are the trade-offs?',
+quiz:[
+['In Clean Architecture, dependencies point...',['Outward to infrastructure','Inward to the domain','Randomly','Only to the API'],1,'Inner layers know nothing about outer ones.'],
+['CQRS separates...',['Frontend and backend','Commands (writes) and queries (reads)','Tests and code','SQL and NoSQL'],1,'Different models for changing and reading state.']
+]},
+{
+id:'deploy', w:6, t:'Docker, CI with GitHub Actions, and deploying to the cloud',
+why:'The video says being able to deploy your app makes you stand out more than you think. You already did GitHub Actions and AWS SAM, so this is mostly translation.',
+eli5:'Docker packs your app into a lunchbox with everything it needs, so it tastes the same at home, at school and in the cloud. CI is a robot that tastes every new lunchbox (builds and tests) before anyone is allowed to eat it.',
+sr:`<ul><li><b>Docker:</b> multi-stage build, building with <code>mcr.microsoft.com/dotnet/sdk:10.0</code> and running on the much smaller <code>mcr.microsoft.com/dotnet/aspnet:10.0</code>. Since .NET 8 the container listens on port <b>8080</b> and runs as a non-root user.</li>
+<li>The SDK can also build an image without a Dockerfile: <code>dotnet publish -t:PublishContainer</code>.</li>
+<li><b>CI:</b> GitHub Actions with <code>actions/setup-dotnet</code>: restore, build, test (with Testcontainers, the runner has Docker), then build and push the image.</li>
+<li><b>Cloud:</b> pick one. Azure (App Service, Container Apps, Azure SQL or PostgreSQL Flexible Server) is the most common home for .NET; AWS (ECS/Fargate, Lambda, RDS) works just as well and you know it already.</li>
+<li><b>Health checks:</b> <code>AddHealthChecks()</code> plus <code>MapHealthChecks("/health")</code> for the load balancer.</li>
+<li>Graceful shutdown: the host listens for SIGTERM and stops hosted services with the cancellation token.</li></ul>`,
+ts:`# Node Dockerfile (for comparison)
+FROM node:22-alpine
+WORKDIR /app
+COPY package*.json ./
+RUN npm ci --omit=dev
+COPY . .
+CMD ["node", "dist/index.js"]`,
+cs:`# Dockerfile (multi-stage)
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+WORKDIR /src
+COPY . .
+RUN dotnet publish Shop.Api/Shop.Api.csproj -c Release -o /app/publish
+
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
+WORKDIR /app
+COPY --from=build /app/publish .
+EXPOSE 8080
+ENTRYPOINT ["dotnet", "Shop.Api.dll"]
+
+# .github/workflows/ci.yml
+name: ci
+on: [push, pull_request]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - run: dotnet restore
+      - run: dotnet build --no-restore -c Release
+      - run: dotnet test --no-build -c Release`,
+say:'I containerise with a multi-stage Dockerfile, building with the SDK image and running on the slim ASP.NET runtime image on port 8080 as non-root. GitHub Actions restores, builds and runs unit and Testcontainers integration tests on every push, then pushes the image. I have deployed to AWS with SAM and GitHub Actions, and the same pipeline shape works for Azure Container Apps or App Service. Health checks and graceful shutdown make rolling deploys safe.',
+trap:'Shipping the SDK image to production. It is much bigger and includes compilers you do not need. Use the aspnet runtime image.',
+tryit:'Dockerise your API, run it with PostgreSQL via docker compose, add the CI workflow, and deploy once to Azure Container Apps or AWS (free tiers).',
+iq:'How would you build, test and deploy an ASP.NET Core API?',
+quiz:[
+['Default port of the official ASP.NET Core image since .NET 8?',['80','5000','8080','3000'],2,'It changed to 8080 so containers can run as non-root.'],
+['Which image should run in production?',['dotnet/sdk','dotnet/aspnet runtime','node','ubuntu'],1,'The runtime image is smaller and has no build tools.']
+]},
+{
+id:'angular', w:6, t:'Angular for a React developer (bonus)',
+why:'Many .NET jobs are full-stack with Angular. You know React and TypeScript, so you are closer than you think.',
+eli5:'React is a box of Lego where you choose every piece yourself. Angular is a full Lego set that comes with the instructions, the baseplate and the storage box: routing, forms, HTTP and DI are all included.',
+sr:`<ul><li><b>Components</b> are TypeScript classes with a template. Modern Angular uses <b>standalone components</b> (no NgModules needed).</li>
+<li><b>Signals</b> (<code>signal</code>, <code>computed</code>, <code>effect</code>) are Angular's fine-grained reactive state, roughly useState plus useMemo.</li>
+<li><b>Template control flow:</b> <code>@if</code>, <code>@for (item of items; track item.id)</code>.</li>
+<li><b>Services and DI:</b> <code>@Injectable({ providedIn: 'root' })</code>, consumed with <code>inject()</code>. Same idea as ASP.NET Core DI.</li>
+<li><b>HttpClient</b> returns RxJS <b>Observables</b>. Learn <code>pipe</code>, <code>map</code>, <code>switchMap</code>, <code>catchError</code>.</li>
+<li><b>Interceptors</b> (functional <code>HttpInterceptorFn</code>) add auth headers, just like Axios interceptors.</li>
+<li><b>Reactive forms</b> for validated forms; the <b>router</b> with guards for protected routes.</li></ul>`,
+ts:`// React
+function OrderList() {
+  const [orders, setOrders] = useState<Order[]>([]);
+  useEffect(() => {
+    fetch("/api/orders").then(r => r.json()).then(setOrders);
+  }, []);
+  return <ul>{orders.map(o => <li key={o.id}>{o.status}</li>)}</ul>;
+}`,
+cs:`// Angular (TypeScript) - standalone component with signals
+@Injectable({ providedIn: 'root' })
+export class OrderService {
+  private http = inject(HttpClient);
+
+  getOrders() {
+    return this.http.get<Order[]>('/api/orders');
+  }
+}
+
+@Component({
+  selector: 'app-order-list',
+  standalone: true,
+  template: '<ul>@for (order of orders(); track order.id) { <li>{{ order.status }}</li> }</ul>'
+})
+export class OrderListComponent {
+  private orderService = inject(OrderService);
+  orders = signal<Order[]>([]);
+
+  constructor() {
+    this.orderService.getOrders().subscribe(list => this.orders.set(list));
+  }
+}
+
+// Functional interceptor that adds the JWT
+export const authInterceptor: HttpInterceptorFn = (req, next) => {
+  const token = localStorage.getItem('access_token');
+  if (!token) {
+    return next(req);
+  }
+  return next(req.clone({ setHeaders: { Authorization: 'Bearer ' + token } }));
+};`,
+say:'I have worked mainly with React, and Angular maps closely: standalone components instead of function components, signals for state, services with DI, HttpClient with RxJS observables, interceptors for auth headers, and reactive forms. Angular is more opinionated with batteries included, which suits large enterprise teams that want consistency.',
+trap:'Forgetting to unsubscribe from long-lived Observables. Use the async pipe, takeUntilDestroyed, or convert to a signal with toSignal.',
+tryit:'Run <code>ng new</code>, create an order list component that calls your .NET API, add an interceptor for the token and a route guard for the admin page.',
+iq:'You know React. How does Angular differ, and what would you need to learn?',
+quiz:[
+['Angular equivalent of a React custom hook that fetches data?',['A pipe','An injectable service','A directive','A module'],1,'Shared logic and data access live in injectable services.'],
+['HttpClient in Angular returns...',['A Promise','An RxJS Observable','A Task','A signal only'],1,'It returns Observables (you can convert them to signals).']
+]},
+{
+id:'capstone', w:7, t:'Capstone: build "KanzPay Lite" in .NET',
+why:'The video ends with: pick a project and build it. This one turns your real Node experience into .NET evidence on GitHub, and it is the best answer to "but you have no .NET experience".',
+eli5:'You already know how to cook this dish in one kitchen. Now you cook the same dish in a new kitchen, and you take photos of every step (a GitHub repo) to show the new restaurant.',
+sr:`<p>Build it in stages. Each stage reuses the lessons:</p>
+<ol><li><b>API skeleton:</b> minimal APIs, route groups, ProblemDetails, health checks. (lessons: first API, validation)</li>
+<li><b>Data:</b> EF Core plus PostgreSQL: PaymentRequest, PaymentSession, LedgerEntry, WebhookEvent, Outbox, with migrations and indexes. (EF lessons)</li>
+<li><b>Gateways:</b> <code>IPaymentGateway</code> with two fake providers selected by keyed services. (OOP, DI)</li>
+<li><b>Webhooks:</b> signature check (HMAC-SHA256), unique ProviderEventId, conditional ExecuteUpdate from Pending to Paid. (EF advanced)</li>
+<li><b>Ledger:</b> minor units as <code>long</code>, commission entries in the same transaction.</li>
+<li><b>Outbox plus reconciliation:</b> a BackgroundService publishing events, and another expiring sessions after 15 minutes and checking the provider. (messaging)</li>
+<li><b>Auth:</b> JWT with buyer, seller and admin policies. (auth)</li>
+<li><b>Tests:</b> xUnit plus Testcontainers for duplicate and concurrent webhooks. (testing)</li>
+<li><b>Ship it:</b> Dockerfile, docker compose, GitHub Actions, one cloud deploy. (deploy)</li>
+<li><b>Optional:</b> Angular admin page, SignalR status push, HybridCache for seller config.</li></ol>
+<p>Write a README with an architecture diagram and a "decisions" section. That README becomes your interview script.</p>`,
+ts:`// What you built in Node (for the README comparison)
+// Express 5 + TypeScript + Drizzle + PostgreSQL
+// Adapters: Lean (open banking), N-Genius (cards)
+// Webhooks: idempotent, unique event ids
+// Ledger: minor units, daily settlements`,
+cs:`// Suggested solution layout (vertical slices)
+// KanzPayLite.sln
+//   src/KanzPayLite.Api
+//     Program.cs
+//     Data/AppDbContext.cs
+//     Data/Migrations/
+//     Features/PaymentRequests/CreatePaymentRequest.cs
+//     Features/Sessions/StartSession.cs
+//     Features/Webhooks/HandleProviderWebhook.cs
+//     Features/Ledger/RecordCapture.cs
+//     Gateways/IPaymentGateway.cs
+//     Gateways/FakeBankGateway.cs
+//     Gateways/FakeCardGateway.cs
+//     Background/OutboxPublisher.cs
+//     Background/SessionReconciler.cs
+//   tests/KanzPayLite.UnitTests
+//   tests/KanzPayLite.IntegrationTests
+//   docker-compose.yml
+//   .github/workflows/ci.yml
+//   README.md`,
+say:'To learn .NET properly I rebuilt the core of a payments platform I had built in Node: payment requests and sessions, pluggable gateways, idempotent webhooks with unique constraints and conditional updates, a minor-unit ledger, an outbox and a reconciliation job, tested with Testcontainers and deployed with GitHub Actions. I can walk you through the trade-offs.',
+trap:'Copying a tutorial project. Interviewers ask "why did you do it this way?", and only your own decisions survive that question.',
+tryit:'Create the repo today with the layout on the right, and commit stage 1. One stage every 2 to 3 days takes about 3 weeks.',
+iq:'You have no professional .NET experience. Why should we hire you for a .NET role?',
+quiz:[
+['Best type for ledger amounts in this project?',['double','float','long minor units (or decimal)','string'],2,'Integer minor units avoid floating-point errors.'],
+['Where should the "Pending to Paid" check happen?',['In C# after loading','In the SQL WHERE of a conditional update','In the browser','In a log message'],1,'The database makes the check and the update atomic.']
+]},
+{
+id:'positioning', w:8, t:'Interview positioning: switching from Node to .NET',
+why:'Your biggest risk is not knowledge but the "no .NET years" filter. This lesson is about how you talk about the switch.',
+eli5:'You are a good driver who learned on one brand of car. The new company uses another brand. You do not pretend you drove it for five years; you show you know the roads, the rules and the new car\'s pedals.',
+sr:`<ul><li><b>Be honest:</b> "almost 5 years of backend engineering, mostly Node and TypeScript; I have been building in .NET for X weeks". Never claim professional .NET years you do not have.</li>
+<li><b>Lead with transferable depth:</b> payments, idempotency, ledgers, queues, AWS, testing. These are language-independent and senior-level.</li>
+<li><b>Show .NET fluency with specifics:</b> DI lifetimes, async without blocking, EF Core tracking and N+1, ProblemDetails, Testcontainers. Specific words prove real practice.</li>
+<li><b>Show the evidence:</b> the capstone repo, its tests and its CI badge.</li>
+<li><b>Target the right roles:</b> ".NET plus React/Angular full-stack", "backend engineer (any stack)", and companies known to cross-train.</li>
+<li><b>Prepare comparisons:</b> interviewers often ask "how is this different from Node?" Use the Node → .NET page.</li></ul>`,
+ts:`// Your strongest stories (from your positioning notes)
+// 1. KanzPay: gateway adapters, idempotent webhooks, ledger
+// 2. Food platform: shared backend, real-time, pricing rules
+// 3. Vivo GRC: event-driven AWS ingestion`,
+cs:`// Say it in .NET terms
+// KanzPay webhook   -> unique index + ExecuteUpdate WHERE Status = Pending
+// Gateway adapters  -> IPaymentGateway + keyed DI services
+// Shared auth       -> JwtBearer + policies + refresh tokens in Redis
+// SQS workers       -> BackgroundService / broker consumer + inbox table
+// Socket.IO         -> SignalR hub groups
+// Vitest/Supertest  -> xUnit + WebApplicationFactory + Testcontainers`,
+say:'I have almost five years of backend engineering, mostly Node and TypeScript, on payments, marketplaces and event-driven AWS systems. I am moving to .NET deliberately: I have rebuilt the core of my payments work in ASP.NET Core with EF Core and PostgreSQL, with integration tests and CI. The concepts I am strongest at, such as idempotency, consistency and reliable async processing, carry over directly, and I can show you the code.',
+trap:'Apologising for not knowing .NET, or overclaiming. Be factual, show the repo, and steer to the hard problems you have solved.',
+tryit:'Write your 60-second intro for a .NET role and say it out loud three times. Then answer "how is EF Core different from Prisma?" and "how is async in .NET different from Node?" without notes.',
+iq:'Tell me about yourself (for a .NET backend role).',
+quiz:[
+['Best response to "you have no .NET experience"?',['Claim 2 years anyway','Show transferable depth plus a real .NET project you can explain','Change the subject','Say .NET is easy'],1,'Honest, specific evidence wins.'],
+['Which detail most convincingly shows real .NET practice?',['"I like C#"','Explaining DI lifetimes and the captive dependency bug','Listing 20 NuGet packages','Saying you watched videos'],1,'Specific mechanisms show hands-on experience.']
+]}
+);
+
+const MAPPING = [
+['Runtime','Node.js (V8, libuv)','.NET runtime (CLR, JIT, thread pool)'],
+['Language','TypeScript / JavaScript','C#'],
+['Package manager','npm / pnpm, package.json','NuGet, .csproj'],
+['CLI','npm, npx, node','dotnet (new, build, run, test, publish)'],
+['Web framework','Express / Fastify','ASP.NET Core (minimal APIs or controllers)'],
+['Router','express.Router()','MapGroup() / controllers'],
+['Middleware','app.use((req, res, next) => ...)','app.Use(async (ctx, next) => ...) / UseMiddleware<T>'],
+['DI','Manual wiring, or tsyringe / Nest','Built-in IServiceCollection (singleton, scoped, transient)'],
+['Validation','Zod / Joi','DataAnnotations, FluentValidation, AddValidation() (.NET 10)'],
+['Errors','Error middleware (err, req, res, next)','IExceptionHandler + ProblemDetails'],
+['Config','process.env, dotenv','IConfiguration, appsettings.json, options pattern'],
+['Logging','pino / winston','ILogger<T>, Serilog, OpenTelemetry'],
+['ORM','Prisma / Drizzle','Entity Framework Core (Dapper for raw SQL)'],
+['Migrations','prisma migrate / drizzle-kit','dotnet ef migrations add / database update'],
+['Promises','Promise, Promise.all','Task, Task.WhenAll'],
+['Cancellation','AbortController','CancellationToken'],
+['Auth','passport / jsonwebtoken','JwtBearer, ASP.NET Core Identity, policies'],
+['Real-time','Socket.IO','SignalR'],
+['Background jobs','BullMQ, workers','BackgroundService, Hangfire, Quartz.NET'],
+['Messaging','SQS / RabbitMQ clients','Azure Service Bus, RabbitMQ, SQS (MassTransit, Wolverine)'],
+['Caching','ioredis','IMemoryCache, IDistributedCache, HybridCache'],
+['HTTP client','fetch / axios','HttpClient via IHttpClientFactory'],
+['Unit tests','Jest / Vitest','xUnit / NUnit / MSTest'],
+['Mocks','vi.fn, jest.mock','NSubstitute / Moq'],
+['API tests','Supertest','WebApplicationFactory<Program>'],
+['Containers in tests','testcontainers (node)','Testcontainers for .NET'],
+['CPU-heavy work','worker_threads','Task.Run, Parallel, true multi-threading'],
+['Frontend','React','Angular (or React, Blazor)']
+];
+
+const VIDEO = {
+title:'My Practical .NET Developer Roadmap for 2026 (Fundamentals Edition)',
+author:'Milan Jovanović',
+url:'https://www.youtube.com/watch?v=WYBZTraXlXQ',
+intro:'About 12 minutes. His main point: libraries come and go (some popular ones even turn commercial), so learn the fundamentals that do not change.',
+parts:[
+['.NET and C#','Aim for .NET 10, the LTS release (8 or 9 at minimum). Learn ASP.NET Core with a focus on minimal APIs, but know controllers too. Understand dependency injection both as lifetimes and as a design idea. Learn auth and security. Test with integration tests, ideally using Testcontainers. He says these alone get you most of the way.',['setup','basics','firstapi','controllers','di','auth','testing']],
+['SQL databases','Pick PostgreSQL or SQL Server; the underlying skill is relational SQL. Learn data modelling, indexing and reading query plans with EXPLAIN ANALYZE. He prefers PostgreSQL: free, on every cloud, strong JSON support, and extensions such as pgvector (semantic search), pg_cron (scheduled jobs) and TimescaleDB (time series).',['efbasics','efrel','efadv','sql']],
+['Messaging','Apps outgrow one server and one database, so learn messaging: RabbitMQ when self-hosting, or Azure Service Bus or AWS SQS and SNS. Understand queues (one consumer) vs topics (broadcast), at-least-once delivery, de-duplication on the publisher, idempotent consumers, and the outbox and inbox patterns.',['messaging']],
+['Cloud and deployment','Choose Azure or AWS (either is fine), deploy a simple app, and automate it with CI, for example GitHub Actions. He says this makes you stand out more than people realise.',['deploy']],
+['AI tooling','Use an AI coding tool (he uses Cursor; Claude Code for the CLI) as an engineer: plan first, review the plan, steer it, then implement, and rely on a good test suite and rule files for code style.',['architecture']],
+['Bonus: full stack','Learn Angular or React with TypeScript; once you know one component framework, others come quickly. Then build one full-stack side project with a database, deploy it with CI, and optionally add a cache and messaging.',['angular','capstone']]
+]};
+
+const BUILD = {
+1:'Console app: model PaymentRequest, PaymentSession and Payment records; solve 5 easy DSA problems in C#.',
+2:'Console app: LINQ reports over 1,000 fake orders; async fake gateway calls with Task.WhenAll and cancellation.',
+3:'Web API: orders endpoints with route groups, a correlation-id middleware, DI lifetimes demo, options for gateway config.',
+4:'Add EF Core + PostgreSQL, JWT auth with policies, and an idempotent webhook endpoint (capstone stages 1 to 4).',
+5:'Add xUnit + Testcontainers tests, the outbox publisher, and HybridCache for seller config (capstone stages 5 to 8).',
+6:'Reorganise into vertical slices, Dockerise, GitHub Actions CI, deploy once. Optional Angular admin page.',
+7:'Finish the capstone README: diagram, decisions, trade-offs. Start applying to .NET roles.',
+8:'Mock interviews: .NET fundamentals, EF Core deep dive, a payments system design in .NET terms.'
+};
+const WEEK = {
+  1:{n:'C# foundations',c:'#512bd4'},
+  2:{n:'C# for real systems',c:'#0a5cff'},
+  3:{n:'ASP.NET Core',c:'#00a05a'},
+  4:{n:'Security and EF Core',c:'#d98e00'},
+  5:{n:'Data, tests, messaging',c:'#e8432a'},
+  6:{n:'Architecture, deploy, Angular',c:'#c2187a'},
+  7:{n:'Capstone build',c:'#0a8f8f'},
+  8:{n:'Interview ready',c:'#3d4b66'}
+};
+const LABELS = {
+  angular:['React','Angular (TypeScript)'],
+  deploy:['Node Dockerfile','.NET Dockerfile + CI'],
+  sql:['SQL','EF Core'],
+  capstone:['What you built in Node','.NET solution layout'],
+  positioning:['Your stories','Same stories in .NET terms']
+};
+const KEY = 'dotnet-zero-v1';
+let S = {done:{}, quiz:{}, cards:{}, build:{}};
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) {
+    const saved = JSON.parse(raw);
+    S = Object.assign(S, saved);
+  }
+} catch (e) {}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+const view = document.getElementById('view');
+const toastEl = document.getElementById('toast');
+let toastTimer = null;
+function toast(msg) {
+  toastEl.textContent = msg;
+  toastEl.classList.add('on');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toastEl.classList.remove('on'), 1800);
+}
+
+const escH = s => String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+function hl(code) {
+  return escH(code).replace(/(&quot;.*?&quot;)|(\/\/.*$)|(^\s*#.*$)/gm, (m, s) => s ? '<span class="s">' + s + '</span>' : '<span class="c">' + m + '</span>');
+}
+function nextLesson() {
+  return LESSONS.find(l => !S.done[l.id]) || null;
+}
+function quizAnswers() {
+  return Object.values(S.quiz).flatMap(o => Object.values(o));
+}
+
+function statsHtml() {
+  const done = LESSONS.filter(l => S.done[l.id]).length;
+  const answers = quizAnswers();
+  const right = answers.filter(Boolean).length;
+  const known = Object.values(S.cards).filter(v => v === 'known').length;
+  return '<div class="stat"><b>' + done + '/' + LESSONS.length + '</b><span>lessons done</span></div>' +
+    '<div class="stat"><b>' + right + '/' + answers.length + '</b><span>quiz answers right</span></div>' +
+    '<div class="stat"><b>' + known + '</b><span>cards you know</span></div>';
+}
+function updateStats() {
+  document.getElementById('stats').innerHTML = statsHtml();
+}
+
+/* ---------- Route ---------- */
+function weeksHtml(filter) {
+  const f = filter.trim().toLowerCase();
+  const html = Object.keys(WEEK).map(w => {
+    const list = LESSONS.filter(l => String(l.w) === w && (!f || (l.t + ' ' + l.why + ' ' + l.iq + ' ' + l.sr).toLowerCase().includes(f)));
+    if (!list.length) return '';
+    return '<section class="week"><h3><span class="dot" style="background:' + WEEK[w].c + '"></span>Week ' + w + ': ' + WEEK[w].n + '</h3><ul>' +
+      list.map(l => {
+        const on = S.done[l.id];
+        return '<li><a href="#l-' + l.id + '"><span class="chk' + (on ? ' on' : '') + '">' + (on ? '✓' : '') + '</span><span>' + (LESSONS.indexOf(l) + 1) + '. ' + l.t + '</span></a></li>';
+      }).join('') + '</ul></section>';
+  }).join('');
+  return html || '<p>No lesson matches that. Try "async", "EF Core" or "JWT".</p>';
+}
+function meterHtml() {
+  return Object.keys(WEEK).map(w => {
+    const list = LESSONS.filter(l => String(l.w) === w);
+    const done = list.filter(l => S.done[l.id]).length;
+    return '<div class="meter"><span>Week ' + w + '</span><div class="bar"><i style="width:' + (done / list.length * 100) + '%;background:' + WEEK[w].c + '"></i></div><span class="num">' + done + '/' + list.length + '</span></div>';
+  }).join('');
+}
+function viewRoute() {
+  const nx = nextLesson();
+  const nextBox = nx
+    ? '<span class="lbl">Next station: lesson ' + (LESSONS.indexOf(nx) + 1) + ', week ' + nx.w + '</span><h2>' + nx.t + '</h2><p>' + nx.why + '</p><a class="btn" href="#l-' + nx.id + '">Start this lesson</a>'
+    : '<span class="lbl">Route complete</span><h2>You finished all ' + LESSONS.length + ' lessons</h2><p>Keep the flashcards going daily and finish your capstone README.</p><a class="btn" href="#practice">Practise</a>';
+  return '<div class="fig" id="map" role="img" aria-label="Course route: one station per lesson, coloured by week"></div>' +
+    '<div class="grid2" style="margin-top:20px"><div class="panel next">' + nextBox + '</div>' +
+    '<div class="panel"><span class="lbl">Progress by week</span><div class="meters">' + meterHtml() + '</div>' +
+    '<p class="note" style="margin:12px 0 0">Each lesson: read the five-year-old version, then the senior version, compare the Node and C# code, do the "Try it" task in your editor, answer the quiz, then mark it complete.</p></div></div>' +
+    '<div class="row" style="margin-top:32px;justify-content:space-between"><h2 style="margin:0">All lessons</h2><input class="search" id="q" type="search" placeholder="Search: N+1, JWT, LINQ, outbox..." aria-label="Search lessons"></div>' +
+    '<div class="weeks" id="weeks">' + weeksHtml('') + '</div>';
+}
+
+let mapObserver = null;
+let lastMapW = 0;
+function drawMap() {
+  const fig = document.getElementById('map');
+  if (!fig) return;
+  const W = fig.clientWidth;
+  if (!W) return;
+  const pad = 52;
+  const perRow = Math.max(4, Math.min(10, Math.floor((W - 2 * pad) / 64) + 1));
+  const rows = Math.ceil(LESSONS.length / perRow);
+  const rowH = 100;
+  const top = 44;
+  const H = top + (rows - 1) * rowH + 60;
+  fig.style.height = H + 'px';
+  const dx = (W - 2 * pad) / (perRow - 1);
+  const pts = LESSONS.map((l, i) => {
+    const r = Math.floor(i / perRow);
+    const k = i % perRow;
+    const col = r % 2 === 0 ? k : perRow - 1 - k;
+    return {x: pad + col * dx, y: top + r * rowH, l: l, i: i, r: r};
+  });
+  let lines = '';
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1];
+    const b = pts[i];
+    const colour = WEEK[b.l.w].c;
+    const both = S.done[a.l.id] && S.done[b.l.id];
+    let d;
+    if (a.r === b.r) {
+      d = 'M' + a.x + ' ' + a.y + ' L' + b.x + ' ' + b.y;
+    } else {
+      const dir = a.x > W / 2 ? 1 : -1;
+      const bend = rowH * 0.62;
+      d = 'M' + a.x + ' ' + a.y + ' C' + (a.x + dir * bend) + ' ' + a.y + ' ' + (b.x + dir * bend) + ' ' + b.y + ' ' + b.x + ' ' + b.y;
+    }
+    lines += '<path d="' + d + '" fill="none" stroke="' + colour + '" stroke-width="10" stroke-linecap="round" opacity="' + (both ? 1 : 0.28) + '"/>';
+  }
+  const nx = nextLesson();
+  let stations = '';
+  let labels = '';
+  pts.forEach(p => {
+    const colour = WEEK[p.l.w].c;
+    const on = !!S.done[p.l.id];
+    if (nx && nx.id === p.l.id) {
+      stations += '<circle class="pulse" cx="' + p.x + '" cy="' + p.y + '" r="17" fill="none" stroke="var(--acc)" stroke-width="3"/>';
+    }
+    stations += '<a href="#l-' + p.l.id + '" aria-label="Lesson ' + (p.i + 1) + ': ' + escH(p.l.t) + '"><title>' + (p.i + 1) + '. ' + escH(p.l.t) + '</title>' +
+      '<circle cx="' + p.x + '" cy="' + p.y + '" r="15" fill="' + (on ? colour : 'var(--bg)') + '" stroke="' + colour + '" stroke-width="4"/>' +
+      '<text x="' + p.x + '" y="' + (p.y + 5) + '" text-anchor="middle" fill="' + (on ? '#fff' : 'var(--ink)') + '" style="font-size:13px;font-weight:800">' + (p.i + 1) + '</text></a>';
+    const first = p.i === 0 || LESSONS[p.i - 1].w !== p.l.w;
+    if (first) {
+      const anchor = p.x < W * 0.25 ? 'start' : (p.x > W * 0.75 ? 'end' : 'middle');
+      const lx = anchor === 'start' ? p.x - 14 : (anchor === 'end' ? p.x + 14 : p.x);
+      labels += '<text x="' + lx + '" y="' + (p.y - 26) + '" text-anchor="' + anchor + '" fill="' + colour + '" style="paint-order:stroke;stroke:var(--bg);stroke-width:5px">Week ' + p.l.w + '</text>';
+    }
+  });
+  const last = pts[pts.length - 1];
+  const endAnchor = last.x > W / 2 ? 'end' : 'start';
+  labels += '<text x="' + (endAnchor === 'end' ? last.x + 14 : last.x - 14) + '" y="' + (last.y + 40) + '" text-anchor="' + endAnchor + '" fill="var(--ink)">Interview ready</text>';
+  fig.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '">' + lines + labels + stations + '</svg>';
+}
+function watchMap() {
+  if (mapObserver) mapObserver.disconnect();
+  const fig = document.getElementById('map');
+  if (!fig) return;
+  lastMapW = 0;
+  mapObserver = new ResizeObserver(() => {
+    const w = fig.clientWidth;
+    if (w !== lastMapW) {
+      lastMapW = w;
+      drawMap();
+    }
+  });
+  mapObserver.observe(fig);
+}
+
+/* ---------- Lesson ---------- */
+function codeBlock(label, code, id) {
+  return '<div class="cblock"><div class="chead"><span>' + label + '</span><button class="btn ghost small" data-act="copy" data-src="' + id + '">Copy</button></div><pre id="' + id + '">' + hl(code) + '</pre></div>';
+}
+function quizHtml(lessonId, items, prefix) {
+  return items.map((q, qi) => {
+    const answered = S.quiz[lessonId] && (qi in S.quiz[lessonId]);
+    return '<div class="q" id="' + prefix + qi + '"><p class="qt">' + (qi + 1) + '. ' + escH(q[0]) + '</p><div class="opts">' +
+      q[1].map((o, oi) => '<button class="opt" data-act="opt" data-l="' + lessonId + '" data-q="' + qi + '" data-o="' + oi + '" data-p="' + prefix + '">' + escH(o) + '</button>').join('') +
+      '</div><p class="fb" hidden></p></div>' + (answered ? '' : '');
+  }).join('');
+}
+function viewLesson(id) {
+  const i = LESSONS.findIndex(l => l.id === id);
+  if (i < 0) return viewRoute();
+  const l = LESSONS[i];
+  const wk = WEEK[l.w];
+  const prev = LESSONS[i - 1];
+  const next = LESSONS[i + 1];
+  const labels = LABELS[l.id] || ['Node / TypeScript', '.NET / C#'];
+  const on = !!S.done[l.id];
+  return '<article class="lesson">' +
+    '<div class="row"><a href="#route">← Route</a><span class="lbl"><span class="dot" style="background:' + wk.c + ';display:inline-block;vertical-align:-2px"></span> Week ' + l.w + ': ' + wk.n + ', lesson ' + (i + 1) + ' of ' + LESSONS.length + '</span></div>' +
+    '<h1>' + l.t + '</h1><p class="why">' + l.why + '</p>' +
+    '<div class="stackgap"><section class="box eli5"><h2>Like you\'re five</h2><p>' + l.eli5 + '</p></section>' +
+    '<section class="box sr"><h2>Like a senior engineer</h2>' + l.sr + '</section></div>' +
+    '<div class="codes">' + codeBlock(labels[0], l.ts, 'ts-' + l.id) + codeBlock(labels[1], l.cs, 'cs-' + l.id) + '</div>' +
+    '<div class="stackgap">' +
+    '<section class="box say"><h2>If they ask: "' + escH(l.iq) + '"</h2><p id="say-' + l.id + '">' + escH(l.say) + '</p><button class="btn small" data-act="copytext" data-src="say-' + l.id + '">Copy answer</button></section>' +
+    '<section class="box trap"><h2>Trap to avoid</h2><p style="margin:0">' + l.trap + '</p></section>' +
+    '<section class="box"><h2>Try it in your editor</h2><p style="margin:0">' + l.tryit + '</p></section>' +
+    '<section class="box quiz"><h2>Check yourself</h2>' + quizHtml(l.id, l.quiz, 'lq-') + '</section>' +
+    '</div>' +
+    '<div class="lfoot">' +
+    (prev ? '<a class="btn ghost" href="#l-' + prev.id + '">← ' + (i) + '. ' + prev.t + '</a>' : '<span></span>') +
+    '<button class="btn" id="doneBtn" data-act="done" data-l="' + l.id + '">' + (on ? 'Completed ✓ (undo)' : 'Mark lesson complete') + '</button>' +
+    (next ? '<a class="btn ghost" href="#l-' + next.id + '">' + (i + 2) + '. ' + next.t + ' →</a>' : '<a class="btn ghost" href="#practice">Go to practice →</a>') +
+    '</div></article>';
+}
+function restoreQuiz(lessonId, prefix) {
+  const saved = S.quiz[lessonId];
+  if (!saved) return;
+  const lesson = LESSONS.find(l => l.id === lessonId);
+  Object.keys(saved).forEach(qi => markQuestion(lesson, Number(qi), null, prefix));
+}
+function markQuestion(lesson, qi, chosen, prefix) {
+  const q = lesson.quiz[qi];
+  const box = document.getElementById(prefix + qi);
+  if (!box) return;
+  box.querySelectorAll('.opt').forEach(btn => {
+    const oi = Number(btn.dataset.o);
+    btn.disabled = true;
+    if (oi === q[2]) btn.classList.add('right');
+    if (chosen !== null && oi === chosen && oi !== q[2]) btn.classList.add('wrong');
+  });
+  const fb = box.querySelector('.fb');
+  fb.hidden = false;
+  const correct = chosen === null ? null : chosen === q[2];
+  fb.textContent = (correct === null ? '' : (correct ? 'Correct. ' : 'Not quite. ')) + q[3];
+}
+
+/* ---------- Plan ---------- */
+function viewPlan() {
+  const weeks = Object.keys(WEEK).map(w => {
+    const list = LESSONS.filter(l => String(l.w) === w);
+    return '<div class="panel"><h3><span class="dot" style="background:' + WEEK[w].c + '"></span>Week ' + w + ': ' + WEEK[w].n + '</h3><ul>' +
+      list.map(l => '<li><input type="checkbox" id="pl-' + l.id + '" data-act="plandone" data-l="' + l.id + '"' + (S.done[l.id] ? ' checked' : '') + '><label for="pl-' + l.id + '"><a href="#l-' + l.id + '">' + (LESSONS.indexOf(l) + 1) + '. ' + l.t + '</a></label></li>').join('') +
+      '</ul><div class="build"><input type="checkbox" id="b-' + w + '" data-act="build" data-w="' + w + '"' + (S.build[w] ? ' checked' : '') + '><label for="b-' + w + '"><b>Build:</b> ' + BUILD[w] + '</label></div></div>';
+  }).join('');
+  return '<h1 style="font-size:clamp(30px,4.4vw,44px);line-height:1.08;margin:0 0 8px">8-week plan, alongside a full-time job</h1>' +
+    '<p class="why">Weekdays: 1.5 to 2 hours, ideally in the morning before work. Weekends: 5 to 6 hours a day, mostly building. Keep solving 1 or 2 easy DSA problems a day in C#. If an interview comes up, pause the plan and prepare for that round first.</p>' +
+    '<div class="plan">' + weeks + '</div>' +
+    '<section class="panel" style="margin-top:24px"><h2 style="margin:0 0 6px;font-size:20px">Move your progress to another device</h2>' +
+    '<p class="note" style="margin:0 0 12px">Progress is saved in this browser only. Copy the code here, then paste it on your other device and load it.</p>' +
+    '<div class="row"><button class="btn small" data-act="export">Show and copy my progress code</button><button class="btn ghost small" data-act="import">Load code from the box</button></div>' +
+    '<label for="progress" class="lbl" style="display:block;margin-top:12px">Progress code</label><textarea id="progress" spellcheck="false" placeholder="Paste a progress code here"></textarea></section>';
+}
+
+/* ---------- Mapping ---------- */
+function viewMapping() {
+  return '<h1 style="font-size:clamp(30px,4.4vw,44px);line-height:1.08;margin:0 0 8px">Node.js → .NET, side by side</h1>' +
+    '<p class="why">Most of what you know carries over. Use this when an interviewer asks "how is this different from Node?"</p>' +
+    '<div class="tblw"><table class="stack"><thead><tr><th>Concept</th><th>Node.js (what you use)</th><th>.NET (what to learn)</th></tr></thead><tbody>' +
+    MAPPING.map(r => '<tr><td data-l="Concept">' + escH(r[0]) + '</td><td data-l="Node.js">' + escH(r[1]) + '</td><td data-l=".NET">' + escH(r[2]) + '</td></tr>').join('') +
+    '</tbody></table></div>' +
+    '<section class="panel" style="margin-top:24px"><h2 style="margin:0 0 8px;font-size:20px">The three differences that matter most</h2><ul style="margin:0;padding-left:20px">' +
+    '<li><b>Threads:</b> Node runs your code on one thread; .NET uses a thread pool, so code after await can resume on another thread and shared state must be thread-safe. <a href="#l-async">Lesson 11</a></li>' +
+    '<li><b>Types at compile time:</b> C# catches type errors when building, and generic types exist at runtime. <a href="#l-basics">Lesson 2</a></li>' +
+    '<li><b>Batteries included:</b> DI, configuration, logging, validation, auth and testing hosts are built into ASP.NET Core, not picked from npm. <a href="#l-di">Lesson 15</a></li></ul></section>';
+}
+
+/* ---------- Practice ---------- */
+let deckMode = 'done';
+let cardId = null;
+let revealed = false;
+let quick = null;
+function deck() {
+  if (deckMode === 'done') return LESSONS.filter(l => S.done[l.id]);
+  if (deckMode === 'again') return LESSONS.filter(l => S.cards[l.id] === 'again');
+  return LESSONS;
+}
+function pickCard() {
+  const d = deck();
+  if (!d.length) { cardId = null; return; }
+  let choice = d[Math.floor(Math.random() * d.length)];
+  if (d.length > 1 && choice.id === cardId) choice = d[(d.indexOf(choice) + 1) % d.length];
+  cardId = choice.id;
+  revealed = false;
+}
+function cardHtml() {
+  const d = deck();
+  if (!cardId || !d.find(l => l.id === cardId)) pickCard();
+  if (!cardId) {
+    const msg = deckMode === 'again' ? 'No cards marked "again". Nice.' : 'Finish a lesson first, or switch to "All lessons".';
+    return '<div class="card"><p class="qtext">' + msg + '</p></div>';
+  }
+  const l = LESSONS.find(x => x.id === cardId);
+  return '<div class="card"><span class="lbl">Lesson ' + (LESSONS.indexOf(l) + 1) + ': ' + l.t + '</span><p class="qtext">' + escH(l.iq) + '</p>' +
+    (revealed
+      ? '<p class="ans">' + escH(l.say) + '</p><p class="ans note"><b>Trap:</b> ' + l.trap + '</p><div class="row" style="justify-content:center"><button class="btn ghost" data-act="again">Again later</button><button class="btn" data-act="known">I knew it</button></div>'
+      : '<p class="note">Say your answer out loud first, then check.</p><div class="row" style="justify-content:center"><button class="btn" data-act="reveal">Show the answer</button></div>') +
+    '</div>';
+}
+function newQuick() {
+  const pool = [];
+  LESSONS.forEach(l => l.quiz.forEach((q, qi) => pool.push({l: l, qi: qi})));
+  for (let i = pool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+  }
+  quick = {items: pool.slice(0, 10), answers: {}};
+}
+function quickHtml() {
+  if (!quick) newQuick();
+  const right = Object.values(quick.answers).filter(Boolean).length;
+  const count = Object.keys(quick.answers).length;
+  return '<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Quick quiz: 10 random questions</h2><span class="lbl" id="qqscore">' + right + ' right of ' + count + ' answered</span></div>' +
+    quick.items.map((it, n) => {
+      const q = it.l.quiz[it.qi];
+      return '<div class="q" id="qq-' + n + '"><p class="qt">' + (n + 1) + '. ' + escH(q[0]) + ' <a class="note" href="#l-' + it.l.id + '">(' + escH(it.l.t) + ')</a></p><div class="opts">' +
+        q[1].map((o, oi) => '<button class="opt" data-act="qopt" data-n="' + n + '" data-o="' + oi + '">' + escH(o) + '</button>').join('') +
+        '</div><p class="fb" hidden></p></div>';
+    }).join('') +
+    '<div class="row" style="margin-top:16px"><button class="btn" data-act="qnew">New set of 10</button></div>';
+}
+function viewPractice() {
+  const modes = [['done','Lessons I finished'],['all','All lessons'],['again','Marked "again"']];
+  return '<h1 style="font-size:clamp(30px,4.4vw,44px);line-height:1.08;margin:0 0 8px">Practise out loud</h1>' +
+    '<p class="why">Interview flashcards: read the question, answer out loud as if in the room, then compare with the model answer.</p>' +
+    '<div class="row" style="margin-bottom:14px"><div class="seg" role="group" aria-label="Which cards">' +
+    modes.map(m => '<button data-act="deck" data-m="' + m[0] + '" aria-pressed="' + (deckMode === m[0]) + '">' + m[1] + '</button>').join('') +
+    '</div><button class="btn ghost small" data-act="skip">Another card</button></div>' +
+    '<div id="cardwrap">' + cardHtml() + '</div>' +
+    '<section class="box quiz" style="margin-top:28px" id="quickwrap">' + quickHtml() + '</section>';
+}
+
+/* ---------- Video ---------- */
+function viewVideo() {
+  const byId = id => LESSONS.find(l => l.id === id);
+  return '<h1 style="font-size:clamp(30px,4.4vw,44px);line-height:1.08;margin:0 0 8px">The roadmap video, mapped to your lessons</h1>' +
+    '<p class="why"><a href="' + VIDEO.url + '">' + escH(VIDEO.title) + '</a> by ' + escH(VIDEO.author) + '. ' + escH(VIDEO.intro) + '</p>' +
+    VIDEO.parts.map((p, i) => '<div class="vpart"><div class="vnum">' + (i + 1) + '</div><div><h3>' + escH(p[0]) + '</h3><p style="margin:0">' + escH(p[1]) + '</p><div class="chips">' +
+      p[2].map(id => { const l = byId(id); return '<a href="#l-' + id + '">' + (LESSONS.indexOf(l) + 1) + '. ' + escH(l.t) + '</a>'; }).join('') +
+      '</div></div></div>').join('') +
+    '<p class="note">Summary written from the video transcript in my own words. Watch the video for his full explanations and the AI-tooling demo.</p>';
+}
+
+/* ---------- Router ---------- */
+let lastHash = null;
+function render() {
+  const h = (location.hash || '#route').slice(1);
+  let tab = 'route';
+  let html;
+  if (h.startsWith('l-')) { html = viewLesson(h.slice(2)); }
+  else if (h === 'plan') { html = viewPlan(); tab = 'plan'; }
+  else if (h === 'mapping') { html = viewMapping(); tab = 'mapping'; }
+  else if (h === 'practice') { html = viewPractice(); tab = 'practice'; }
+  else if (h === 'video') { html = viewVideo(); tab = 'video'; }
+  else { html = viewRoute(); }
+  view.innerHTML = html;
+  document.querySelectorAll('#nav a').forEach(a => {
+    if (a.getAttribute('href') === '#' + tab) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  updateStats();
+  if (h.startsWith('l-')) restoreQuiz(h.slice(2), 'lq-');
+  watchMap();
+  if (lastHash !== h) window.scrollTo(0, 0);
+  lastHash = h;
+}
+
+view.addEventListener('click', e => {
+  const t = e.target.closest('[data-act]');
+  if (!t) return;
+  const act = t.dataset.act;
+  if (act === 'copy' || act === 'copytext') {
+    const src = document.getElementById(t.dataset.src);
+    const text = src ? src.textContent : '';
+    navigator.clipboard.writeText(text).then(() => toast('Copied')).catch(() => toast('Copy was blocked: select the text instead'));
+  } else if (act === 'opt') {
+    const lessonId = t.dataset.l;
+    const qi = Number(t.dataset.q);
+    const oi = Number(t.dataset.o);
+    const lesson = LESSONS.find(l => l.id === lessonId);
+    S.quiz[lessonId] = S.quiz[lessonId] || {};
+    S.quiz[lessonId][qi] = oi === lesson.quiz[qi][2];
+    save();
+    markQuestion(lesson, qi, oi, t.dataset.p);
+    updateStats();
+  } else if (act === 'done') {
+    const id = t.dataset.l;
+    S.done[id] = !S.done[id];
+    if (!S.done[id]) delete S.done[id];
+    save();
+    t.textContent = S.done[id] ? 'Completed ✓ (undo)' : 'Mark lesson complete';
+    updateStats();
+    if (S.done[id]) toast('Lesson complete');
+  } else if (act === 'deck') {
+    deckMode = t.dataset.m;
+    cardId = null;
+    render();
+  } else if (act === 'skip') {
+    pickCard();
+    document.getElementById('cardwrap').innerHTML = cardHtml();
+  } else if (act === 'reveal') {
+    revealed = true;
+    document.getElementById('cardwrap').innerHTML = cardHtml();
+  } else if (act === 'again' || act === 'known') {
+    S.cards[cardId] = act;
+    save();
+    updateStats();
+    pickCard();
+    document.getElementById('cardwrap').innerHTML = cardHtml();
+  } else if (act === 'qopt') {
+    const n = Number(t.dataset.n);
+    if (n in quick.answers) return;
+    const it = quick.items[n];
+    const oi = Number(t.dataset.o);
+    quick.answers[n] = oi === it.l.quiz[it.qi][2];
+    const box = document.getElementById('qq-' + n);
+    const q = it.l.quiz[it.qi];
+    box.querySelectorAll('.opt').forEach(btn => {
+      const o = Number(btn.dataset.o);
+      btn.disabled = true;
+      if (o === q[2]) btn.classList.add('right');
+      if (o === oi && o !== q[2]) btn.classList.add('wrong');
+    });
+    const fb = box.querySelector('.fb');
+    fb.hidden = false;
+    fb.textContent = (quick.answers[n] ? 'Correct. ' : 'Not quite. ') + q[3];
+    const right = Object.values(quick.answers).filter(Boolean).length;
+    document.getElementById('qqscore').textContent = right + ' right of ' + Object.keys(quick.answers).length + ' answered';
+  } else if (act === 'qnew') {
+    newQuick();
+    document.getElementById('quickwrap').innerHTML = quickHtml();
+  } else if (act === 'export') {
+    const code = btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+    const box = document.getElementById('progress');
+    box.value = code;
+    box.select();
+    navigator.clipboard.writeText(code).then(() => toast('Progress code copied')).catch(() => toast('Code is in the box: copy it manually'));
+  } else if (act === 'import') {
+    const raw = document.getElementById('progress').value.trim();
+    try {
+      const data = JSON.parse(decodeURIComponent(escape(atob(raw))));
+      if (!data || typeof data !== 'object' || !data.done) throw new Error('bad');
+      S = {done: data.done || {}, quiz: data.quiz || {}, cards: data.cards || {}, build: data.build || {}};
+      save();
+      render();
+      toast('Progress loaded');
+    } catch (err) {
+      toast('That code did not work. Copy it again in full.');
+    }
+  }
+});
+view.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.act === 'plandone') {
+    if (t.checked) S.done[t.dataset.l] = true;
+    else delete S.done[t.dataset.l];
+    save();
+    updateStats();
+  } else if (t.dataset.act === 'build') {
+    if (t.checked) S.build[t.dataset.w] = true;
+    else delete S.build[t.dataset.w];
+    save();
+  }
+});
+view.addEventListener('input', e => {
+  if (e.target.id === 'q') {
+    document.getElementById('weeks').innerHTML = weeksHtml(e.target.value);
+  }
+});
+window.addEventListener('hashchange', render);
+render();
+}
+</script>
+</body>
+</html>

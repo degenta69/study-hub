@@ -1,0 +1,1188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Backend Interview Sprint</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning, calm, plain-spoken
+   IDEA a transit network: 42 stations on six lines; each page is one stop, never everything at once
+   PICTURE the route map on Today and Plan; elsewhere the lesson itself is the picture
+   COLOUR white ground, ink #0b0b10, signal green #00a862 band, mist #eafaf2, vermilion accent for "next"
+   TYPE Space Grotesk 500/700 display + Inter text
+   LAYOUT sticky top bar with five pages; one page visible at a time; lessons read in one column with a quiet side rail */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e9f5ee);--soft:light-dark(#4a4d55,#a9bdb2);--band:light-dark(#00a862,#0c3a26);--bandink:light-dark(#0b0b10,#eafaf2);--mist:light-dark(#eafaf2,#0e2219);--line:light-dark(#d9e6df,#21402f);--accent:light-dark(#d63c22,#ff7a5c);--green:light-dark(#00804b,#3fd38f);--card:light-dark(#ffffff,#0b1a13);--warm:light-dark(#fff6e8,#231a0c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+h2{font-size:clamp(26px,3.4vw,38px);font-weight:700}
+h3{font-size:22px;font-weight:700}
+h4{font-size:16px;font-weight:700;letter-spacing:0}
+a{color:var(--green)}
+p{margin:0 0 10px}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--mist);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+pre{overflow-x:auto;background:var(--mist);padding:14px 16px;border-radius:8px;font:13.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;margin:0}
+pre code{background:none;padding:0;overflow-wrap:normal}
+.band{padding-block:clamp(26px,4vw,52px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.topbar{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:8px max(5vw,16px)}
+.brand{font:700 17px/1 "Space Grotesk",sans-serif;text-decoration:none;color:var(--ink);white-space:nowrap;margin-right:8px}
+.navs{display:flex;gap:2px;overflow-x:auto;flex:1}
+.navs a{flex:none;text-decoration:none;color:var(--ink);font-weight:600;font-size:15px;padding:10px 12px;border-radius:8px}
+.navs a:hover{background:var(--mist)}
+.navs a[aria-current=page]{background:var(--ink);color:var(--bg)}
+.pill{flex:none;font:600 13px/1 Inter,sans-serif;padding:7px 10px;border-radius:999px;background:var(--mist);color:var(--soft);white-space:nowrap}
+.hero{background:var(--band);color:var(--bandink)}
+.hero p.lede{font-size:17px;max-width:64ch;margin:14px 0 0}
+.htop{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.meter{border:1.5px solid var(--bandink);border-radius:12px;padding:16px 18px;background:color-mix(in srgb,var(--bandink) 6%,transparent)}
+.meter b{font:700 clamp(34px,5vw,46px)/1 "Space Grotesk",sans-serif}
+.bar{height:10px;border-radius:5px;background:color-mix(in srgb,currentColor 18%,transparent);overflow:hidden}
+.bar i{display:block;height:100%;background:currentColor;border-radius:5px;transition:width .4s}
+.meter .bar{margin:12px 0 10px}
+.btn{font:600 15px/1.2 Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:8px;border:1.5px solid currentColor;background:transparent;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;text-align:center}
+.btn.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:disabled{opacity:.4;cursor:default}
+.hero .btn.solid{background:var(--bandink);color:var(--band);border-color:var(--bandink)}
+.btn:focus-visible,.st:focus-visible,.chip:focus-visible,summary:focus-visible,.card:focus-visible,.navs a:focus-visible,.toc button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.route{margin-top:30px;display:grid;gap:20px}
+.line{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:start}
+.line .wk{font:700 15px/1.25 "Space Grotesk",sans-serif;padding-top:8px}
+.line .wk span{display:block;font:400 13px/1.3 Inter,sans-serif;opacity:.85}
+.stops{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.stops::before{content:"";position:absolute;left:calc(100%/14);right:calc(100%/14);top:19px;height:6px;border-radius:3px;background:var(--bandink)}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:inherit;cursor:pointer;padding:0 2px;font:inherit}
+.st .dot{width:44px;height:44px;border-radius:50%;border:4px solid var(--bandink);background:var(--band);display:grid;place-items:center;font:700 15px/1 "Space Grotesk",sans-serif;transition:transform .15s}
+.st:hover .dot{transform:scale(1.08)}
+.st.done .dot{background:var(--bandink);color:var(--band)}
+.st.next .dot{border-color:var(--accent);box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+.st.rev .dot{border-radius:10px}
+.st small{font:500 13px/1.25 Inter,sans-serif;text-align:center;max-width:120px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.card{display:flex;flex-direction:column;gap:8px;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:16px;color:var(--ink);cursor:pointer;font:inherit;text-decoration:none}
+.card:hover{border-color:var(--ink)}
+.card h3{font-size:19px}
+.card p{margin:0;color:var(--soft);font-size:14.5px;line-height:1.45;flex:1}
+.card .bar{color:var(--green)}
+.cnt{font-size:14px;font-weight:600}
+.tag{display:inline-block;font:600 12.5px/1.3 Inter,sans-serif;padding:5px 8px;border-radius:999px;background:var(--mist);color:var(--soft);text-decoration:none}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;margin-bottom:24px}
+.head.noN{grid-template-columns:minmax(0,1fr) auto}
+.bign{font:700 clamp(54px,8vw,84px)/.9 "Space Grotesk",sans-serif;color:var(--green)}
+.kick{font-size:15px;color:var(--soft);margin-bottom:6px}
+.goal{margin:10px 0 0;font-size:17px;max-width:70ch}
+.pn{display:flex;gap:8px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}
+.side{position:sticky;top:80px;display:grid;gap:14px}
+.box{background:var(--mist);border-radius:12px;padding:18px}
+.box h4{margin-bottom:8px}
+.box ul,.box ol{margin:0;padding-left:20px}
+.box li{margin:5px 0}
+.box p:last-child{margin-bottom:0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+.toc button{font:600 14px/1.3 Inter,sans-serif;padding:8px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;min-height:40px;text-align:left}
+.topic{border-top:2px solid var(--ink);padding:26px 0 30px;max-width:760px}
+.topic:first-of-type{border-top-width:4px}
+.lbl{display:block;font:700 13.5px/1.4 Inter,sans-serif;color:var(--green);margin-bottom:4px}
+.kid{background:var(--mist);border-radius:10px;padding:14px 16px;margin:14px 0 18px}
+.kid p{margin:0}
+.steps{margin:6px 0 0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 13px/1 "Space Grotesk",sans-serif;margin-top:2px}
+.codewrap{position:relative;margin-top:16px}
+.copy{position:absolute;top:8px;right:8px;min-height:32px;padding:0 10px;font:600 13px/1 Inter,sans-serif;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.say{margin-top:18px;border-left:5px solid var(--green);padding:6px 0 6px 14px;font-weight:600}
+.say .lbl{color:var(--soft);font-weight:600}
+details.deep{margin-top:16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+details.deep>summary{cursor:pointer;font-weight:700;padding:12px 16px;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+details.deep>summary::-webkit-details-marker{display:none}
+details.deep>summary::after{content:"Open";font:600 13px/1 Inter,sans-serif;color:var(--soft)}
+details.deep[open]>summary::after{content:"Close"}
+.deepin{padding:0 16px 16px;display:grid;gap:14px}
+.pic{background:var(--warm);border-radius:10px;padding:14px 16px}
+.deepin ul{margin:0;padding-left:20px}
+.deepin li{margin:5px 0}
+.ex{border-left:4px solid var(--ink);padding:4px 0 4px 12px}
+.trap{margin-top:14px;color:var(--accent);font-weight:600;font-size:15px}
+.trap::before{content:"Common mistake: "}
+.mine{margin-top:18px;border:2px solid var(--ink);border-radius:12px;background:var(--card)}
+.mine>summary{cursor:pointer;font-weight:700;padding:12px 16px;min-height:44px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.mine>summary::-webkit-details-marker{display:none}
+.mine>summary::after{content:"Close";font:600 13px/1 Inter,sans-serif;color:var(--soft)}
+.mine:not([open])>summary::after{content:"Open"}
+.minein{padding:0 16px 16px;display:grid;gap:12px}
+.mi{border-left:5px solid var(--green);padding:4px 0 4px 12px}
+.mi.could{border-left-color:var(--ink)}
+.mi.fix{border-left-color:var(--accent)}
+.mi .mh{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.mi .pj{font:700 12.5px/1 Inter,sans-serif;background:var(--ink);color:var(--bg);border-radius:20px;padding:5px 9px}
+.mi .kd{font:700 12.5px/1 Inter,sans-serif;border:1.5px solid currentColor;border-radius:20px;padding:4px 8px;color:var(--green)}
+.mi.could .kd{color:var(--ink)}
+.mi.fix .kd{color:var(--accent)}
+.mi h5{margin:8px 0 4px;font-size:16px}
+.mi p{margin:4px 0}
+.mi .mf{font-size:13.5px;color:var(--soft);overflow-wrap:anywhere}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0}
+.flow span{border:1.5px solid var(--line);border-radius:8px;padding:5px 9px;font-size:13.5px;background:var(--bg)}
+.flow i{font-style:normal;color:var(--soft)}
+.minesay{font-weight:600;border-top:1px solid var(--line);padding-top:10px}
+.minesay .lbl{color:var(--soft)}
+.mfilter{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+a.chip{display:inline-flex;align-items:center;text-decoration:none}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qs details{border-bottom:1px solid var(--line);padding:12px 0}
+.qs summary{cursor:pointer;font-weight:600;list-style:none;display:flex;gap:10px;min-height:28px}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary::before{content:"+";font:700 18px/1.2 "Space Grotesk",sans-serif;color:var(--green);width:14px;flex:none}
+.qs details[open] summary::before{content:"−"}
+.qs details p{margin:8px 0 0 24px}
+.lessons{display:grid;gap:12px}
+.lcard{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--card)}
+.chk{width:28px;height:28px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-weight:700;font-size:14px}
+.lcard.done .chk{background:var(--green);border-color:var(--green);color:var(--bg)}
+.lcard h4{font-size:17px;margin-top:6px}
+.lcard p{margin:4px 0 0;color:var(--soft);font-size:14.5px}
+.tasks{margin:0;padding-left:20px}
+.tasks li{margin:8px 0}
+.twocol{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.ostep{counter-reset:o;list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.ostep li{counter-increment:o;display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start}
+.ostep li::before{content:counter(o);width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font:700 15px/1 "Space Grotesk",sans-serif}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+td.d{font-weight:700}
+.scroll{overflow-x:auto}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14px/1 Inter,sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.intro{color:var(--soft);max-width:72ch;margin:8px 0 18px}
+.set{border:1.5px solid var(--line);border-radius:12px;padding:6px 16px 10px;margin-bottom:12px;background:var(--card)}
+.set>summary{cursor:pointer;font:700 17px/1.3 "Space Grotesk",sans-serif;padding:10px 0;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.set ol{margin:0;padding-left:22px}
+.set li{margin:8px 0}
+.sec{margin-top:36px}
+.foot{font-size:14px;color:var(--soft)}
+.vid{display:grid;grid-template-columns:36px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.vid b{font:700 15px/1.6 "Space Grotesk",sans-serif;color:var(--green)}
+/* ---------- labs ---------- */
+.lab{border:1.5px solid var(--line);border-radius:14px;background:var(--card);padding:16px;display:grid;gap:16px}
+.lab-ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab-ctl .btn{min-height:40px;padding:6px 12px;font-size:14px}
+.seg{display:inline-flex;flex-wrap:wrap;gap:6px}
+.seg .chip{min-height:38px;padding:0 12px;font-size:13.5px}
+.sl,.ck{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;flex-wrap:wrap}
+.sl input[type=range]{width:130px;accent-color:var(--green)}
+.sl output{min-width:2.4em;font-variant-numeric:tabular-nums}
+.sl input[type=text],.est input{font:inherit;font-weight:400;padding:6px 8px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.ck input{width:18px;height:18px;accent-color:var(--green)}
+.lab-log ol:empty::after{content:"Nothing yet. Use the controls above.";color:var(--soft);font-size:14px}
+.lab-ctl .btn.solid{background:var(--green);border-color:var(--green);color:var(--bg)}
+.lab-log ol{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;max-height:240px;overflow:auto}
+.lab-log li{font-size:14.5px;line-height:1.45;padding:8px 10px;border-radius:8px;background:var(--mist)}
+.lab-log li.bad,.verdict.bad{background:color-mix(in srgb,var(--accent) 16%,var(--bg))}
+.lab-log li.good,.verdict.good{background:color-mix(in srgb,var(--green) 16%,var(--bg))}
+.lab-log li.warn,.verdict.warn{background:var(--warm)}
+.verdict{padding:10px 12px;border-radius:8px;margin:10px 0 0;font-weight:600;font-size:15px;background:var(--mist)}
+.muted{color:var(--soft);font-size:14px}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;align-items:start}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.col{border:1.5px dashed var(--line);border-radius:10px;padding:10px;min-height:80px}
+.col h5,.lab h5,.side h5{font:700 13.5px/1.3 Inter,sans-serif;margin:0 0 8px}
+.tok{display:inline-flex;padding:4px 8px;border-radius:6px;background:var(--mist);font:600 13px/1.3 ui-monospace,Menlo,monospace;margin:2px}
+.tok.ok{background:color-mix(in srgb,var(--green) 22%,var(--bg))}
+.tok.hot{background:color-mix(in srgb,var(--accent) 22%,var(--bg))}
+.tok.dim{opacity:.6}
+.codebox,.console{background:var(--mist);border-radius:8px;padding:10px 12px;font:13.5px/1.6 ui-monospace,Menlo,monospace;overflow-x:auto}
+.console{min-height:44px;font-weight:700}
+.cl{padding:1px 6px;border-radius:4px;white-space:pre;font:13.5px/1.6 ui-monospace,Menlo,monospace}
+.cl.on{background:color-mix(in srgb,var(--accent) 22%,transparent);outline:1.5px solid var(--accent)}
+.cl.past{opacity:.55}
+.txgrid{display:grid;grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr);gap:12px;align-items:start}
+.txcol{border:1.5px solid var(--line);border-radius:10px;padding:10px;overflow-x:auto}
+.txcol .cl{white-space:normal}
+.dbbox{border:2px solid var(--ink);border-radius:10px;padding:12px;text-align:center}
+.dbbox b{font:700 30px/1.1 "Space Grotesk",sans-serif;display:block}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:var(--mist);border-radius:10px;padding:8px 12px;font-size:13.5px;color:var(--soft);min-width:120px;flex:1 1 140px}
+.stat b{font:700 22px/1.2 "Space Grotesk",sans-serif;display:block;color:var(--ink)}
+.stat.bad b{color:var(--accent)}.stat.good b{color:var(--green)}.stat.warn b{color:light-dark(#9a6a00,#f0b84a)}
+.hbar{display:block;height:10px;border-radius:5px;background:color-mix(in srgb,currentColor 14%,transparent);overflow:hidden;margin:4px 0}
+.hbar i{display:block;height:100%;background:var(--green);transition:width .2s}
+.hbar.bad i{background:var(--accent)}
+.nodes{display:flex;flex-wrap:wrap;gap:10px}
+.nd{border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-width:110px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;text-align:left}
+button.nd{cursor:pointer}
+.nd.on{border-color:var(--green);box-shadow:0 0 0 3px color-mix(in srgb,var(--green) 25%,transparent)}
+.nd.hot{border-color:var(--accent)}
+.nd.down{opacity:.5;border-style:dashed}
+.nd.add{border-style:dashed;color:var(--soft)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.slots{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.slot{width:18px;height:18px;border-radius:4px;background:color-mix(in srgb,currentColor 15%,transparent)}
+.slot.busy{background:var(--green)}.slot.leak{background:var(--accent)}.slot.wait{background:light-dark(#e29b00,#f0b84a)}
+.tl{display:grid;gap:3px}
+.tl-row{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;gap:8px;align-items:center;font-size:12.5px}
+.tl-track{position:relative;height:10px;background:color-mix(in srgb,currentColor 8%,transparent);border-radius:3px}
+.tl-track i{position:absolute;top:0;height:100%;border-radius:3px;background:var(--green)}
+.tl-track i.bad{background:var(--accent)}.tl-track i.heavy{background:var(--ink)}
+.tl-val{text-align:right;font-variant-numeric:tabular-nums}
+.bt{display:grid;gap:6px}
+.bt-level{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:12.5px}
+.bt-level span{width:56px;color:var(--soft)}
+.bt-level i{width:22px;height:14px;border:1.5px solid var(--green);border-radius:3px}
+.bt-level em{font-style:normal;color:var(--soft)}
+.sec2{margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+.idxcols{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}
+.idxcol{padding:6px 12px;border-radius:8px;border:2px solid var(--line);font-weight:700}
+.idxcol.used{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--bg))}
+.arrow{color:var(--soft);font-size:14px}
+.sst{border-top:1px solid var(--line);padding:6px 0}
+.bloom{display:flex;gap:2px;margin-top:4px}
+.bloom i{width:8px;height:8px;border-radius:2px;background:color-mix(in srgb,currentColor 12%,transparent)}
+.bloom i.on{background:var(--ink)}
+.rl{display:grid;gap:14px}
+.rl p{margin:2px 0 6px;font-size:14px;color:var(--soft)}
+.strip{position:relative;height:28px;background:var(--mist);border-radius:6px;overflow:hidden}
+.strip i{position:absolute;top:9px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--green)}
+.strip i.no{background:var(--accent)}
+.strip i.ev{background:var(--green);top:4px}
+.strip b{position:absolute;top:0;bottom:0;width:2px;background:var(--ink);opacity:.5}
+.strip b.req{top:auto;height:10px;bottom:0;width:2px;opacity:.8}
+.strip s{position:absolute;top:0;bottom:0;width:2px;background:var(--accent)}
+.strip u{position:absolute;top:16px;height:6px;background:light-dark(#e29b00,#f0b84a);border-radius:3px;text-decoration:none}
+.cbrow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.cbs{padding:8px 12px;border-radius:999px;border:2px solid var(--line);font-weight:600;font-size:14px}
+.cbs.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 18%,var(--bg))}
+.cbs.on.bad{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--bg))}
+.rt h5{margin:0}
+.est{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.est label{display:grid;gap:4px;font-size:13.5px;font-weight:600}
+.est input{width:100%}
+.work{margin:12px 0 0;padding-left:20px;font-size:14.5px}
+.work li{margin:4px 0}
+svg.ring,svg.geo{width:100%;max-width:360px;display:block;margin:0 auto;color:var(--ink)}
+svg.elev{width:100%;color:var(--ink)}
+.kv{display:grid;grid-template-columns:80px minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.cslots{display:flex;flex-wrap:wrap;gap:6px}
+.cslot{width:52px;height:52px;border-radius:8px;border:2px solid var(--ink);display:grid;place-items:center;font:700 18px/1 "Space Grotesk",sans-serif;text-align:center}
+.cslot small{display:block;font:500 10px/1.2 Inter,sans-serif;color:var(--soft)}
+.cslot.empty{border-style:dashed;border-color:var(--line)}
+.shards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.shards .nd{min-width:0}
+.part{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.cut{font-weight:700;color:var(--soft);text-align:center}
+.cut.on{color:var(--accent)}
+.layers{display:grid;gap:4px}
+.layer h5{margin:0 0 6px}
+.arrowv{color:var(--soft);padding-left:20px}
+.seats{display:grid;gap:6px}
+.seatrow{display:flex;gap:5px;align-items:center}
+.seatrow b{width:16px}
+.seatb{width:46px;height:46px;border-radius:8px 8px 4px 4px;border:2px solid var(--green);background:color-mix(in srgb,var(--green) 15%,var(--bg));color:var(--ink);font:600 12px/1.1 Inter,sans-serif;cursor:pointer;padding:0}
+.seatb small{display:block;font-size:10px}
+.seatb.held{border-color:light-dark(#c58a00,#f0b84a);background:var(--warm)}
+.seatb.booked{border-color:var(--line);background:color-mix(in srgb,currentColor 12%,transparent);color:var(--soft)}
+.seatb.mine{outline:3px solid var(--ink);outline-offset:1px}
+.vnote{margin-top:6px}
+.vnote summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--green);min-height:32px;display:flex;align-items:center}
+.vnote ul{margin:4px 0 6px;padding-left:20px;font-size:14.5px}
+.vnote li{margin:4px 0}
+.qcard{border:1.5px solid var(--line);border-radius:14px;padding:18px;margin-top:16px;background:var(--card)}
+.qq{font:600 20px/1.4 "Space Grotesk",sans-serif;margin:8px 0 14px}
+.qmeta{display:flex;gap:6px;flex-wrap:wrap}
+.qa-ans{background:var(--mist);border-radius:10px;padding:12px 14px;margin:10px 0}
+.qgrade{display:flex;gap:8px;flex-wrap:wrap}
+.qtimer{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.qtimer b{font:700 28px/1 "Space Grotesk",sans-serif;font-variant-numeric:tabular-nums}
+.qcard textarea,#moveBox textarea{width:100%;font:inherit;font-size:15px;padding:10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cl-list{list-style:none;padding:0;margin:6px 0}
+.cl-list li{margin:8px 0}
+.cl-list input{width:18px;height:18px;accent-color:var(--green);vertical-align:-3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.evlist{margin:6px 0;padding-left:0;list-style:none;display:grid;gap:4px}
+.evlist li{padding:6px 10px;border-radius:6px;background:var(--mist);font-size:14px}
+.evlist li.future{opacity:.35}
+.evlist li.snap{outline:2px solid var(--green)}
+.barr{display:flex;flex-wrap:wrap;gap:4px}
+.bcell{width:42px;border:1.5px solid var(--line);border-radius:6px;text-align:center;padding:4px 0;opacity:.4}
+.bcell.live{opacity:1;border-color:var(--ink)}
+.bcell.mid{background:color-mix(in srgb,var(--accent) 22%,var(--bg));border-color:var(--accent)}
+.bcell b{display:block;font-size:15px}
+.bcell small{font-size:11px;color:var(--soft)}
+.grid{display:grid;gap:3px;max-width:460px}
+.gcell{aspect-ratio:1;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink);font:600 12px Inter,sans-serif;padding:0;cursor:pointer}
+.gcell.wall{background:var(--ink)}
+.gcell.seen{background:color-mix(in srgb,var(--green) 18%,var(--bg))}
+.gcell.path{background:var(--green);color:var(--bg)}
+.gl{all:unset;cursor:pointer;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:3px;text-decoration-color:var(--green)}
+.gl:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+#glossPop{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100vw - 24px));background:var(--card);color:var(--ink);border:2px solid var(--green);border-radius:14px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.18);z-index:50}
+#glossPop p{margin:6px 0 0}
+.linkbtn{all:unset;cursor:pointer;color:var(--green);text-decoration:underline}
+.glist{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin:0}
+.glist div{background:var(--mist);border-radius:10px;padding:10px 12px}
+.glist dt{font-weight:700}
+.glist dd{margin:4px 0 0}
+.labtop{margin:0 0 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.labgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.labgrid .card h3{font-size:18px}
+.dia{overflow-x:auto;margin-top:16px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}
+.dia svg{display:block;min-width:560px;width:100%;color:var(--ink)}
+.dia g.cls{cursor:pointer}
+.dia .dim{opacity:.25}
+@media(max-width:1000px){.labgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.labgrid{grid-template-columns:minmax(0,1fr)}.txgrid{grid-template-columns:minmax(0,1fr)}.part{grid-template-columns:minmax(0,1fr)}.seatb{width:40px;height:42px}.sl input[type=range]{width:110px}}
+@media(max-width:1000px){.grid2{grid-template-columns:minmax(0,1fr)}.side{position:static;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.st small{display:none}.line{grid-template-columns:minmax(0,1fr);gap:10px}.line .wk{padding-top:0}.htop{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.twocol{grid-template-columns:minmax(0,1fr)}.head{grid-template-columns:auto minmax(0,1fr)}.head .pn{grid-column:1/-1}.head.noN{grid-template-columns:minmax(0,1fr)}.lcard{grid-template-columns:auto minmax(0,1fr)}.lcard .btn{grid-column:1/-1}.brand{display:none}}
+@media(max-width:480px){.st .dot{width:36px;height:36px;border-width:3px;font-size:13px}.stops::before{top:15px;height:5px}.grid4{grid-template-columns:minmax(0,1fr)}.pill{display:none}}
+@media(max-width:600px){table{font-size:14px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:3px 0}.stack td::before{content:attr(data-l);display:block;font-size:12.5px;color:var(--soft);font-weight:600}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<link rel="stylesheet" href="../../shared/family.css">
+<script src="../../shared/family.js"></script>
+</head>
+<body>
+
+<header class="topbar"><div class="in">
+  <a class="brand" href="#today">Interview Sprint</a>
+  <nav class="navs" aria-label="Pages">
+    <a href="#today" data-page="today">Today</a>
+    <a href="#plan" data-page="plan">Plan</a>
+    <a href="#tracks" data-page="tracks">Tracks</a>
+    <a href="#labs" data-page="labs">Labs</a>
+    <a href="#practice" data-page="practice">Practice</a>
+    <a href="#mine" data-page="mine">My projects</a>
+    <a href="#guide" data-page="guide">How to answer</a>
+  </nav>
+  <span class="pill" id="pill"></span>
+</div></header>
+
+<main id="main"></main>
+
+<footer class="band foot" style="border-top:1px solid var(--line)"><div class="wrap">Progress is saved in your own browser only, so each person tracks their own. All explanations here are original. The System Design videos linked from lessons are Gaurav Sen's free playlist on YouTube; the key-idea notes under each video are our own summaries, credited to him. Watch the videos for his full explanations.</div></footer>
+
+<script src="data/core.js"></script>
+<script src="data/labkit.js"></script>
+<script src="data/base.js"></script>
+<script src="data/js.js"></script>
+<script src="data/node.js"></script>
+<script src="data/db.js"></script>
+<script src="data/backend.js"></script>
+<script src="data/backend2.js"></script>
+<script src="data/backend3.js"></script>
+<script src="data/design.js"></script>
+<script src="data/systems.js"></script>
+<script src="data/cases.js"></script>
+<script src="data/frontend.js"></script>
+<script src="data/coding.js"></script>
+<script src="data/coding2.js"></script>
+<script src="data/career.js"></script>
+<script src="data/deep.js"></script>
+<script src="data/lld.js"></script>
+<script src="data/lld2.js"></script>
+<script src="data/lld3.js"></script>
+<script src="data/notes.js"></script>
+<script src="data/labs-core.js"></script>
+<script src="data/labs-backend.js"></script>
+<script src="data/labs-sd.js"></script>
+<script src="data/labs-lld.js"></script>
+<script src="data/labs-more.js"></script>
+<script src="data/practice.js"></script>
+<script src="data/glossary.js"></script>
+<script src="data/use-base.js"></script>
+<script src="data/use-db.js"></script>
+<script src="data/use-be1.js"></script>
+<script src="data/use-be2.js"></script>
+<script src="data/use-sd1.js"></script>
+<script src="data/use-sd2.js"></script>
+<script src="data/use-lld.js"></script>
+<script src="data/use-rest.js"></script>
+<script src="data/plan.js"></script>
+<script>
+{
+const REVIEW = [
+  ['Runs on every instance', 'Every API instance fires the cron, so several copies settle the same sellers at once. Use one scheduler or a database lease, and enforce uniqueness in the data.'],
+  ['PENDING orders are settled', 'Sellers get paid for money never captured. Only settle confirmed captures.'],
+  ['No end to the date window', 'created_at &gt;= day with no upper bound also includes today\'s orders, which get counted again tomorrow. Use [start, end).'],
+  ['Server time zone', 'setHours uses the server\'s local time zone, not the business one. Compute the business day explicitly and convert to UTC bounds.'],
+  ['created_at instead of captured_at', 'The money event is the capture; late captures land in the wrong day.'],
+  ['Check-then-insert race', 'The "already paid?" check is outside any transaction and there is no unique key, so two runs both pass. Add UNIQUE (seller_id, day, currency) and INSERT ... ON CONFLICT DO NOTHING.'],
+  ['Marked PAID before paying', 'The row says PAID before money moves. Use PENDING, PROCESSING, COMPLETED, FAILED and complete only on provider confirmation.'],
+  ['Bank call inside the DB transaction', 'Holds a connection and locks during a slow call; if the bank succeeds and the commit fails, money moved with no record. Commit plus outbox, then pay in a worker.'],
+  ['Retries without an idempotency key', 'If the first transfer succeeded but timed out, the retry pays again. Use one payout id as the provider key on every attempt and check status after a timeout.'],
+  ['Errors swallowed', 'The empty catch and no check after 3 failures means the job commits PAID for a payout that never happened, silently.'],
+  ['No backoff or error types', 'Immediate retries, and permanent errors such as an invalid IBAN are retried like temporary ones.'],
+  ['Float money, hard-coded 15%', 'parseFloat and * 0.85 drift. Use integer minor units, explicit rounding, and the commission rule saved on the record.'],
+  ['Currency, refunds, ledger ignored', 'Sums may mix currencies, refunds are not netted, and no ledger entries are written.'],
+  ['N+1 and one-by-one processing', 'Two queries per seller in a loop. Join sellers in the main query and process with a concurrency limit.'],
+  ['IBAN written to logs', 'Sensitive bank data in logs. Log ids only.']
+];
+const REVIEW_CODE = `// Runs at 00:05 on EVERY API instance
+cron.schedule('5 0 * * *', async () => {
+  const day = new Date();
+  day.setDate(day.getDate() - 1);
+  day.setHours(0, 0, 0, 0);
+
+  const rows = await db.query(
+    "SELECT seller_id, SUM(amount) AS gross FROM orders " +
+    "WHERE created_at >= $1 AND status IN ('PAID','PENDING') " +
+    "GROUP BY seller_id", [day]);
+
+  for (const row of rows) {
+    const done = await db.query(
+      'SELECT id FROM payouts WHERE seller_id = $1 AND day = $2',
+      [row.seller_id, day]);
+    if (done.length) continue;
+
+    const seller = await db.query(
+      'SELECT * FROM sellers WHERE id = $1', [row.seller_id]);
+    const net = parseFloat(row.gross) * 0.85;
+
+    await db.transaction(async (tx) => {
+      await tx.query(
+        "INSERT INTO payouts (seller_id, day, amount, status) " +
+        "VALUES ($1, $2, $3, 'PAID')", [row.seller_id, day, net]);
+      logger.info('paying ' + net + ' to ' + seller[0].iban);
+      for (let i = 0; i < 3; i++) {
+        try { await bank.transfer(seller[0].iban, net); break; }
+        catch (e) {}
+      }
+    });
+  }
+});`;
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const LS = S.lessons;
+const trackById = id => S.tracks.find(t => t.id === id);
+const lessonsOf = tid => (S.trackOrder[tid] || []).filter(id => LS[id]).concat(S.order.filter(id => LS[id].track === tid && !(S.trackOrder[tid] || []).includes(id)));
+const dayOfLesson = {};
+S.days.forEach(d => d.lessons.forEach(id => { dayOfLesson[id] = d.n; }));
+const askedIn = {};
+S.sets.forEach(set => set.items.forEach(it => { (askedIn[it[1]] = askedIn[it[1]] || []).push(it[0]); }));
+const videosFor = {};
+S.videos.forEach(v => v[3].forEach(id => { (videosFor[id] = videosFor[id] || []).push(v); }));
+const labsFor = {};
+S.labOrder.forEach(id => S.labs[id].lessons.forEach(l => { (labsFor[l] = labsFor[l] || []).push(id); }));
+const labGroupName = g => (S.labGroups.find(x => x[0] === g) || [g, g])[1];
+const videoUrl = v => v[2] ? 'https://www.youtube.com/watch?v=' + v[2] + '&list=PLMCXHnjXnTnvo6alSjVkgxV-VH6EPyvoX' : S.playlist;
+
+const KEY = 'backend-sprint-v2';
+let state = { lessons: [], days: [] };
+try { const raw = localStorage.getItem(KEY); if (raw) state = Object.assign(state, JSON.parse(raw)); } catch (e) {}
+if (!Array.isArray(state.lessons)) state.lessons = [];
+if (!Array.isArray(state.days)) state.days = [];
+if (!state.quiz || typeof state.quiz !== 'object') state.quiz = {};
+if (!state.clarify || typeof state.clarify !== 'object') state.clarify = {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+const lessonDone = id => state.lessons.includes(id);
+const dayDone = d => d.lessons.every(lessonDone) && (!d.review || state.days.includes(d.n));
+const nextDay = () => { const d = S.days.find(x => !dayDone(x)); return d ? d.n : S.days.length; };
+const toggle = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v);
+const totalLessons = S.order.length;
+const doneCount = () => state.lessons.filter(id => LS[id]).length;
+
+let view = { kind: 'today' };
+let fromDay = null;
+let practiceTab = 'quiz';
+let quizFilter = 'all';
+let quizSpoken = false;
+let quizCard = null;
+let quizShown = false;
+let quizSession = 0;
+let quizTimer = null;
+let clarifyId = S.clarify[0].id;
+let clarifyShown = false;
+let bankFilter = 'all';
+let randomSet = null;
+
+/* ---------- shared pieces ---------- */
+function routeHtml() {
+  const next = nextDay();
+  return S.weeks.map((w, wi) => {
+    const stops = S.days.filter(d => d.w === wi).map(d => {
+      const done = dayDone(d);
+      const cls = ['st', done ? 'done' : '', d.n === next && !done ? 'next' : '', d.review ? 'rev' : ''].join(' ');
+      return '<a class="' + cls + '" href="#day-' + d.n + '" style="text-decoration:none" aria-label="Day ' + d.n + ': ' + d.short + (done ? ', done' : '') + '"><span class="dot">' + d.n + '</span><small>' + d.short + '</small></a>';
+    }).join('');
+    return '<div class="line"><div class="wk">' + w.name + '<span>' + w.sub + '</span></div><div class="stops">' + stops + '</div></div>';
+  }).join('');
+}
+
+function lessonCard(id, showDay) {
+  const l = LS[id];
+  const t = trackById(l.track);
+  const done = lessonDone(id);
+  const meta = t.name + (showDay && dayOfLesson[id] ? ' · Day ' + dayOfLesson[id] : '') + ' · ' + l.topics.length + ' topics' + (videosFor[id] ? ' · video' : '');
+  return '<div class="lcard' + (done ? ' done' : '') + '"><span class="chk" aria-hidden="true">' + (done ? '✓' : '') + '</span><div><span class="tag">' + meta + '</span><h4>' + l.title + '</h4><p>' + l.why + '</p></div><a class="btn" href="#lesson-' + id + '">' + (done ? 'Review' : 'Start') + '</a></div>';
+}
+
+function trackCards() {
+  return '<div class="grid4">' + S.tracks.map(t => {
+    const ids = lessonsOf(t.id);
+    const done = ids.filter(lessonDone).length;
+    return '<a class="card" href="#track-' + t.id + '"><h3>' + t.name + '</h3>' + (t.tag ? '<span class="tag" style="align-self:flex-start">' + t.tag + '</span>' : '') +
+      '<p>' + t.blurb + '</p><span class="cnt">' + done + ' of ' + ids.length + ' lessons</span><div class="bar"><i style="width:' + (ids.length ? done / ids.length * 100 : 0) + '%"></i></div></a>';
+  }).join('') + '</div>';
+}
+
+/* ---------- pages ---------- */
+function pageToday() {
+  const n = nextDay();
+  const d = S.days[n - 1];
+  const done = doneCount();
+  const dayLessons = d.lessons.length ? '<div class="lessons">' + d.lessons.map(id => lessonCard(id, false)).join('') + '</div>' : '<p>Review day: open it for today\'s tasks.</p>';
+  return '<section class="hero band"><div class="wrap"><div class="htop"><div>' +
+    '<h1>Backend Interview Sprint: zero to senior rounds in 6 weeks</h1>' +
+    '<p class="lede">Everything you need in one place, starting from "what is a server?". Built from real SDE-2, senior backend and full-stack interview questions, every topic in Gaurav Sen\'s system design playlist, a full low-level design week, and ' + S.labOrder.length + ' hands-on labs where you break things on purpose. Each idea goes from "like I\'m 5" to simple steps, a line to say in the interview, and a deeper section. Tap any underlined word for a plain-English meaning.</p></div>' +
+    '<div class="meter"><div><b>' + done + '</b> of ' + totalLessons + ' lessons done</div><div class="bar"><i style="width:' + (done / totalLessons * 100) + '%"></i></div>' +
+    '<a class="btn solid" href="#day-' + n + '">Continue with Day ' + n + '</a></div></div>' +
+    '<div class="route">' + routeHtml() + '</div></div></section>' +
+    '<section class="band"><div class="wrap"><div class="grid2"><div>' +
+    '<div class="kick">Day ' + n + ' of ' + S.days.length + ' · ' + S.weeks[d.w].name + '</div><h2 style="margin-bottom:16px">' + d.title + '</h2>' + dayLessons +
+    '<p style="margin-top:14px"><a href="#day-' + n + '">Open the full day plan</a></p></div>' +
+    '<aside class="side"><div class="box"><h4>New to all this?</h4><p>Start with <a href="#track-base">Start from zero</a> (the web, networks, how code runs). Any underlined word in a lesson can be tapped for a plain meaning, and <a href="#glossary">all words are here</a>.</p></div>' + (dayLabs(d).length ? '<div class="box"><h4>Play with today\'s ideas</h4><ul>' + dayLabs(d).map(x => '<li><a href="#lab-' + x + '">' + S.labs[x].title + '</a></li>').join('') + '</ul><p style="margin-top:8px"><a href="#labs">All ' + S.labOrder.length + ' labs</a></p></div>' : '') + '<div class="box"><h4>Interview this week?</h4><ul>' + S.paths.map(p => '<li><a href="#path-' + p.id + '">' + p.title + '</a></li>').join('') + '</ul></div><div class="box"><h4>Interview in a few days?</h4><p>Skip the order and do these first, roughly one hour each:</p><ol>' +
+    S.fast.map(id => '<li><a href="#lesson-' + id + '">' + LS[id].title + '</a>' + (lessonDone(id) ? ' ✓' : '') + '</li>').join('') + '</ol></div></aside></div>' +
+    '<h3 style="margin:40px 0 14px">Study by track</h3>' + trackCards() + '</div></section>';
+}
+
+function pagePlan() {
+  return '<section class="hero band"><div class="wrap"><h1>The 6-week plan</h1>' +
+    '<p class="lede">42 stations on six lines. Square stations are review days. Tap any station to open that day.</p><div class="route">' + routeHtml() + '</div></div></section>' +
+    '<section class="band"><div class="wrap">' +
+    '<div class="twocol"><div><h2 style="margin-bottom:12px">Why 6 weeks</h2>' +
+    '<p><b>Week 1 starts from zero:</b> how the web, networks and computers work, plus the core coding patterns (binary search, stacks, heaps, trees and graphs). If you already know these, skim them in two days and move on.</p>' +
+    '<p><b>Weeks 2 to 4</b> build backend fundamentals: JavaScript, Node, SQL, reliable backends (including testing, Kafka and observability), and every system design idea from the playlist.</p>' +
+    '<p><b>Week 5</b> is low-level design: objects, SOLID and patterns in TypeScript, then the machine-coding classics. <b>Week 6</b> puts it together in full designs, payments, AWS and deployment, and mock loops.</p>' +
+    '<p>That is ' + totalLessons + ' lessons and ' + S.labOrder.length + ' labs, about 3½ focused hours a day. Every day also has a few minutes of <a href="#practice">Quiz me</a>, so nothing you learn in week 1 is forgotten by week 6.</p>' +
+    '<p><b>Interview soon?</b> ' + S.paths.map(p => '<a href="#path-' + p.id + '">' + p.title + '</a>').join(' · ') + '. Or use the "Interview in a few days?" list on the Today page, then continue the plan. <b>Backend-only roles?</b> Skip the Frontend track: about 2½ hours a day.</p></div>' +
+    '<div><h2 style="margin-bottom:12px">A day, about 3½ hours</h2><ol class="ostep">' +
+    '<li><div><b>30 min coding warm-up</b> in JavaScript: one problem, simple readable code, explain it aloud in 60 seconds.</div></li>' +
+    '<li><div><b>90 min first lesson.</b> Read "like I\'m 5", then the steps, then the line to say. Open "Go deeper" once the basics feel easy. Watch the linked video if there is one.</div></li>' +
+    '<li><div><b>45 min second lesson</b> (often JavaScript, Node or Frontend).</div></li>' +
+    '<li><div><b>30 min speak.</b> <a href="#practice">Quiz me</a> in interview mode: answer aloud with the 2-minute timer, then grade yourself honestly.</div></li></ol></div></div>' +
+    '<div class="twocol sec"><div class="box"><h4>Studying with a colleague</h4><p>Do lessons separately, then on Days 7, 14, 21, 28, 35 and 42 interview each other using the real interview sets on the Practice page. Swap after 45 minutes.</p></div>' +
+    '<div class="box"><h4>Keep an error log</h4><p>One line per miss: the question, what you said, what you should have said. Re-read it before every interview. The <a href="#practice">Quiz me</a> mode does this for you: missed cards come back.</p></div></div>' +
+    '<div class="sec">' + progressBox() + '</div>' +
+    '</div></section>';
+}
+
+function dayLabs(d) {
+  const out = [];
+  d.lessons.forEach(id => (labsFor[id] || []).forEach(x => { if (!out.includes(x)) out.push(x); }));
+  (d.labs || []).forEach(x => { if (S.labs[x] && !out.includes(x)) out.push(x); });
+  return out.slice(0, 5);
+}
+
+function pageDay(n) {
+  const d = S.days[n - 1];
+  const w = S.weeks[d.w];
+  const tasks = d.tasks ? '<h3 style="margin:0 0 12px">Today\'s review tasks</h3><ol class="tasks">' + d.tasks.map(x => '<li>' + x + '</li>').join('') + '</ol>' : '';
+  const lessons = d.lessons.length ? '<h3 style="margin:' + (d.tasks ? '28px' : '0') + ' 0 12px">Lessons</h3><div class="lessons">' + d.lessons.map(id => lessonCard(id, false)).join('') + '</div>' : '';
+  const reviewBtn = d.review ? '<button class="btn solid" type="button" id="revDone" style="width:100%">' + (state.days.includes(d.n) ? 'Review tasks done ✓ (tap to undo)' : 'Mark review tasks done') + '</button>' : '';
+  fromDay = d.n;
+  return '<section class="band"><div class="wrap">' +
+    '<div class="head"><div class="bign">' + String(d.n).padStart(2, '0') + '</div><div><div class="kick">Day ' + d.n + ' of ' + S.days.length + ' · ' + w.name + ': ' + w.sub + '</div><h2>' + d.title + '</h2></div>' +
+    '<div class="pn"><a class="btn" href="#day-' + Math.max(1, d.n - 1) + '"' + (d.n === 1 ? ' aria-disabled="true" style="opacity:.4;pointer-events:none"' : '') + '>Previous</a><a class="btn" href="#day-' + Math.min(S.days.length, d.n + 1) + '"' + (d.n === S.days.length ? ' aria-disabled="true" style="opacity:.4;pointer-events:none"' : '') + '>Next</a></div></div>' +
+    '<div class="grid2"><div>' + tasks + lessons + '</div><aside class="side">' +
+    '<div class="box"><h4>About 3½ hours</h4><ul><li>30 min coding warm-up</li><li>90 min first lesson</li><li>45 min second lesson</li><li>30 min speak and record</li></ul></div>' +
+    (dayLabs(d).length ? '<div class="box"><h4>Hands-on labs for today</h4><ul>' + dayLabs(d).map(x => '<li><a href="#lab-' + x + '">' + S.labs[x].title + '</a></li>').join('') + '</ul></div>' : '') +
+    (d.warmup ? '<div class="box"><h4>Coding warm-up (LeetCode)</h4><ul>' + d.warmup.map(x => '<li>' + x + '</li>').join('') + '</ul></div>' : '') +
+    reviewBtn + '</aside></div></div></section>';
+}
+
+function renderDeep(t) {
+  const dp = t.deep;
+  const extra = t.deeper;
+  if (!dp && !extra) return '';
+  let inner = '';
+  if (dp && dp.pic) inner += '<div class="pic"><span class="lbl">A real-life picture</span><p style="margin:0">' + dp.pic + '</p></div>';
+  if (dp && dp.how) inner += '<div><span class="lbl">How it really works</span><ul>' + dp.how.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+  if (dp && dp.ex) inner += '<div class="ex"><span class="lbl">Worked example</span><p style="margin:0">' + dp.ex + '</p></div>';
+  if (extra) inner += '<div><span class="lbl">More detail</span><ul>' + extra.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+  if (dp && dp.trade) inner += '<div><span class="lbl">Trade-offs</span><ul>' + dp.trade.map(x => '<li>' + x + '</li>').join('') + '</ul></div>';
+  return '<details class="deep"><summary>Go deeper: real-life picture, how it works, example</summary><div class="deepin">' + inner + '</div></details>';
+}
+
+function renderUse(use) {
+  if (!use || !use.items || !use.items.length) return '';
+  const names = [];
+  use.items.forEach(m => { const n = (S.projects[m.p] || { name: m.p }).name; if (!names.includes(n)) names.push(n); });
+  const items = use.items.map(m => {
+    const pr = S.projects[m.p] || { name: m.p };
+    const flow = m.flow ? '<div class="flow" aria-label="Request path">' + m.flow.map(x => '<span>' + x + '</span>').join('<i aria-hidden="true">→</i>') + '</div>' : '';
+    const code = m.code ? '<div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>' + esc(m.code) + '</code></pre></div>' : '';
+    const files = m.f && m.f.length ? '<p class="mf">Where: ' + m.f.map(x => '<code>' + esc(x) + '</code>').join(', ') + '</p>' : '';
+    return '<div class="mi ' + (m.k || 'used') + '"><div class="mh"><span class="pj">' + pr.name + '</span><span class="kd">' + (S.useKinds[m.k] || S.useKinds.used) + '</span></div>' +
+      (m.h ? '<h5>' + m.h + '</h5>' : '') + '<p>' + gloss(m.x) + '</p>' + flow + code + files + '</div>';
+  }).join('');
+  const say = use.say ? '<div class="minesay"><span class="lbl">Say it with your project</span><br>' + use.say + '</div>' : '';
+  return '<details class="mine" open><summary>In your projects: ' + names.join(', ') + '</summary><div class="minein">' + items + say + '</div></details>';
+}
+
+let curLesson = null;
+function renderTopic(t, i) {
+  const kid = gloss(t.k);
+  const steps = '<ol class="steps">' + t.simple.map(s => '<li><div>' + gloss(s) + '</div></li>').join('') + '</ol>';
+  const dia = t.dia ? renderDia(t.dia, i) : '';
+  const code = t.code ? '<div class="codewrap"><button class="copy" type="button">Copy</button><pre><code>' + esc(t.code) + '</code></pre></div>' : '';
+  return '<article class="topic" id="topic-' + i + '"><h3>' + (i + 1) + '. ' + t.t + '</h3>' +
+    '<div class="kid"><span class="lbl">Like I\'m 5</span><p>' + kid + '</p></div>' +
+    '<span class="lbl">Step by step, in simple words</span>' + steps + dia + code +
+    '<div class="say"><span class="lbl">Say it in the interview</span>' + gloss(t.say) + '</div>' + renderDeep(t) +
+    (t.trap ? '<div class="trap">' + t.trap + '</div>' : '') +
+    renderUse(curLesson && S.uses[curLesson] ? S.uses[curLesson][i] : null) + '</article>';
+}
+
+function pageLesson(id) {
+  glossUsed = new Set();
+  curLesson = id;
+  const l = LS[id];
+  const t = trackById(l.track);
+  const ids = lessonsOf(l.track);
+  const pos = ids.indexOf(id);
+  const prev = ids[pos - 1], next = ids[pos + 1];
+  const qs = l.qs.length ? '<h3 style="margin:30px 0 6px">Check yourself, out loud</h3><div class="qs" style="max-width:760px">' + l.qs.map(q => '<details><summary>' + q[0] + '</summary><p>' + q[1] + '</p></details>').join('') + '</div>' : '';
+  const vids = videosFor[id] ? '<div class="box"><h4>Watch the matching video</h4><ul>' + videosFor[id].map(v => {
+      const note = S.vnotes && S.vnotes[v[0]];
+      return '<li><a href="' + videoUrl(v) + '" target="_blank" rel="noopener">' + v[1] + '</a>' + (note ? '<details class="vnote"><summary>Key ideas</summary><ul>' + note.ideas.map(x => '<li>' + x + '</li>').join('') + '</ul></details>' : '') + '</li>';
+    }).join('') + '</ul><p style="font-size:14px;margin-top:8px">Gaurav Sen\'s free System Design playlist; key ideas summarised in our own words. Read this lesson first, then watch.</p></div>' : '';
+  const labs = labsFor[id] ? '<div class="box"><h4>Try it hands-on</h4><ul>' + labsFor[id].map(x => '<li><a href="#lab-' + x + '">' + S.labs[x].title + '</a></li>').join('') + '</ul></div>' : '';
+  const labTop = labsFor[id] ? '<p class="labtop"><b>Hands-on:</b> ' + labChips(labsFor[id]) + '</p>' : '';
+  const asked = askedIn[id] ? '<div class="box"><h4>Asked like this in real rounds</h4><ul>' + askedIn[id].map(q => '<li>' + q + '</li>').join('') + '</ul></div>' : '';
+  const res = l.res.length ? '<div class="box"><h4>Read more</h4><ul>' + l.res.map(r => '<li><a href="' + r[1] + '" target="_blank" rel="noopener">' + r[0] + '</a></li>').join('') + '</ul></div>' : '';
+  const back = fromDay && S.days[fromDay - 1].lessons.includes(id) ? '<a class="btn" href="#day-' + fromDay + '">Back to Day ' + fromDay + '</a>' : '<a class="btn" href="#track-' + t.id + '">All ' + t.name + ' lessons</a>';
+  const toc = '<div class="toc" aria-label="Topics in this lesson">' + l.topics.map((tp, i) => '<button type="button" data-topic="' + i + '">' + (i + 1) + '. ' + tp.t + '</button>').join('') + '</div>';
+  return '<section class="band"><div class="wrap">' +
+    '<div class="head noN"><div><div class="kick"><a href="#track-' + t.id + '">' + t.name + '</a> · lesson ' + (pos + 1) + ' of ' + ids.length + (dayOfLesson[id] ? ' · Day ' + dayOfLesson[id] : '') + '</div><h2>' + l.title + '</h2><p class="goal"><b>Why they ask:</b> ' + l.why + '</p></div><div class="pn">' + back + '</div></div>' +
+    '<div class="grid2"><div>' + labTop + toc + l.topics.map(renderTopic).join('') + qs +
+    '<div class="pn" style="margin-top:30px">' + (prev ? '<a class="btn" href="#lesson-' + prev + '">← ' + LS[prev].title + '</a>' : '') + (next ? '<a class="btn" href="#lesson-' + next + '">' + LS[next].title + ' →</a>' : '') + '</div></div>' +
+    '<aside class="side"><button class="btn solid" type="button" id="lessonDone" style="width:100%">' + (lessonDone(id) ? 'Lesson done ✓ (tap to undo)' : 'Mark this lesson done') + '</button>' + labs + vids + asked + res + '</aside></div></div></section>';
+}
+
+function pageTracks() {
+  return '<section class="band"><div class="wrap"><h1>Tracks</h1><p class="intro">Study one subject at a time. Each track shows your progress; every lesson is also scheduled on a day in the plan.</p>' + trackCards() + '</div></section>';
+}
+
+function pageTrack(tid) {
+  const t = trackById(tid);
+  const ids = lessonsOf(tid);
+  const done = ids.filter(lessonDone).length;
+  return '<section class="band"><div class="wrap">' +
+    '<div class="head noN"><div><div class="kick"><a href="#tracks">Tracks</a> · ' + done + ' of ' + ids.length + ' lessons done</div><h2>' + t.name + '</h2><p class="goal">' + t.blurb + (t.tag ? ' <span class="tag">' + t.tag + '</span>' : '') + '</p></div></div>' +
+    '<div class="lessons">' + ids.map(id => lessonCard(id, true)).join('') + '</div></div></section>';
+}
+
+const ALLQ = S.order.flatMap(id => LS[id].qs.map((q, i) => ({ q: q[0], a: q[1], track: LS[id].track, id: id, k: id + ':' + i })));
+const QBYK = {};
+ALLQ.forEach(q => { QBYK[q.k] = q; });
+const DAY_MS = 86400000;
+const QUIZ_GAPS = [0, 1, 3, 7, 16, 35]; // days until a card comes back, by box
+
+function quizPool() {
+  if (quizFilter === 'done') return ALLQ.filter(q => lessonDone(q.id));
+  if (quizFilter === 'all') return ALLQ;
+  return ALLQ.filter(q => q.track === quizFilter);
+}
+function quizStats(pool) {
+  const now = Date.now();
+  let due = 0, fresh = 0, learned = 0;
+  pool.forEach(q => {
+    const e = state.quiz[q.k];
+    if (!e) fresh += 1;
+    else { if (e.due <= now) due += 1; if (e.box >= 3) learned += 1; }
+  });
+  return { due: due, fresh: fresh, learned: learned };
+}
+function quizNext() {
+  const pool = quizPool();
+  const now = Date.now();
+  const due = pool.filter(q => state.quiz[q.k] && state.quiz[q.k].due <= now && q.k !== quizCard)
+    .sort((a, b) => state.quiz[a.k].due - state.quiz[b.k].due);
+  if (due.length) return due[0].k;
+  const fresh = pool.filter(q => !state.quiz[q.k] && q.k !== quizCard);
+  if (fresh.length) return fresh[Math.floor(Math.random() * Math.min(fresh.length, 25))].k;
+  return null;
+}
+function quizGrade(grade) {
+  const e = state.quiz[quizCard] || { box: 0, due: 0, seen: 0 };
+  e.seen += 1;
+  if (grade === 'miss') { e.box = 0; e.due = Date.now() + 60000; }
+  if (grade === 'shaky') { e.box = Math.max(1, e.box); e.due = Date.now() + DAY_MS; }
+  if (grade === 'got') { e.box = Math.min(5, e.box + 1); e.due = Date.now() + QUIZ_GAPS[e.box] * DAY_MS; }
+  state.quiz[quizCard] = e;
+  save();
+  quizSession += 1;
+  quizCard = quizNext();
+  quizShown = false;
+}
+function quizBody() {
+  const chips = [['all', 'Everything'], ['done', 'Lessons I finished']].concat(S.tracks.map(t => [t.id, t.name]));
+  const pool = quizPool();
+  const st = quizStats(pool);
+  if (!quizCard || !QBYK[quizCard] || !pool.some(q => q.k === quizCard)) { quizCard = quizNext(); quizShown = false; }
+  const head = '<p class="intro">Flashcards from every lesson. Answer <b>out loud</b> before you reveal, then be honest: cards you miss come back in a minute, shaky ones tomorrow, and ones you know come back after 1, 3, 7, 16, then 35 days. This is how you stop forgetting.</p>' +
+    '<div class="chips" id="quizChips">' + chips.map(c => '<button type="button" class="chip" data-qf="' + c[0] + '" aria-pressed="' + (quizFilter === c[0]) + '">' + c[1] + '</button>').join('') + '</div>' +
+    '<div class="stats" style="margin:14px 0">' + statBox('due again now', st.due) + statBox('not seen yet', st.fresh) + statBox('learned well', st.learned + ' / ' + pool.length) + statBox('answered this visit', quizSession) + '</div>' +
+    '<label class="ck"><input type="checkbox" id="quizSpoken"' + (quizSpoken ? ' checked' : '') + '> Interview mode: a 2-minute timer, like a real round</label>';
+  if (!quizCard) return head + '<div class="box" style="margin-top:14px"><h4>Nothing due right now</h4><p>' + (pool.length ? 'Every card here is scheduled for later. Come back tomorrow, or pick a different set above.' : 'No questions here yet. Finish a lesson, or choose "Everything".') + '</p></div>';
+  const q = QBYK[quizCard];
+  const e = state.quiz[quizCard];
+  return head + '<div class="qcard" id="quiz">' +
+    '<div class="qmeta"><a class="tag" href="#lesson-' + q.id + '">' + LS[q.id].title + '</a>' + (e ? ' <span class="tag">seen ' + e.seen + '×</span>' : ' <span class="tag">new</span>') + '</div>' +
+    '<p class="qq">' + q.q + '</p>' +
+    (quizSpoken && !quizShown ? '<div class="qtimer"><b id="qclock">2:00</b> <button type="button" class="btn" data-qa="start">Start timer</button></div>' : '') +
+    (quizShown ? '<div class="qa-ans"><span class="lbl">A strong answer</span><p>' + q.a + '</p></div>' +
+      '<p class="muted">How did you do?</p><div class="qgrade"><button type="button" class="btn" data-qa="miss">Missed it</button><button type="button" class="btn" data-qa="shaky">Shaky</button><button type="button" class="btn solid" data-qa="got">Got it</button></div>'
+      : '<button type="button" class="btn solid" data-qa="show">Show the answer</button>') +
+    '</div>';
+}
+function statBox(label, value) { return '<div class="stat"><b>' + value + '</b>' + label + '</div>'; }
+
+function clarifyBody() {
+  const c = S.clarify.find(x => x.id === clarifyId) || S.clarify[0];
+  const saved = state.clarify[c.id] || {};
+  const checked = saved.checked || [];
+  return '<p class="intro">Interviewers judge the first 5 minutes heavily. Before drawing anything, a strong candidate asks a few sharp questions. Pick a prompt, write the questions you would ask, then compare with the list.</p>' +
+    '<details class="box"><summary><b>The 7 questions that fit almost every design round</b></summary><ol>' + S.clarifyAlways.map(x => '<li><b>' + x[0] + '</b> ' + x[1] + '</li>').join('') + '</ol></details>' +
+    '<div class="chips" id="clarifyChips" style="margin-top:14px">' + S.clarify.map(x => '<button type="button" class="chip" data-cl="' + x.id + '" aria-pressed="' + (x.id === c.id) + '">' + x.title + (state.clarify[x.id] && state.clarify[x.id].best != null ? ' · best ' + state.clarify[x.id].best + '/' + x.qs.length : '') + '</button>').join('') + '</div>' +
+    '<div class="qcard"><p class="qq">' + c.title + '</p><p class="muted">' + c.k + '</p>' +
+    '<label class="sr" for="clarifyText">Your questions</label><textarea id="clarifyText" rows="6" placeholder="Write one question per line. Aim for 5 to 8, in under 3 minutes.">' + esc(saved.text || '') + '</textarea>' +
+    (clarifyShown ? '<span class="lbl" style="margin-top:12px">Questions a strong candidate asks: tick the ones you covered</span><ul class="cl-list">' + c.qs.map((x, i) => '<li><label><input type="checkbox" data-ci="' + i + '"' + (checked.includes(i) ? ' checked' : '') + '> <b>' + x[0] + '</b> <span class="muted">' + x[1] + '</span></label></li>').join('') + '</ul><p class="verdict ' + (checked.length >= Math.ceil(c.qs.length * 0.6) ? 'good' : 'warn') + '" id="clarifyScore">You covered ' + checked.length + ' of ' + c.qs.length + '. ' + (checked.length >= Math.ceil(c.qs.length * 0.6) ? 'That is a strong start.' : 'Practise again tomorrow; aim for most of them without looking.') + '</p>'
+      : '<button type="button" class="btn solid" id="clarifyShow">Compare with a strong candidate</button>') +
+    '</div>';
+}
+
+function pathPage(id) {
+  const p = S.paths.find(x => x.id === id);
+  return '<section class="band"><div class="wrap"><div class="kick"><a href="#plan">Plan</a> · Short path</div><h1>' + p.title + '</h1><p class="lede">' + p.blurb + '</p>' +
+    p.days.map((d, i) => '<div class="box" style="margin-top:16px"><h3 style="margin:0 0 8px">Day ' + (i + 1) + ': ' + d.title + '</h3>' +
+      (d.lessons.length ? '<p><b>Read:</b> ' + d.lessons.map(l => '<a href="#lesson-' + l + '">' + LS[l].title + '</a>' + (lessonDone(l) ? ' ✓' : '')).join(' · ') + '</p>' : '') +
+      (d.labs.filter(x => S.labs[x]).length ? '<p><b>Play:</b> ' + labChips(d.labs.filter(x => S.labs[x])) + '</p>' : '') +
+      (d.tasks.length ? '<ul>' + d.tasks.map(t => '<li>' + t + '</li>').join('') + '</ul>' : '') + '</div>').join('') +
+    '<p style="margin-top:18px">Every day: 15 minutes of <a href="#practice">Quiz me</a> in interview mode.</p></div></section>';
+}
+
+function progressBox() {
+  return '<div class="box" id="moveBox"><h4>Move your progress to another device</h4><p>Progress lives in this browser only. Copy this code, then paste it on your other device (or share it with your study partner to compare).</p>' +
+    '<textarea id="progOut" rows="3" readonly>' + esc(exportProgress()) + '</textarea>' +
+    '<p style="margin-top:8px"><button type="button" class="btn" id="progCopy">Copy my code</button></p>' +
+    '<label for="progIn" class="lbl" style="margin-top:10px">Paste a code here to load it</label><textarea id="progIn" rows="3" placeholder="Paste the code from your other device"></textarea>' +
+    '<p style="margin-top:8px"><button type="button" class="btn solid" id="progLoad">Load this progress</button> <span id="progMsg" class="muted"></span></p></div>';
+}
+function exportProgress() {
+  try { return btoa(unescape(encodeURIComponent(JSON.stringify(state)))); } catch (e) { return ''; }
+}
+function importProgress(code) {
+  const data = JSON.parse(decodeURIComponent(escape(atob(code.trim()))));
+  if (!data || !Array.isArray(data.lessons) || !Array.isArray(data.days)) throw new Error('bad');
+  state.lessons = Array.from(new Set(state.lessons.concat(data.lessons.filter(x => LS[x]))));
+  state.days = Array.from(new Set(state.days.concat(data.days.filter(x => typeof x === 'number'))));
+  const q = data.quiz || {};
+  Object.keys(q).forEach(k => { if (QBYK[k] && (!state.quiz[k] || q[k].seen > state.quiz[k].seen)) state.quiz[k] = q[k]; });
+  const c = data.clarify || {};
+  Object.keys(c).forEach(k => { if (!state.clarify[k]) state.clarify[k] = c[k]; });
+  save();
+}
+function practiceBody() {
+  if (practiceTab === 'sets') {
+    return '<p class="intro">Questions as they were asked in real rounds, each linked to the lesson that teaches it.</p>' + S.sets.map((s, i) => '<details class="set"' + (i === 0 ? ' open' : '') + '><summary><span>' + s.name + '</span><span class="tag">' + s.items.length + '</span></summary><ol>' +
+      s.items.map(it => '<li>' + it[0] + ' <a href="#lesson-' + it[1] + '">Learn it: ' + LS[it[1]].title + '</a></li>').join('') + '</ol></details>').join('');
+  }
+  if (practiceTab === 'videos') {
+    return '<p class="intro">All ' + S.videos.length + ' videos of <a href="' + S.playlist + '" target="_blank" rel="noopener">Gaurav Sen\'s System Design playlist</a>, with the lesson here that covers the same topic in its own words. A good routine: read the lesson, watch the video, then answer the lesson\'s questions aloud.</p>' +
+      '<p class="intro">Under each video: its key ideas, summarised in our own words as study notes (not a transcript), plus the lab where you can try the idea. Credit for the ideas and examples goes to Gaurav Sen; watch the videos for his full explanations.</p>' +
+      S.videos.map(v => {
+        const note = S.vnotes && S.vnotes[v[0]];
+        const ideas = note ? '<details class="vnote"><summary>Key ideas (' + note.ideas.length + ')</summary><ul>' + note.ideas.map(x => '<li>' + x + '</li>').join('') + '</ul>' +
+          (note.labs.length ? '<p><b>Try it:</b> ' + labChips(note.labs) + '</p>' : '') + '</details>' : '';
+        return '<div class="vid"><b>' + v[0] + '</b><div><a href="' + videoUrl(v) + '" target="_blank" rel="noopener">' + v[1] + '</a><div style="font-size:14px;color:var(--soft)">' +
+          (v[3].length ? 'Lesson: ' + v[3].map(id => '<a href="#lesson-' + id + '">' + LS[id].title + '</a>').join(', ') : 'Course promotion, no lesson needed') + '</div>' + ideas + '</div></div>';
+      }).join('');
+  }
+  if (practiceTab === 'review') {
+    return '<p class="intro">Interviewers love handing you a payout job like this. Read it in this order: business rules, two copies running at once, transaction boundaries, external calls, retries, money and time, performance, security. Set a 20-minute timer, list the problems, then open the answers.</p>' +
+      '<div class="twocol"><pre><code>' + esc(REVIEW_CODE) + '</code></pre><div class="qs box"><h4>Answers (open after 20 minutes)</h4>' + REVIEW.map((r, i) => '<details><summary>' + (i + 1) + '. ' + r[0] + '</summary><p>' + r[1] + '</p></details>').join('') + '</div></div>';
+  }
+  if (practiceTab === 'mock') {
+    const rows = [['Structure', 'Jumps into details, rambles', 'Direct answer first, then mechanism, failure, recovery'], ['Clarity', 'Vague words ("it handles it", "and all")', 'Plain words, real-life picture, then the exact mechanism'], ['Failure thinking', 'Only the happy path', 'Brings up concurrency, timeouts and crashes before being asked'], ['Trade-offs', '"X is better"', '"X fits because...; the cost is...; at 10× I\'d change..."'], ['Honesty', 'Bluffs project details', 'Clear boundary: "I didn\'t build that; here\'s how I\'d reason"'], ['Coding', 'Silent, clever one-liners', 'Talks through the plan, readable code, tests the example, states complexity']];
+    return '<p class="intro">Score each round 1 to 4 on every row. Anything below 3 goes in the error log and you redo that lesson.</p><div class="scroll"><table class="stack"><thead><tr><th>Scored on</th><th>1: weak</th><th>4: strong</th></tr></thead><tbody>' +
+      rows.map(r => '<tr><td class="d" data-l="Scored on">' + r[0] + '</td><td data-l="1: weak">' + r[1] + '</td><td data-l="4: strong">' + r[2] + '</td></tr>').join('') + '</tbody></table></div>' +
+      '<div class="twocol sec"><div class="box"><h4>Morning of an interview (30 minutes, nothing new)</h4><ul><li>Read your error log.</li><li>Say your 90-second intro aloud twice.</li><li>Draw your main project from memory in 5 boxes.</li><li>Say the five lines: idempotency key, webhook dedupe, timeout means unknown, outbox, reconciliation.</li><li>Open the drawing tool they will use and test it.</li></ul></div>' +
+      '<div class="box"><h4>Two questions to ask them</h4><ul><li>"What would success look like for this hire in the first three to six months?"</li><li>"What is the hardest reliability or scale problem the team is working on right now?"</li></ul></div></div>';
+  }
+  if (practiceTab === 'quiz') return quizBody();
+  if (practiceTab === 'clarify') return clarifyBody();
+  const chips = [['all', 'All (' + ALLQ.length + ')']].concat(S.tracks.map(t => [t.id, t.name])).concat([['rand', 'Random 10']]);
+  let list = ALLQ;
+  if (bankFilter === 'rand') list = randomSet || [];
+  else if (bankFilter !== 'all') list = ALLQ.filter(q => q.track === bankFilter);
+  return '<p class="intro">Every "check yourself" question from every lesson. Answer aloud before opening.</p><div class="chips" id="bankChips">' + chips.map(c => '<button type="button" class="chip" data-f="' + c[0] + '" aria-pressed="' + (bankFilter === c[0]) + '">' + c[1] + '</button>').join('') + '</div>' +
+    '<div class="qs">' + list.map(q => '<details><summary><span>' + q.q + ' <a class="tag" href="#lesson-' + q.id + '">' + LS[q.id].title + '</a></span></summary><p>' + q.a + '</p></details>').join('') + '</div>';
+}
+function pagePractice() {
+  const tabs = [['quiz', 'Quiz me'], ['clarify', 'Clarify first'], ['bank', 'Question bank'], ['sets', 'Real interview sets'], ['videos', 'Video companion'], ['review', 'Code review drill'], ['mock', 'Mock loop']];
+  return '<section class="band"><div class="wrap"><h1>Practice</h1><div class="chips" id="practiceTabs">' + tabs.map(t => '<button type="button" class="chip" data-tab="' + t[0] + '" aria-pressed="' + (practiceTab === t[0]) + '">' + t[1] + '</button>').join('') + '</div><div id="practiceBody">' + practiceBody() + '</div></div></section>';
+}
+
+function pageGuide() {
+  return '<section class="band"><div class="wrap"><h1>How to answer like a senior engineer</h1><p class="intro">Knowing the fact is half of it. The other half is the order you say it in, and making it easy to picture. Stuck on a word? See <a href="#glossary">Words you\'ll meet</a>.</p>' +
+    '<div class="twocol"><div class="box"><h3 style="margin-bottom:12px">Any backend question: 5 steps</h3><ol class="ostep"><li><div><b>Direct answer</b> in one sentence.</div></li><li><div><b>What must never happen</b>: double charge, overselling, lost data.</div></li><li><div><b>The mechanism</b>: unique constraint, row lock, idempotency key, outbox.</div></li><li><div><b>A failure case</b>: two requests at once, a timeout, a crash halfway.</div></li><li><div><b>Recovery</b>: status check, retry with the same key, reconciliation, alert.</div></li></ol></div>' +
+    '<div class="box"><h3 style="margin-bottom:12px">Explaining a concept: picture first</h3><ol class="ostep"><li><div><b>One-line definition.</b></div></li><li><div><b>A real-life picture</b> the interviewer can see: a toll plaza, a dabbawala, a token counter.</div></li><li><div><b>How it really works</b>, mapped back onto the picture.</div></li><li><div><b>Where you used it</b> or would use it, with a number.</div></li><li><div><b>The trade-off</b>: what it costs.</div></li></ol></div></div>' +
+    '<div class="twocol sec"><div class="box"><h3 style="margin-bottom:12px">Follow-up questions: 4 steps, 30 seconds</h3><ol class="ostep"><li><div><b>Repeat the problem</b> in one line.</div></li><li><div><b>Answer simply.</b></div></li><li><div><b>Say why.</b></div></li><li><div><b>Trade-off or a real example.</b></div></li></ol><p style="margin-top:14px"><b>When you don\'t know:</b> "I haven\'t done that directly, but I\'d reason about it like this..." Never bluff a project detail.</p></div>' +
+    '<div class="box"><h3 style="margin-bottom:12px">System design round: 8 steps</h3><ol class="ostep"><li><div>Clarify (3 min)</div></li><li><div>Must-haves (1 min)</div></li><li><div>Numbers (2 min)</div></li><li><div>APIs (3 min)</div></li><li><div>Data model (3 min)</div></li><li><div>Main flow, talking while drawing (10 min)</div></li><li><div>Failures, box by box (15 min)</div></li><li><div>Trade-offs and scale, then "which part should I go deeper on?" (5 min)</div></li></ol></div></div>' +
+    '<h2 class="sec" style="margin-bottom:8px">The gaps this plan fixes</h2><p class="intro">From interviewer feedback across all the rounds.</p>' +
+    '<div class="scroll"><table class="stack"><thead><tr><th>Gap seen in interviews</th><th>What they wanted to hear</th><th>Learn it</th></tr></thead><tbody>' +
+    S.gaps.map(g => '<tr><td data-l="Gap">' + g[0] + '</td><td data-l="What they wanted">' + g[1] + '</td><td data-l="Learn it">' + (g[2] === 'guide' ? 'This page' : '<a href="#lesson-' + g[2] + '">' + LS[g[2]].title + '</a>') + '</td></tr>').join('') +
+    '</tbody></table></div></div></section>';
+}
+
+/* ---------- class diagrams for low-level design ---------- */
+function boxSize(c) {
+  const lines = (c.f || []).length + (c.m || []).length;
+  const head = ((c.kind ? '«' + c.kind + '» ' : '') + c.name).length * 7.8;
+  const body = Math.max(0, ...(c.f || []).concat(c.m || []).map(x => x.length * 7.3));
+  return { w: Math.max(c.w || 0, Math.ceil(Math.max(head, body) + 18)), h: 30 + lines * 17 + ((c.f || []).length && (c.m || []).length ? 8 : 4) };
+}
+function edgePoint(c, toward) {
+  const b = boxSize(c);
+  const cx = c.x + b.w / 2, cy = c.y + b.h / 2;
+  const dx = toward[0] - cx, dy = toward[1] - cy;
+  const sx = dx === 0 ? Infinity : (b.w / 2) / Math.abs(dx);
+  const sy = dy === 0 ? Infinity : (b.h / 2) / Math.abs(dy);
+  const sc = Math.min(sx, sy);
+  return [cx + dx * sc, cy + dy * sc];
+}
+function renderDia(d, ti) {
+  const byId = {};
+  d.classes.forEach(c => { byId[c.id] = c; });
+  const center = c => { const b = boxSize(c); return [c.x + b.w / 2, c.y + b.h / 2]; };
+  let maxX = d.w, maxY = d.h;
+  d.classes.forEach(c => { const b = boxSize(c); maxX = Math.max(maxX, c.x + b.w + 6); maxY = Math.max(maxY, c.y + b.h + 6); });
+  let svg = '<svg viewBox="0 0 ' + maxX + ' ' + maxY + '" role="img" aria-label="Class diagram"><defs>' +
+    '<marker id="tri' + ti + '" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse"><path d="M1 1 L11 6 L1 11 z" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/></marker>' +
+    '<marker id="dia' + ti + '" viewBox="0 0 16 10" refX="1" refY="5" markerWidth="16" markerHeight="10" orient="auto-start-reverse"><path d="M1 5 L8 1 L15 5 L8 9 z" fill="currentColor"/></marker>' +
+    '<marker id="arr' + ti + '" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="10" markerHeight="10" orient="auto-start-reverse"><path d="M1 1 L11 6 L1 11" fill="none" stroke="currentColor" stroke-width="1.4"/></marker></defs>';
+  d.rels.forEach(r => {
+    const a = byId[r.a], b = byId[r.b];
+    const p1 = edgePoint(a, center(b)), p2 = edgePoint(b, center(a));
+    const dash = r.type === 'implements' || r.type === 'uses' ? ' stroke-dasharray="6 4"' : '';
+    const end = r.type === 'inherit' || r.type === 'implements' ? ' marker-end="url(#tri' + ti + ')"' : r.type === 'uses' ? ' marker-end="url(#arr' + ti + ')"' : '';
+    const startM = r.type === 'has' ? ' marker-start="url(#dia' + ti + ')"' : '';
+    svg += '<g class="rel" data-a="' + r.a + '" data-b="' + r.b + '"><line x1="' + p1[0].toFixed(1) + '" y1="' + p1[1].toFixed(1) + '" x2="' + p2[0].toFixed(1) + '" y2="' + p2[1].toFixed(1) + '" stroke="currentColor" stroke-width="1.5"' + dash + end + startM + '/>' +
+      (r.label ? '<text x="' + ((p1[0] + p2[0]) / 2 + 4).toFixed(1) + '" y="' + ((p1[1] + p2[1]) / 2 - 4).toFixed(1) + '" font-size="11.5" fill="currentColor" opacity=".75">' + esc(r.label) + '</text>' : '') + '</g>';
+  });
+  d.classes.forEach(c => {
+    const b = boxSize(c);
+    const head = (c.kind ? '«' + c.kind + '» ' : '') + c.name;
+    let y = c.y + 20;
+    let inner = '<rect x="' + c.x + '" y="' + c.y + '" width="' + b.w + '" height="' + b.h + '" rx="6" fill="var(--card)" stroke="currentColor" stroke-width="1.6"' + (c.kind === 'interface' ? ' stroke-dasharray="5 3"' : '') + '/>' +
+      '<text x="' + (c.x + 8) + '" y="' + y + '" font-weight="700" font-size="13.5" fill="currentColor"' + (c.kind === 'abstract' ? ' font-style="italic"' : '') + '>' + esc(head) + '</text>';
+    y += 8;
+    inner += '<line x1="' + c.x + '" x2="' + (c.x + b.w) + '" y1="' + y + '" y2="' + y + '" stroke="currentColor" stroke-opacity=".4"/>';
+    (c.f || []).forEach(f => { y += 17; inner += '<text x="' + (c.x + 8) + '" y="' + (y - 3) + '" font-size="12" font-family="ui-monospace,Menlo,monospace" fill="currentColor">' + esc(f) + '</text>'; });
+    if ((c.f || []).length && (c.m || []).length) { y += 6; inner += '<line x1="' + c.x + '" x2="' + (c.x + b.w) + '" y1="' + (y - 2) + '" y2="' + (y - 2) + '" stroke="currentColor" stroke-opacity=".25"/>'; }
+    (c.m || []).forEach(m => { y += 17; inner += '<text x="' + (c.x + 8) + '" y="' + (y - 3) + '" font-size="12" font-family="ui-monospace,Menlo,monospace" fill="currentColor">' + esc(m) + '</text>'; });
+    svg += '<g class="cls" data-cls="' + c.id + '" tabindex="0" role="button" aria-label="' + esc(c.name) + '">' + inner + '</g>';
+  });
+  svg += '</svg>';
+  const legend = '<p class="muted" style="margin:8px 4px 0">Tap a class to see its job and its links. Solid line with hollow triangle: "is a" (extends). Dashed with triangle: implements an interface. Filled diamond: "has" (owns). Dashed arrow: uses.</p>';
+  return '<div class="dia" data-dia="' + ti + '"><span class="lbl" style="margin:2px 4px 8px">Class diagram</span>' + svg + '<div class="dianote verdict" hidden></div>' + legend + '</div>';
+}
+
+/* ---------- labs pages ---------- */
+function labCard(id) {
+  const lab = S.labs[id];
+  return '<a class="card" href="#lab-' + id + '"><h3>' + lab.title + '</h3><p>' + lab.short + '</p><span class="cnt">Open lab →</span></a>';
+}
+function labChips(ids) {
+  return ids.map(id => '<a class="tag" href="#lab-' + id + '">' + S.labs[id].title + '</a>').join(' ');
+}
+function pageLabs() {
+  return '<section class="hero band"><div class="wrap"><h1>Labs: learn by playing</h1><p class="lede">' + S.labOrder.length + ' small simulations. Break things on purpose: interleave two transactions, crash a worker, cut the network, flood a cache. Each lab says what to try, explains every step in plain words, and ends with the line to say in an interview.</p></div></section>' +
+    '<section class="band"><div class="wrap">' + S.labGroups.map(g => {
+      const ids = S.labOrder.filter(id => S.labs[id].group === g[0]);
+      return ids.length ? '<h2 style="margin:' + (g[0] === S.labGroups[0][0] ? '0' : '36px') + ' 0 14px">' + g[1] + '</h2><div class="labgrid">' + ids.map(labCard).join('') + '</div>' : '';
+    }).join('') + '</div></section>';
+}
+function pageLab(id) {
+  glossUsed = new Set();
+  const lab = S.labs[id];
+  const lessons = lab.lessons.filter(l => LS[l]);
+  const related = S.labOrder.filter(o => o !== id && S.labs[o].lessons.some(l => lab.lessons.includes(l))).slice(0, 4);
+  return '<section class="band"><div class="wrap">' +
+    '<div class="head noN"><div><div class="kick"><a href="#labs">Labs</a> · ' + labGroupName(lab.group) + '</div><h2>' + lab.title + '</h2><div class="kid" style="max-width:760px"><span class="lbl">Like I\'m 5</span><p>' + gloss(lab.k) + '</p></div></div></div>' +
+    '<div class="grid2"><div><div id="labStage"></div>' +
+    '<h3 style="margin:24px 0 10px">Try this</h3><ol class="ostep">' + lab.try.map(t => '<li><div>' + gloss(t) + '</div></li>').join('') + '</ol>' +
+    '<div class="say" style="max-width:760px"><span class="lbl">Say it in the interview</span>' + lab.say + '</div>' + '<div style="max-width:760px">' + renderUse(S.labUses[id]) + '</div></div>' +
+    '<aside class="side">' + (lessons.length ? '<div class="box"><h4>Learn the theory</h4><ul>' + lessons.map(l => '<li><a href="#lesson-' + l + '">' + LS[l].title + '</a>' + (lessonDone(l) ? ' ✓' : '') + '</li>').join('') + '</ul></div>' : '') +
+    (related.length ? '<div class="box"><h4>Related labs</h4><ul>' + related.map(o => '<li><a href="#lab-' + o + '">' + S.labs[o].title + '</a></li>').join('') + '</ul></div>' : '') +
+    '<a class="btn" href="#labs">All labs</a></aside></div></div></section>';
+}
+
+/* ---------- glossary: underline the first mention of each term on a page ---------- */
+const reEsc = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const GLOSS = S.glossary.map((g, i) => {
+  const words = [g[0]].concat(g[2] || []).sort((a, b) => b.length - a.length);
+  const caseless = words.every(w => /[a-z]/.test(w));
+  return { i: i, re: new RegExp('(^|[^A-Za-z0-9_\\-])(' + words.map(reEsc).join('|') + ')(?![A-Za-z0-9_])', caseless ? 'i' : '') };
+});
+let glossUsed = null;
+function gloss(html) {
+  if (!glossUsed || !html) return html;
+  const parts = String(html).split(/(<[^>]+>)/);
+  let skip = 0;
+  for (let p = 0; p < parts.length; p++) {
+    const part = parts[p];
+    if (part.charAt(0) === '<') {
+      if (/^<(code|a|pre|button)\b/i.test(part)) skip += 1;
+      else if (/^<\/(code|a|pre|button)>/i.test(part)) skip = Math.max(0, skip - 1);
+      continue;
+    }
+    if (skip || !part.trim()) continue;
+    const hits = [];
+    GLOSS.forEach(g => {
+      if (glossUsed.has(g.i)) return;
+      const m = g.re.exec(part);
+      if (m) hits.push({ start: m.index + m[1].length, end: m.index + m[0].length, i: g.i, word: m[2] });
+    });
+    if (!hits.length) continue;
+    hits.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+    const chosen = [];
+    let lastEnd = -1;
+    hits.forEach(h => { if (h.start >= lastEnd) { chosen.push(h); lastEnd = h.end; } });
+    let out = '';
+    let pos = 0;
+    chosen.forEach(h => {
+      glossUsed.add(h.i);
+      out += part.slice(pos, h.start) + '<button type="button" class="gl" data-g="' + h.i + '">' + h.word + '</button>';
+      pos = h.end;
+    });
+    parts[p] = out + part.slice(pos);
+  }
+  return parts.join('');
+}
+function pageGlossary() {
+  const list = S.glossary.map((g, i) => [g, i]).sort((a, b) => a[0][0].toLowerCase().localeCompare(b[0][0].toLowerCase()));
+  return '<section class="band"><div class="wrap"><h1>Words you\'ll meet</h1><p class="lede">' + S.glossary.length + ' technical words in plain English. On every lesson, the first mention of these words is underlined: tap it for the meaning.</p>' +
+    '<label class="sl" style="margin:12px 0 18px"><span>Search</span> <input type="search" id="glossSearch" placeholder="e.g. idempotent" style="width:16em"></label>' +
+    '<dl class="glist" id="glossList">' + list.map(x => '<div data-t="' + esc((x[0][0] + ' ' + (x[0][2] || []).join(' ') + ' ' + x[0][1]).toLowerCase()) + '"><dt>' + x[0][0] + '</dt><dd>' + x[0][1] + '</dd></div>').join('') + '</dl></div></section>';
+}
+
+
+/* ---------- my projects: every topic, seen through Dipansh's real code ---------- */
+function pageMine(pid) {
+  glossUsed = null;
+  const counts = {};
+  const rows = [];
+  S.order.forEach(id => {
+    const uses = S.uses[id];
+    if (!uses) return;
+    uses.forEach((u, i) => {
+      if (!u || !u.items) return;
+      u.items.forEach(m => {
+        counts[m.p] = (counts[m.p] || 0) + 1;
+        if (!pid || m.p === pid) rows.push({ id: id, i: i, m: m });
+      });
+    });
+  });
+  Object.keys(S.labUses).forEach(id => (S.labUses[id].items || []).forEach(m => { counts[m.p] = (counts[m.p] || 0) + 1; if (!pid || m.p === pid) rows.push({ lab: id, m: m }); }));
+  const chips = '<div class="mfilter">' + '<a class="chip' + (!pid ? ' on' : '') + '" href="#mine">All (' + Object.values(counts).reduce((a, b) => a + b, 0) + ')</a>' +
+    Object.keys(S.projects).map(k => '<a class="chip' + (pid === k ? ' on' : '') + '" href="#mine-' + k + '">' + S.projects[k].name + ' (' + (counts[k] || 0) + ')</a>').join('') + '</div>';
+  const blurb = pid ? '<p class="lede">' + S.projects[pid].blurb + '</p>' : '<p class="lede">Every topic in the plan, seen through your own code: what you built, what you could have used, and what to fix. Use these as your examples in interviews. For the full code review with 60-second pitches, see <a href="https://claude.ai/artifact/HXrAx5YKAtXpU3221t1iwW" target="_blank" rel="noopener">My Work: code review</a>.</p>';
+  const kinds = ['used', 'fix', 'could'];
+  let body = '';
+  kinds.forEach(k => {
+    const list = rows.filter(r => (r.m.k || 'used') === k);
+    if (!list.length) return;
+    body += '<h3 style="margin:26px 0 8px">' + S.useKinds[k] + ' (' + list.length + ')</h3><ul class="evlist">' + list.map(r => {
+      const link = r.lab ? '<a href="#lab-' + r.lab + '">' + S.labs[r.lab].title + '</a>' : '<a href="#lesson-' + r.id + '">' + LS[r.id].title + '</a> · ' + LS[r.id].topics[r.i].t;
+      return '<li><b>' + (S.projects[r.m.p] || { name: r.m.p }).name + ':</b> ' + (r.m.h || '') + '<br><span style="color:var(--soft);font-size:14px">' + link + '</span></li>';
+    }).join('') + '</ul>';
+  });
+  return '<section class="band"><div class="wrap"><h1>My projects</h1>' + blurb + chips + body + '</div></section>';
+}
+
+/* ---------- router ---------- */
+function parseHash() {
+  const h = location.hash.slice(1);
+  let m;
+  if (['today', 'plan', 'tracks', 'practice', 'guide', 'labs', 'glossary', 'mine'].includes(h)) return { kind: h };
+  if ((m = h.match(/^mine-(.+)$/)) && S.projects[m[1]]) return { kind: 'mine', id: m[1] };
+  if ((m = h.match(/^lab-(.+)$/)) && S.labs[m[1]]) return { kind: 'lab', id: m[1] };
+  if ((m = h.match(/^path-(.+)$/)) && S.paths.some(p => p.id === m[1])) return { kind: 'path', id: m[1] };
+  if ((m = h.match(/^day-(\d+)$/))) return { kind: 'day', id: Math.min(S.days.length, Math.max(1, +m[1])) };
+  if ((m = h.match(/^lesson-(.+)$/)) && LS[m[1]]) return { kind: 'lesson', id: m[1] };
+  if ((m = h.match(/^track-(.+)$/)) && trackById(m[1])) return { kind: 'track', id: m[1] };
+  return { kind: 'today' };
+}
+const pageOf = v => ({ today: 'today', plan: 'plan', day: 'plan', tracks: 'tracks', track: 'tracks', lesson: 'tracks', practice: 'practice', guide: 'guide', labs: 'labs', lab: 'labs', path: 'plan', glossary: 'guide', mine: 'mine' })[v.kind];
+
+function render(scrollTop) {
+  K.stopAll();
+  glossUsed = null;
+  hideGloss();
+  let html;
+  if (view.kind === 'plan') html = pagePlan();
+  else if (view.kind === 'day') html = pageDay(view.id);
+  else if (view.kind === 'tracks') html = pageTracks();
+  else if (view.kind === 'track') html = pageTrack(view.id);
+  else if (view.kind === 'lesson') html = pageLesson(view.id);
+  else if (view.kind === 'practice') html = pagePractice();
+  else if (view.kind === 'guide') html = pageGuide();
+  else if (view.kind === 'labs') html = pageLabs();
+  else if (view.kind === 'lab') html = pageLab(view.id);
+  else if (view.kind === 'path') html = pathPage(view.id);
+  else if (view.kind === 'glossary') html = pageGlossary();
+  else if (view.kind === 'mine') html = pageMine(view.id);
+  else html = pageToday();
+  $('#main').innerHTML = html;
+  const page = pageOf(view);
+  document.querySelectorAll('.navs a').forEach(a => { if (a.dataset.page === page) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  $('#pill').textContent = doneCount() + ' / ' + totalLessons + ' lessons';
+  bind();
+  if (scrollTop) window.scrollTo(0, 0);
+}
+
+function bind() {
+  const ls = $('#labStage');
+  if (ls && view.kind === 'lab') {
+    try { S.labs[view.id].mount(ls); } catch (err) { ls.innerHTML = '<p class="verdict bad">This lab failed to start: ' + esc(err.message) + '</p>'; }
+  }
+  const ld = $('#lessonDone');
+  if (ld) ld.onclick = () => { state.lessons = toggle(state.lessons, view.id); save(); render(false); };
+  const rd = $('#revDone');
+  if (rd) rd.onclick = () => { state.days = toggle(state.days, view.id); save(); render(false); };
+  const pt = $('#practiceTabs');
+  if (pt) pt.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; practiceTab = b.dataset.tab; render(false); };
+  const qc = $('#quizChips');
+  if (qc) qc.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; quizFilter = b.dataset.qf; quizCard = null; render(false); };
+  const qs = $('#quizSpoken');
+  if (qs) qs.onchange = () => { quizSpoken = qs.checked; render(false); };
+  const qz = $('#quiz');
+  if (qz) qz.onclick = e => {
+    const b = e.target.closest('[data-qa]'); if (!b) return;
+    const a = b.dataset.qa;
+    if (a === 'show') { quizShown = true; render(false); return; }
+    if (a === 'start') {
+      let left = 120;
+      b.disabled = true;
+      const clock = $('#qclock');
+      quizTimer = K.every(() => {
+        left -= 1;
+        if (clock) clock.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0');
+        if (left <= 0) { K.stop(quizTimer); quizShown = true; render(false); }
+      }, 1000);
+      return;
+    }
+    quizGrade(a);
+    render(false);
+  };
+  const cc = $('#clarifyChips');
+  if (cc) cc.onclick = e => { const b = e.target.closest('.chip'); if (!b) return; clarifyId = b.dataset.cl; clarifyShown = false; render(false); };
+  const ct = $('#clarifyText');
+  if (ct) ct.oninput = () => { const c = state.clarify[clarifyId] || {}; c.text = ct.value; state.clarify[clarifyId] = c; save(); };
+  const cs = $('#clarifyShow');
+  if (cs) cs.onclick = () => { clarifyShown = true; render(false); };
+  document.querySelectorAll('[data-ci]').forEach(box => {
+    box.onchange = () => {
+      const c = state.clarify[clarifyId] || {};
+      const ticked = Array.from(document.querySelectorAll('[data-ci]')).filter(x => x.checked).map(x => +x.dataset.ci);
+      c.checked = ticked;
+      c.best = Math.max(c.best || 0, ticked.length);
+      state.clarify[clarifyId] = c;
+      save();
+      render(false);
+    };
+  });
+  const pc = $('#progCopy');
+  if (pc) pc.onclick = () => {
+    const out = $('#progOut');
+    out.select();
+    try { navigator.clipboard.writeText(out.value).then(() => { pc.textContent = 'Copied'; }, () => { pc.textContent = 'Selected: press copy'; }); } catch (err) { pc.textContent = 'Selected: press copy'; }
+  };
+  const pl = $('#progLoad');
+  if (pl) pl.onclick = () => {
+    const msg = $('#progMsg');
+    try { importProgress($('#progIn').value); msg.textContent = 'Loaded and merged.'; setTimeout(() => render(false), 700); }
+    catch (err) { msg.textContent = 'That code did not work. Copy it again in full.'; }
+  };
+  const bc = $('#bankChips');
+  if (bc) bc.onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    bankFilter = b.dataset.f;
+    if (bankFilter === 'rand') randomSet = [...ALLQ].sort(() => Math.random() - 0.5).slice(0, 10);
+    render(false);
+  };
+}
+
+function diaSelect(g) {
+  const wrap = g.closest('.dia');
+  const ti = +wrap.dataset.dia;
+  const lesson = LS[view.id];
+  const d = lesson && lesson.topics[ti] && lesson.topics[ti].dia;
+  if (!d) return;
+  const id = g.dataset.cls;
+  const linked = new Set([id]);
+  d.rels.forEach(r => { if (r.a === id) linked.add(r.b); if (r.b === id) linked.add(r.a); });
+  wrap.querySelectorAll('g.cls').forEach(x => x.classList.toggle('dim', !linked.has(x.dataset.cls)));
+  wrap.querySelectorAll('g.rel').forEach(x => x.classList.toggle('dim', !(x.dataset.a === id || x.dataset.b === id)));
+  const c = d.classes.find(x => x.id === id);
+  const note = wrap.querySelector('.dianote');
+  note.hidden = false;
+  note.innerHTML = '<b>' + esc(c.name) + ':</b> ' + (c.note || '');
+}
+document.addEventListener('keydown', e => {
+  const g = e.target.closest && e.target.closest('.dia g.cls');
+  if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); diaSelect(g); }
+});
+function hideGloss() { const p = document.getElementById('glossPop'); if (p) p.hidden = true; }
+function showGloss(btn) {
+  let p = document.getElementById('glossPop');
+  if (!p) { p = document.createElement('div'); p.id = 'glossPop'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-live', 'polite'); document.body.appendChild(p); }
+  const g = S.glossary[+btn.dataset.g];
+  p.innerHTML = '<b>' + g[0] + '</b><p>' + g[1] + '</p><p><a href="#glossary">All words</a> · <button type="button" class="linkbtn" id="glossClose">Close</button></p>';
+  p.hidden = false;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hideGloss(); });
+document.addEventListener('input', e => {
+  if (e.target.id !== 'glossSearch') return;
+  const q = e.target.value.trim().toLowerCase();
+  document.querySelectorAll('#glossList > div').forEach(d => { d.hidden = q && d.dataset.t.indexOf(q) < 0; });
+});
+document.addEventListener('click', e => {
+  const gb = e.target.closest('.gl');
+  if (gb) { showGloss(gb); return; }
+  if (e.target.id === 'glossClose' || !e.target.closest('#glossPop')) hideGloss();
+  const g = e.target.closest('.dia g.cls');
+  if (g) diaSelect(g);
+  const tb = e.target.closest('[data-topic]');
+  if (tb) {
+    const el = document.getElementById('topic-' + tb.dataset.topic);
+    if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  const c = e.target.closest('.copy');
+  if (c) {
+    const text = c.nextElementSibling.textContent;
+    try {
+      navigator.clipboard.writeText(text).then(() => { c.textContent = 'Copied'; setTimeout(() => { c.textContent = 'Copy'; }, 1500); }, () => { c.textContent = 'Select and copy'; });
+    } catch (err) { c.textContent = 'Select and copy'; }
+  }
+});
+
+window.addEventListener('hashchange', () => { view = parseHash(); render(true); });
+view = parseHash();
+render(false);
+}
+</script>
+</body>
+</html>
