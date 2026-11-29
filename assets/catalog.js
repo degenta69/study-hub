@@ -48,7 +48,7 @@ window.HUB_CATALOG = {
       tags: ['Load balancing', 'Caching', 'Rate limiting', 'Queues', 'Replication', 'Request lifecycle'],
       origin: '',
       entry: ['Lessons', ''],
-      highlights: ['Step-by-step playback with live metrics', 'Try-it controls that change the simulation', 'Each lesson links to its hands-on lab', 'Keyboard friendly: arrows, R, Space'],
+      highlights: ['Step-by-step playback with live metrics', 'Try-it controls that change the simulation', 'Working machine figures: card catalog, circuit breaker, hash ring', 'Each lesson links to its hands-on lab'],
       level: 'Beginner to intermediate',
     },
   ],
@@ -56,6 +56,7 @@ window.HUB_CATALOG = {
   visualLinks: {
     'lab-lb': 'load-balancing', 'lab-cache': 'caching', 'lab-ratelimit': 'rate-limiting', 'lab-queue': 'queues', 'lab-quorum': 'replication', 'lab-url-journey': 'request-lifecycle',
     'lesson-be-queues': 'queues', 'lesson-be-ratelimit': 'rate-limiting', 'lesson-sd-replication': 'replication', 'lesson-base-web': 'request-lifecycle', 'lesson-lld-cache': 'caching',
+    'lab-index': 'figures/card-catalog/', 'lab-circuit': 'figures/circuit-breaker/', 'lab-ring': 'figures/hash-ring/', 'lesson-sd-hashing': 'figures/hash-ring/',
   },
   /* Hand-picked library entries beyond the links found inside lessons. */
   library: [],

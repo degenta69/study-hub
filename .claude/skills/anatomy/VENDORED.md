@@ -1,0 +1,1 @@
+Vendored from https://github.com/wheresryan22/anatomy at commit 1482e84 (MIT). Large examples (raptor-engine, arcade-cabinet, turning-dial, ripple-tank, push-button, desk-computer) were left out to keep the site small; see the upstream repo.

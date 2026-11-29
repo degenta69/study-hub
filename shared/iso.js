@@ -87,6 +87,15 @@
       el('polygon', { 'class': 'iso-face', points: pts([P(D[0], D[1], n.h), P(C[0], C[1], n.h), P(C[0], C[1], 0), P(D[0], D[1], 0)]), style: 'fill:var(--' + c + '-l)' }, g);
       el('polygon', { 'class': 'iso-face', points: pts([P(B[0], B[1], n.h), P(C[0], C[1], n.h), P(C[0], C[1], 0), P(B[0], B[1], 0)]), style: 'fill:var(--' + c + '-r)' }, g);
       el('polygon', { 'class': 'iso-top', points: pts([P(A[0], A[1], n.h), P(B[0], B[1], n.h), P(C[0], C[1], n.h), P(D[0], D[1], n.h)]), style: 'fill:var(--' + c + '-t)' }, g);
+      // anatomy-style finish: side seam, bevel highlight on the visible top edges, inset groove and corner screws
+      if (n.h >= 14) el('polyline', { 'class': 'iso-seam', points: pts([P(D[0], D[1], n.h * .32), P(C[0], C[1], n.h * .32), P(B[0], B[1], n.h * .32)]) }, g);
+      var e = .07;
+      el('polyline', { 'class': 'iso-bevel', points: pts([P(D[0] + e, D[1] - e, n.h), P(C[0] - e, C[1] - e, n.h), P(B[0] - e, B[1] + e, n.h)]) }, g);
+      if (n.w >= 1.2 && n.d >= 1.2 && !n.crowd) {
+        var gi = .18, si = .1;
+        el('polygon', { 'class': 'iso-groove', points: pts([P(A[0] + gi, A[1] + gi, n.h), P(B[0] - gi, B[1] + gi, n.h), P(C[0] - gi, C[1] - gi, n.h), P(D[0] + gi, D[1] - gi, n.h)]) }, g);
+        [[A[0] + si, A[1] + si], [B[0] - si, B[1] + si], [C[0] - si, C[1] - si], [D[0] + si, D[1] - si]].forEach(function (q) { var sp = P(q[0], q[1], n.h); el('circle', { 'class': 'iso-screw', cx: sp[0], cy: sp[1], r: 1.15 }, g); });
+      }
       var tc = P(n.x + n.w / 2, n.y + n.d / 2, n.h), bot = P(C[0], C[1], 0);
       n.a = tc;
       if (n.icon && GLYPH[n.icon]) {

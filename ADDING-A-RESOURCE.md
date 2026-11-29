@@ -79,3 +79,16 @@ The index script currently understands the two existing course formats (the Back
 - `enter(ctx)` runs when a step opens. `ctx.send(['u','lb','s1'], 'req', cb)` moves a packet along nodes (`req`, `ok`, `bad`, `evt`), `ctx.every(ms, fn)` runs auto traffic, `ctx.chip(k, value, level)` updates a number, `ctx.node(id, { bar, down, hot, bad, sub })` changes a block, `ctx.link(id, 'on'|'off'|'dim')` shows or hides a link, `ctx.later(ms, fn)` schedules one event.
 - Drawing rules: label every link with what travels on it, show only the parts the idea turns on, and keep one claim per lesson step. Colours come from CSS tokens, so scenes work in light and dark.
 - Add the lesson to `window.VLESSONS`, run `node scripts/build-index.mjs`, and it appears in search and on the home page. To connect it to a Backend Sprint page, add an entry to `visualLinks` in `assets/catalog.js`.
+
+## Machines (anatomy figures)
+
+The Visual Lab's machines (card catalog, circuit breaker, hash ring) are built with the **anatomy** skill, vendored in `.claude/skills/anatomy` (MIT, from github.com/wheresryan22/anatomy). Claude Code sessions in this repo pick it up automatically. Its rule is "the object is the explanation": invent a real machine whose working *is* the concept, with 40 to 80 small precise parts, four-tone shading, and one lit accent. A live readout comes from the same model that moves the parts.
+
+To add one:
+
+1. `mkdir courses/visual-lab/figures/<slug>` and write `build.mjs` there. Copy the closest existing figure. Each one imports `../page.mjs`, which re-exports the kit and wraps the plate in a Study Hub page (family bar, theme sync, guided steps, interview notes).
+2. Put the model in a small string or module so the build and the page share it. The page calls `window.FIG.run(action)` when a guided step is clicked, so expose that.
+3. `node courses/visual-lab/figures/<slug>/build.mjs` writes `index.html` plus `thumb-dark.svg` and `thumb-light.svg`.
+4. Add the figure to `courses/visual-lab/figures/list.js`, optionally map a Backend Sprint page to it in `visualLinks` (`'lab-x': 'figures/<slug>/'`), and run `node scripts/build-index.mjs`.
+
+Read `.claude/skills/anatomy/SKILL.md` and `references/craft.md` before designing.

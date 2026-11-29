@@ -48,7 +48,7 @@
   function statsFor(c) {
     var rows = c.slug === 'backend-sprint'
       ? [[SP.lessons, 'lessons'], [SP.labs, 'labs'], [SP.days, 'study days'], [SP.interviewQs, 'interview Qs']]
-      : c.slug === 'visual-lab' ? [[VZ.lessons, 'animated lessons'], [VZ.steps, 'guided steps'], [VZ.controls, 'try-it controls'], [VZ.labs, 'linked labs']]
+      : c.slug === 'visual-lab' ? [[VZ.lessons, 'animated lessons'], [VZ.steps, 'guided steps'], [VZ.machines || 0, 'machine figures'], [VZ.controls, 'try-it controls']]
       : [[DN.lessons, 'lessons'], [DN.weeks, 'weeks'], [DN.quiz, 'quiz questions'], [DN.mapRows, 'Node → .NET rows']];
     return rows.map(function (r) { return '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('');
   }

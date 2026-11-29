@@ -306,9 +306,9 @@
     summary: 'Read replicas scale reads, but copies lag. See stale reads happen, how read-your-writes fixes them, and what failover can lose.',
     related: { lab: 'quorum', lesson: 'sd-replication' }, alt: 'An app writes to a primary database that copies changes to two read replicas',
     scene: {
-      nodes: [{ id: 'app', at: [0, 3.6], w: 1.4, d: 1.4, h: 32, c: 'blue', icon: 'server', label: 'App' }, { id: 'p', at: [4.6, 0.8], w: 1.6, d: 1.6, h: 38, c: 'green', icon: 'db', label: 'Primary', sub: 'v1' },
-        { id: 'r1', at: [9.6, 0.8], w: 1.4, d: 1.4, h: 30, c: 'teal', icon: 'db', label: 'Replica 1', sub: 'v1' }, { id: 'r2', at: [9.6, 5.4], w: 1.4, d: 1.4, h: 30, c: 'teal', icon: 'db', label: 'Replica 2', sub: 'v1' }],
-      links: [{ id: 'app-p', a: 'app', b: 'p', label: 'writes' }, { id: 'app-r1', a: 'app', b: 'r1', label: 'reads', dy: -10 }, { id: 'app-r2', a: 'app', b: 'r2', label: 'reads', dy: 10 }, { id: 'p-r1', a: 'p', b: 'r1', label: 'replicate', dash: 1 }, { id: 'p-r2', a: 'p', b: 'r2', label: 'replicate', dash: 1 }]
+      nodes: [{ id: 'app', at: [0, 3], w: 1.4, d: 1.4, h: 32, c: 'blue', icon: 'server', label: 'App' }, { id: 'p', at: [5.4, 0.2], w: 1.6, d: 1.6, h: 38, c: 'green', icon: 'db', label: 'Primary', sub: 'v1' },
+        { id: 'r1', at: [5.4, 6], w: 1.4, d: 1.4, h: 30, c: 'teal', icon: 'db', label: 'Replica 1', sub: 'v1' }, { id: 'r2', at: [10.6, 3], w: 1.4, d: 1.4, h: 30, c: 'teal', icon: 'db', label: 'Replica 2', sub: 'v1' }],
+      links: [{ id: 'app-p', a: 'app', b: 'p', label: 'writes' }, { id: 'app-r1', a: 'app', b: 'r1', label: 'reads', dy: 4 }, { id: 'app-r2', a: 'app', b: 'r2', label: 'reads', dx: 60, dy: -2 }, { id: 'p-r1', a: 'p', b: 'r1', label: 'replicate', dash: 1, dy: 34 }, { id: 'p-r2', a: 'p', b: 'r2', label: 'replicate', dash: 1 }]
     },
     chips: [{ k: 'reads', label: 'Reads', init: 0 }, { k: 'stale', label: 'Stale reads', init: 0 }, { k: 'lost', label: 'Lost writes', init: 0 }],
     goals: [['Why a single database limits you', 0], ['Replicas share read load', 1], ['Replication lag and stale reads', 2], ['Read-your-writes routing', 3], ['What failover can lose', 4]],
