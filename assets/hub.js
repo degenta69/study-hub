@@ -11,8 +11,8 @@
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   if (!CAT || !IDX) return;
 
-  var ST = IDX.stats, SP = ST.sprint, DN = ST.dotnet;
-  var totals = { lessons: SP.lessons + DN.lessons, labs: SP.labs, questions: SP.interviewQs + DN.quiz, terms: SP.terms, weeks: 6 + DN.weeks, courses: CAT.courses.length };
+  var ST = IDX.stats, SP = ST.sprint, DN = ST.dotnet, VZ = ST.visual || { lessons: 0, steps: 0, controls: 0, labs: 0 };
+  var totals = { lessons: SP.lessons + DN.lessons + VZ.lessons, labs: SP.labs, questions: SP.interviewQs + DN.quiz, terms: SP.terms, weeks: 6 + DN.weeks, courses: CAT.courses.length };
   var key = function (c) { return c.slug === 'backend-sprint' ? 'sprint' : c.slug; };
 
   /* ---------- stats (count up once visible) ---------- */
@@ -42,11 +42,13 @@
   /* ---------- course cards ---------- */
   function meta(c) {
     if (c.slug === 'backend-sprint') return SP.lessons + ' lessons · ' + SP.labs + ' labs';
+    if (c.slug === 'visual-lab') return VZ.lessons + ' animated lessons';
     return DN.lessons + ' lessons · ' + DN.weeks + ' weeks';
   }
   function statsFor(c) {
     var rows = c.slug === 'backend-sprint'
       ? [[SP.lessons, 'lessons'], [SP.labs, 'labs'], [SP.days, 'study days'], [SP.interviewQs, 'interview Qs']]
+      : c.slug === 'visual-lab' ? [[VZ.lessons, 'animated lessons'], [VZ.steps, 'guided steps'], [VZ.controls, 'try-it controls'], [VZ.labs, 'linked labs']]
       : [[DN.lessons, 'lessons'], [DN.weeks, 'weeks'], [DN.quiz, 'quiz questions'], [DN.mapRows, 'Node → .NET rows']];
     return rows.map(function (r) { return '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('');
   }
@@ -55,7 +57,7 @@
       '<ul class="hl">' + c.highlights.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' +
       '<div class="tags">' + c.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<div class="cstats">' + statsFor(c) + '</div>' +
-      '<div class="crow"><a class="btn" href="' + c.path + '">Open course <span aria-hidden="true">→</span></a><a class="lnk" href="' + c.origin + '" rel="noopener">Original artifact ↗</a><span class="tag">' + esc(c.level) + '</span></div></article>';
+      '<div class="crow"><a class="btn" href="' + c.path + '">Open course <span aria-hidden="true">→</span></a>' + (c.origin ? '<a class="lnk" href="' + c.origin + '" rel="noopener">Original artifact ↗</a>' : '') + '<span class="tag">' + esc(c.level) + '</span></div></article>';
   }).join('') +
     '<article class="course next reveal"><span class="k">Next</span><h3>Your next resource lives here.</h3><p class="b">Notes, cheat sheets, courses, anything you build to learn. Add it once and it shows up in search, the library and this page.</p><div class="crow"><a class="btn" href="#add" style="--c:var(--ink);background:var(--ink);color:var(--bg)">How to add one</a></div></article>';
   $$('.course').forEach(function (el) {
@@ -69,8 +71,8 @@
 
   /* ---------- hero 3D ---------- */
   var defs = CAT.courses.map(function (c) {
-    var n = c.slug === 'backend-sprint' ? SP.lessons : DN.lessons;
-    return { accent: c.accent, title: c.title, href: c.path, meta: meta(c), count: n, scale: c.slug === 'backend-sprint' ? 1.25 : 1.0 };
+    var n = c.slug === 'backend-sprint' ? SP.lessons : c.slug === 'visual-lab' ? VZ.steps : DN.lessons;
+    return { accent: c.accent, title: c.title, href: c.path, meta: meta(c), count: n, scale: c.slug === 'backend-sprint' ? 1.25 : c.slug === 'visual-lab' ? .9 : 1.0 };
   });
   scene = window.HubScene && window.HubScene.init($('#scene'), $('#labels'), defs);
   if (scene) scene.setTheme(doc.getAttribute('data-theme') === 'light');
@@ -86,7 +88,7 @@
     ['Low-level design', 'Low-level design and machine coding'], ['Full designs', 'Full designs, payments and delivery']];
   var DOTNET = [['C# foundations', 'C# foundations'], ['C# for real systems', 'C# for real systems'], ['ASP.NET Core', 'ASP.NET Core'], ['Security & EF Core', 'Security and EF Core'],
     ['Data, tests, messaging', 'Data, tests, messaging'], ['Architecture, deploy', 'Architecture, deploy, Angular'], ['Capstone build', 'Capstone build'], ['Interview ready', 'Interview ready']];
-  var sprintCourse = CAT.courses.filter(function (c) { return c.slug === 'backend-sprint'; })[0], dotnetCourse = CAT.courses.filter(function (c) { return c.slug === 'dotnet'; })[0];
+  var sprintCourse = CAT.courses.filter(function (c) { return c.slug === 'backend-sprint'; })[0], visualCourse = CAT.courses.filter(function (c) { return c.slug === 'visual-lab'; })[0], dotnetCourse = CAT.courses.filter(function (c) { return c.slug === 'dotnet'; })[0];
   function wrap(t, n) { var w = t.split(' '), a = [], cur = ''; w.forEach(function (x) { if ((cur + ' ' + x).trim().length > n && cur) { a.push(cur); cur = x; } else cur = (cur + ' ' + x).trim(); }); if (cur) a.push(cur); return a.slice(0, 2); }
   var sx = function (i) { return 90 + i * 150; }, dx = function (i) { return 330 + i * 95; }, SY = 120, DY = 310, TX = 1050, TY = 215;
   var stations = [];
@@ -197,7 +199,7 @@
 
   /* ---------- lineage ---------- */
   $('#lineage').innerHTML = CAT.courses.map(function (c) {
-    return '<div class="lrow" style="--c:' + c.accent + '"><b><i></i>' + esc(c.title) + '</b><a href="' + c.path + '">Open the course</a><a href="' + esc(c.origin) + '" rel="noopener">Original artifact ↗</a><a href="' + CAT.site.repo + '/tree/main/' + c.path.replace(/\/$/, '') + '" rel="noopener">Source on GitHub ↗</a></div>';
+    return '<div class="lrow" style="--c:' + c.accent + '"><b><i></i>' + esc(c.title) + '</b><a href="' + c.path + '">Open the course</a>' + (c.origin ? '<a href="' + esc(c.origin) + '" rel="noopener">Original artifact ↗</a>' : '<span></span>') + '<a href="' + CAT.site.repo + '/tree/main/' + c.path.replace(/\/$/, '') + '" rel="noopener">Source on GitHub ↗</a></div>';
   }).join('');
 
   /* ---------- reveal on scroll ---------- */

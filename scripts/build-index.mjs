@@ -97,10 +97,27 @@ for (const [what, node, dotnet] of D.MAPPING) {
 library.set(D.VIDEO.url, { t: `${D.VIDEO.title} (${D.VIDEO.author})`, u: D.VIDEO.url, c: 'dotnet', used: [], featured: true });
 const weeks = Object.keys(D.WEEK).length;
 
+/* ---------- Visual Lab (window.VLESSONS in lessons.js) ---------- */
+function loadVisual() {
+  const ctx = { console };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('courses/visual-lab/lessons.js'), ctx, { filename: 'visual-lab/lessons.js' });
+  return ctx.VLESSONS;
+}
+const VL = loadVisual();
+let vSteps = 0;
+for (const l of VL) {
+  vSteps += l.steps.length;
+  items.push({ c: 'visual-lab', k: 'lesson', id: l.id, t: l.title, g: `Visual Lab · ${l.module}`, d: strip(l.summary).slice(0, 160), h: `#/${l.id}`, x: l.steps.map((s) => s.title).join(' · ') });
+  l.steps.forEach((s, i) => items.push({ c: 'visual-lab', k: 'step', id: `${l.id}-${i + 1}`, t: `${l.title}: ${s.title}`, g: `Visual Lab · step ${i + 1}`, d: strip(s.body).slice(0, 140), h: `#/${l.id}/${i + 1}` }));
+}
+
 /* ---------- output ---------- */
 const stats = {
   sprint: { lessons: S.order.length, labs: S.labOrder.length, days: S.days.length, topics, interviewQs, terms: S.glossary.length, videos: videoCount, tracks: S.tracks.length },
   dotnet: { lessons: D.LESSONS.length, weeks, quiz: dotnetQuiz, mapRows: D.MAPPING.length },
+  visual: { lessons: VL.length, steps: vSteps, controls: VL.reduce((n, l) => n + (l.controls || []).length, 0), labs: VL.filter((l) => l.related && l.related.lab).length },
 };
 const lib = [...library.values()].map((e) => {
   let host = '';

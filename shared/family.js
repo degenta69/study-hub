@@ -117,6 +117,20 @@
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); pal.classList.contains('on') ? close() : open(); }
       else if (e.key === 'Escape' && pal.classList.contains('on')) close();
     });
+    /* Backend Sprint pages with a matching animated lesson get a "watch it animated" chip */
+    if (!HUB && cur && cur.slug === 'backend-sprint' && CAT.visualLinks) {
+      var vc = CAT.courses.filter(function (c) { return c.slug === 'visual-lab'; })[0];
+      if (vc) {
+        var chip = document.createElement('a'); chip.className = 'fam-vl'; chip.hidden = true; document.body.appendChild(chip);
+        var upd = function () {
+          var id = CAT.visualLinks[location.hash.slice(1)];
+          if (!id) { chip.hidden = true; return; }
+          chip.href = ROOT + vc.path + '#/' + id; chip.innerHTML = '<span aria-hidden="true">▶</span> Watch it animated in Visual Lab'; chip.hidden = false;
+        };
+        addEventListener('hashchange', upd); upd();
+        new MutationObserver(upd).observe(document.body, { childList: true });
+      }
+    }
     window.StudyHub = { open: open, root: ROOT };
   }
 

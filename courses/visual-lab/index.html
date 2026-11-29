@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Visual Lab: system design in motion</title>
+<meta name="description" content="Animated isometric lessons: load balancing, caching, rate limiting, queues, replication and the request lifecycle. Step through, then break them with the controls.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f7f8fb,#07090d);--surface:light-dark(#ffffff,#0f141d);--surface2:light-dark(#eef1f6,#151c28);--card:light-dark(#ffffff,#0f141d);
+ --ink:light-dark(#0b0f16,#eef2f7);--soft:light-dark(#4b5566,#9aa6b6);--faint:light-dark(#7b8696,#697587);--line:light-dark(rgba(11,15,22,.12),rgba(255,255,255,.1));--line2:light-dark(rgba(11,15,22,.22),rgba(255,255,255,.2));
+ --g:light-dark(#b57a00,#f5b942);--coral:light-dark(#d63c22,#ff7a5c);
+ --display:"Space Grotesk",Inter,system-ui,sans-serif;--text:Inter,system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--text);overflow-x:clip}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.03em;margin:0;text-wrap:balance}
+a{color:var(--g)}code{font:13.5px var(--mono);background:var(--surface2);border:1px solid var(--line);padding:1px 6px;border-radius:6px}
+kbd{font:600 11px var(--mono);border:1px solid var(--line2);border-radius:5px;padding:2px 5px;color:var(--soft)}
+.wrap{width:min(1240px,100% - 2*max(4vw,14px));margin:0 auto;padding:28px 0 72px}
+.hero h1{font-size:clamp(34px,5vw,60px);line-height:1.02;max-width:16ch}
+.hero p{color:var(--soft);max-width:60ch;font-size:18px;margin:16px 0 0}
+.eyebrow{font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--g);margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px;margin-top:36px}
+.lcard{position:relative;display:flex;flex-direction:column;gap:10px;padding:22px;border-radius:20px;border:1px solid var(--line);background:var(--card);text-decoration:none;color:var(--ink);transition:transform .2s,border-color .2s}
+.lcard:hover{transform:translateY(-4px);border-color:var(--g)}
+.lcard .n{font:700 44px/1 var(--display);color:var(--g);letter-spacing:-.05em}
+.lcard h3{font-size:22px}.lcard p{margin:0;color:var(--soft);font-size:15px;flex:1}
+.meta{display:flex;flex-wrap:wrap;gap:6px;font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--faint)}
+.meta span{border:1px solid var(--line2);border-radius:999px;padding:5px 9px}
+.meta .done{color:var(--g);border-color:var(--g)}
+.crumb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;font:600 13px var(--mono);color:var(--faint);margin-bottom:10px}
+.lh h1{font-size:clamp(28px,3.6vw,44px);line-height:1.05}.lh p{color:var(--soft);max-width:70ch;margin:10px 0 22px;font-size:17px}
+.rel{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.rel a{padding:10px 14px;border:1px solid var(--line2);border-radius:12px;text-decoration:none;font-weight:600;font-size:14px;color:var(--ink)}
+.rel a:hover{border-color:var(--g)}
+.how{margin-top:40px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.how div{padding:18px;border-radius:16px;border:1px solid var(--line);background:var(--surface)}
+.how b{display:block;font:700 18px var(--display);margin-bottom:4px}.how span{color:var(--soft);font-size:14.5px}
+</style>
+<link rel="stylesheet" href="../../shared/iso.css">
+<link rel="stylesheet" href="../../shared/family.css">
+<script src="../../shared/family.js"></script>
+</head>
+<body>
+<main class="wrap" id="view"></main>
+<script src="../../shared/iso.js"></script>
+<script src="lessons.js"></script>
+<script>
+(function () {
+  var L = window.VLESSONS, view = document.getElementById('view'), cur = null;
+  var esc = function (s) { return String(s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); };
+  var done = function (id) { try { var d = JSON.parse(localStorage.getItem('studyhub-iso-' + id) || '{}'); return Object.keys(d).length; } catch (e) { return 0; } };
+  function home() {
+    if (cur) { cur.destroy(); cur = null; }
+    document.title = 'Visual Lab: system design in motion';
+    view.innerHTML = '<section class="hero"><p class="eyebrow">Visual Lab · ' + L.length + ' animated lessons</p><h1>See the system move.</h1><p>Each lesson is a small isometric world. Step through the idea, watch requests travel, then use the controls to break it on purpose. Numbers are teaching examples, not benchmarks.</p></section>' +
+      '<div class="grid">' + L.map(function (l, i) {
+        var d = done(l.id); return '<a class="lcard" href="#/' + l.id + '"><span class="n">' + String(i + 1).padStart(2, '0') + '</span><h3>' + esc(l.title) + '</h3><p>' + esc(l.summary) + '</p><div class="meta"><span>' + esc(l.module) + '</span><span>' + l.minutes + ' min</span><span>' + esc(l.level) + '</span>' + (d ? '<span class="done">' + d + '/' + l.steps.length + ' steps seen</span>' : '') + '</div></a>';
+      }).join('') + '</div>' +
+      '<div class="how"><div><b>Step</b><span>Use Next, or the arrow keys. Each step changes the picture and the numbers.</span></div><div><b>Watch</b><span>Dots are requests. Blue is a request, green a success, red a failure, amber an event or retry.</span></div><div><b>Break it</b><span>The "Try it" bar under each scene has real controls: kill a server, burst traffic, add lag.</span></div></div>';
+  }
+  function lesson(id, step) {
+    var i = L.map(function (l) { return l.id; }).indexOf(id); if (i < 0) return home();
+    var l = L[i], next = L[i + 1];
+    if (cur) { cur.destroy(); cur = null; }
+    document.title = l.title + ' · Visual Lab';
+    var rel = l.related || {}, links = '';
+    if (rel.lab) links += '<a href="../backend-sprint/#lab-' + rel.lab + '">Hands-on lab: ' + esc(rel.lab) + '</a>';
+    if (rel.lesson) links += '<a href="../backend-sprint/#lesson-' + rel.lesson + '">Read the lesson</a>';
+    view.innerHTML = '<div class="lh"><div class="crumb"><a href="#/">Visual Lab</a><span>/</span><span>' + esc(l.module) + '</span><span>/</span><span>Lesson ' + (i + 1) + ' of ' + L.length + '</span></div><h1>' + esc(l.title) + '</h1><p>' + esc(l.summary) + '</p></div><div id="stage"></div><div class="rel">' + links + (next ? '<a href="#/' + next.id + '">Next lesson: ' + esc(next.title) + ' →</a>' : '') + '</div>';
+    cur = IsoStage.mount(document.getElementById('stage'), l, { nextLabel: next ? 'Next lesson' : 'Back to all lessons', onFinish: function () { location.hash = next ? '#/' + next.id : '#/'; } });
+    if (step > 1) cur.go(step - 1);
+    window.scrollTo(0, 0);
+  }
+  function route() { var m = location.hash.match(/^#\/([\w-]+)(?:\/(\d+))?/); m ? lesson(m[1], +m[2] || 0) : home(); }
+  addEventListener('hashchange', route); route();
+})();
+</script>
+</body>
+</html>

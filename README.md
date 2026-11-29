@@ -11,7 +11,9 @@ One home for everything you study. Courses, notes and references live in a singl
 | **Backend Interview Sprint** | A 6-week route from "what is a server?" to senior backend and system-design rounds. 84 lessons, 36 interactive labs, 42 study days, 373 interview questions, 137 glossary terms. | [`courses/backend-sprint`](courses/backend-sprint) |
 | **.NET From Zero** | An 8-week route into C#, ASP.NET Core, EF Core, testing, messaging and deployment, written for Node developers. 30 lessons, 61 quiz questions, a Node → .NET mapping table. | [`courses/dotnet`](courses/dotnet) |
 
-Both started life as Claude artifacts. Their original links are kept in [`assets/catalog.js`](assets/catalog.js) and shown on the site under "Direct access and lineage".
+| **Visual Lab** | Six animated isometric lessons (request lifecycle, load balancing, caching, rate limiting, queues, replication) with step playback, live metrics and try-it controls that change the simulation. | [`courses/visual-lab`](courses/visual-lab) |
+
+The first two started life as Claude artifacts. Their original links are kept in [`assets/catalog.js`](assets/catalog.js) and shown on the site under "Direct access and lineage".
 
 ## What the hub adds on top
 
@@ -57,9 +59,11 @@ assets/
   vendor/three.min.js      three.js r150 (MIT), vendored so the site works offline
 shared/
   family.css family.js     top bar, search palette, theme, footer for course pages
+  iso.css iso.js           isometric stage engine used by the Visual Lab
 courses/
   backend-sprint/          Backend Interview Sprint (index.html + data/*.js)
   dotnet/                  .NET From Zero (single index.html)
+  visual-lab/              animated isometric lessons (index.html + lessons.js)
 scripts/build-index.mjs    regenerates the search index and library
 ```
 

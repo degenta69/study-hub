@@ -37,7 +37,26 @@ window.HUB_CATALOG = {
       highlights: ['Node → .NET mapping table', '8-week plan with a capstone build', 'Quiz and flashcards per lesson', 'Roadmap video notes'],
       level: 'Intermediate (knows Node)',
     },
+    {
+      slug: 'visual-lab',
+      path: 'courses/visual-lab/',
+      title: 'Visual Lab',
+      kicker: 'System design in motion',
+      blurb: 'Animated isometric lessons where requests travel, servers fail and queues back up. Step through the idea, then use real controls to break it on purpose: kill a server, burst traffic, add replication lag.',
+      accent: '#f5b942',
+      accent2: '#ffd98a',
+      tags: ['Load balancing', 'Caching', 'Rate limiting', 'Queues', 'Replication', 'Request lifecycle'],
+      origin: '',
+      entry: ['Lessons', ''],
+      highlights: ['Step-by-step playback with live metrics', 'Try-it controls that change the simulation', 'Each lesson links to its hands-on lab', 'Keyboard friendly: arrows, R, Space'],
+      level: 'Beginner to intermediate',
+    },
   ],
+  /* Backend Sprint page (hash) -> Visual Lab lesson, shown as a "watch it animated" chip on those pages. */
+  visualLinks: {
+    'lab-lb': 'load-balancing', 'lab-cache': 'caching', 'lab-ratelimit': 'rate-limiting', 'lab-queue': 'queues', 'lab-quorum': 'replication', 'lab-url-journey': 'request-lifecycle',
+    'lesson-be-queues': 'queues', 'lesson-be-ratelimit': 'rate-limiting', 'lesson-sd-replication': 'replication', 'lesson-base-web': 'request-lifecycle', 'lesson-lld-cache': 'caching',
+  },
   /* Hand-picked library entries beyond the links found inside lessons. */
   library: [],
 };
