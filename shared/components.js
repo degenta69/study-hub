@@ -24,6 +24,9 @@
     dlq:     { color: 'red',    w: 58, d: 52, h: 16 },
     broker:  { color: 'orange', w: 120, d: 70, h: 20 },
     breaker: { color: 'amber',  w: 58, d: 58, h: 28 },
+    bank:    { color: 'teal',   w: 66, d: 62, h: 22 },
+    vault:   { color: 'amber',  w: 66, d: 62, h: 26 },
+    phone:   { color: 'slate',  w: 58, d: 64, h: 10, pill: true },
     box:     { color: 'blue',   w: 60, d: 60, h: 30 }
   };
   var SHIRTS = ['#5b8fd6', '#e8e3da', '#3f8a63', '#c0574b', '#8a64c4', '#d9a441'];
@@ -218,7 +221,41 @@
     [y + 3.5, y + d - 3.5].forEach(function (yy) { out += solid(AK.cylinder(n.cx, yy, 2, z + 14, 1, P, 14), 'k-dark'); });
     return { svg: out, top: AK.iso([n.cx, n.cy, z + 20], P) };
   }
-  var TOP = { breaker: breaker, server: server, db: db, cache: cache, dns: globe, cdn: globe, users: users, laptop: laptop, lb: lb, queue: queue, worker: worker, limiter: limiter, mail: mail, dlq: dlq, broker: broker, box: function (n, P) { return { svg: '', top: AK.iso([n.cx, n.cy, n.h], P) }; } };
+  function bank(n, P) {
+    // a payment provider / bank: stepped plinth, a row of columns, an entablature and a roof
+    var w = n.w * 0.7, d = n.d * 0.5, x = n.cx - w / 2, y = n.cy - d / 2, z = n.h, out = '';
+    out += solid(AK.slabOf({ x: x - 3, y: y - 3, w: w + 6, d: d + 6, r: 1.5 }, z, 3, P, 2, 0.4), 'k-metal');
+    var cols = [];
+    for (var i = 0; i < 4; i++) for (var j = 0; j < 2; j++) cols.push([x + 5 + i * (w - 10) / 3, y + 4 + j * (d - 8)]);
+    cols.sort(function (a, b) { return (a[0] + a[1]) - (b[0] + b[1]); });
+    cols.forEach(function (c) { out += solid(AK.cylinder(c[0], c[1], 2.6, z + 3, 15, P, 16), 'k-metal'); });
+    out += solid(AK.slabOf({ x: x - 2, y: y - 2, w: w + 4, d: d + 4, r: 1 }, z + 18, 3.5, P, 2, 0.4), 'k-metal');
+    out += solid(AK.slabOf({ x: x + 2, y: y + 2, w: w - 4, d: d - 4, r: 1 }, z + 21.5, 3, P, 2, 0.4), 'k-metal');
+    out += solid(AK.slabOf({ x: x + 8, y: y + 6, w: w - 16, d: d - 12, r: 1 }, z + 24.5, 2.5, P, 2, 0.4), 'k-metal');
+    return { svg: out, top: AK.iso([n.cx, n.cy, z + 28], P) };
+  }
+  function vault(n, P) {
+    // gold bars stacked 3-2-1, each a bevelled bar
+    var bw = n.w * 0.2, bd = n.d * 0.34, z = n.h, out = '', rows = [3, 2, 1];
+    rows.forEach(function (cnt, r) {
+      for (var i = 0; i < cnt; i++) {
+        var x = n.cx - (cnt * bw + (cnt - 1) * 2) / 2 + i * (bw + 2), y = n.cy - bd / 2;
+        out += solid(AK.slabOf({ x: x, y: y, w: bw, d: bd, r: 1.5 }, z + r * 6, 6, P, 2, 0.8), 'k-gold');
+      }
+    });
+    return { svg: out, top: AK.iso([n.cx, n.cy, z + 18], P) };
+  }
+  function phone(n, P, uid) {
+    var w = n.w * 0.42, d = n.d * 0.68, x = n.cx - w / 2, y = n.cy - d / 2, z = n.h, out = '';
+    out += solid(AK.slabOf({ x: x, y: y, w: w, d: d, r: 5 }, z, 3.2, P, 4, 0.5), 'k-dark');
+    var scr = AK.ringOf({ x: x + 2.4, y: y + 4, w: w - 4.8, d: d - 8, r: 3 }, 3).map(function (q) { return AK.iso([q[0], q[1], z + 3.25], P); });
+    out += poly(scr, 'v-screen', ' fill="url(#' + uid + '-screen)"');
+    var b = AK.iso([n.cx, y + d * 0.38, z + 3.3], P);
+    out += '<circle class="v-seal" cx="' + f1(b[0]) + '" cy="' + f1(b[1]) + '" r="3.2" style="fill:#f5c24a"/>';
+    out += '<path class="v-print" d="' + AK.lineOnTop([x + 6, y + d * 0.62], [x + w - 6, y + d * 0.62], z + 3.3, P) + AK.lineOnTop([x + 6, y + d * 0.72], [x + w - 10, y + d * 0.72], z + 3.3, P) + '"/>';
+    return { svg: out, top: AK.iso([n.cx, n.cy, z + 6], P) };
+  }
+  var TOP = { bank: bank, vault: vault, phone: phone, breaker: breaker, server: server, db: db, cache: cache, dns: globe, cdn: globe, users: users, laptop: laptop, lb: lb, queue: queue, worker: worker, limiter: limiter, mail: mail, dlq: dlq, broker: broker, box: function (n, P) { return { svg: '', top: AK.iso([n.cx, n.cy, n.h], P) }; } };
 
   function meter(top, v) {
     var w = 54, x = top[0] - w / 2, y = top[1] - 24, f = Math.max(0, Math.min(1, v)), lvl = f > 0.85 ? 'high' : f > 0.6 ? 'mid' : 'low';

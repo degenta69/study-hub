@@ -104,6 +104,7 @@ function loadVisual() {
   vm.createContext(ctx);
   vm.runInContext(read('courses/visual-lab/lessons.js'), ctx, { filename: 'visual-lab/lessons.js' });
   vm.runInContext(read('courses/visual-lab/lessons2.js'), ctx, { filename: 'visual-lab/lessons2.js' });
+  vm.runInContext(read('courses/visual-lab/lessons3.js'), ctx, { filename: 'visual-lab/lessons3.js' });
   return ctx.VLESSONS;
 }
 const VL = loadVisual();
@@ -113,6 +114,9 @@ for (const l of VL) {
   items.push({ c: 'visual-lab', k: 'lesson', id: l.id, t: l.title, g: `Visual Lab · ${l.module}`, d: strip(l.summary).slice(0, 160), h: `#/${l.id}`, x: l.steps.map((s) => s.title).join(' · ') });
   l.steps.forEach((s, i) => items.push({ c: 'visual-lab', k: 'step', id: `${l.id}-${i + 1}`, t: `${l.title}: ${s.title}`, g: `Visual Lab · step ${i + 1}`, d: strip(s.body).slice(0, 140), h: `#/${l.id}/${i + 1}` }));
 }
+
+{ const c = { console }; c.window = c; vm.createContext(c); vm.runInContext(read('courses/visual-lab/studio-problems.js'), c);
+  for (const m of ['hld', 'lld']) for (const p of c.STUDIO[m]) items.push({ c: 'visual-lab', k: 'practice', id: m + '-' + p.id, t: (m === 'hld' ? 'HLD practice: ' : 'LLD practice: ') + p.title, g: 'Design Studio · ' + p.level, d: p.prompt.slice(0, 160), h: 'studio.html#' + m + '/' + p.id }); }
 
 /* ---------- output ---------- */
 const stats = {

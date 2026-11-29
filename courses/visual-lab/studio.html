@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design Studio: practise HLD and LLD rounds</title>
+<meta name="description" content="Practise system design interviews: draw high-level designs with real components and class diagrams for low-level design, then check against a rubric and a reference answer.">
+<link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f4ebe0,#1c1915);--panel:light-dark(#fbf6ee,#25211c);--panel2:light-dark(#f1e8db,#2d2822);
+ --ink:light-dark(#2b2620,#ece2d0);--ink2:light-dark(#4f473c,#cfc4b1);--soft:light-dark(#7d7466,#a39a8a);
+ --line:light-dark(rgba(43,38,32,.14),rgba(236,226,208,.12));--line2:light-dark(rgba(43,38,32,.28),rgba(236,226,208,.26));
+ --accent:light-dark(#5d8a3a,#9cc77a);--warn:light-dark(#a3711a,#e8c35a);--mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 var(--mono);overflow-x:clip}
+a{color:inherit}button,input,select,textarea{font:inherit;color:inherit}
+.wrap{width:min(1560px,100% - 2*max(2vw,12px));margin:0 auto;padding:22px 0 60px}
+.crumb{font:600 13.5px var(--mono);color:var(--ink2);margin:0 0 6px}.crumb a{text-decoration:none}
+h1{font:800 clamp(26px,3.2vw,40px)/1.1 var(--mono);letter-spacing:-.02em;margin:0 0 6px}
+.lede{color:var(--ink2);margin:0 0 16px;max-width:90ch}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.tabs{display:inline-flex;padding:4px;border-radius:12px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs button{border:0;background:none;padding:8px 16px;border-radius:9px;font-weight:700;cursor:pointer;color:var(--soft)}
+.tabs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+select,.btn{min-height:38px;padding:0 12px;border-radius:10px;border:1.3px solid var(--line2);background:var(--panel);cursor:pointer;font-weight:600}
+.btn:hover,select:hover{border-color:var(--ink)}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.primary{background:light-dark(#dfead2,#3b4f2b);border-color:light-dark(#4e6b33,#cfe3b8)}
+.grid{display:grid;grid-template-columns:330px minmax(0,1fr) 320px;gap:14px;align-items:start}
+.panel{border-radius:16px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);padding:16px}
+.panel h2{font:800 17px/1.3 var(--mono);margin:0 0 8px}
+.panel h3{font:700 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin:16px 0 6px}
+.panel ul{margin:0;padding-left:18px;color:var(--ink2);font-size:13px}.panel li{margin:3px 0}
+.pill{display:inline-block;font:700 11px var(--mono);padding:3px 9px;border-radius:999px;box-shadow:inset 0 0 0 1.2px currentColor;color:var(--warn);margin-left:6px;vertical-align:2px}
+details.fu summary{cursor:pointer;font:700 11.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--soft);margin-top:16px}
+.checks{list-style:none;padding:0!important}.checks li{display:flex;gap:9px;align-items:flex-start;margin:7px 0!important;color:var(--ink)}
+.checks input{width:16px;height:16px;margin-top:3px;accent-color:var(--accent);flex:none}
+.auto i{flex:none;width:17px;height:17px;border-radius:5px;margin-top:2px;display:grid;place-items:center;font:800 11px var(--mono);font-style:normal;box-shadow:inset 0 0 0 1.5px var(--line2);color:var(--bg)}
+.auto.ok i{background:var(--accent);box-shadow:none}
+.auto small{display:block;color:var(--soft);font-size:11px}
+.score{font:800 30px var(--mono)}.score small{font-size:13px;color:var(--soft);font-weight:600}
+.meter{height:8px;border-radius:5px;background:var(--panel2);overflow:hidden;margin:6px 0 4px}.meter i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.canvas{position:relative;border-radius:16px;overflow:hidden}
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);margin-bottom:10px}
+.toolbar button{min-height:32px;padding:0 10px;border-radius:8px;border:1.2px solid var(--line2);background:var(--panel2);cursor:pointer;font-weight:600;font-size:12.5px}
+.toolbar button:hover{border-color:var(--ink)}
+.toolbar .lbl{font:700 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);align-self:center;margin-right:4px}
+.editor{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;padding:10px;border-radius:14px;background:var(--panel);box-shadow:inset 0 0 0 1px var(--line);min-height:56px;font-size:12.5px}
+.editor input,.editor select{min-height:32px;padding:0 8px;border-radius:8px;border:1.2px solid var(--line2);background:var(--bg)}
+.editor textarea{width:100%;min-height:70px;padding:6px 8px;border-radius:8px;border:1.2px solid var(--line2);background:var(--bg);font-size:12.5px}
+.editor .col{display:grid;gap:4px;flex:1 1 220px}
+.editor .hint{color:var(--soft)}
+.banner{position:absolute;left:12px;top:12px;z-index:3;padding:7px 12px;border-radius:9px;background:light-dark(#efe1bd,#5a4a28);color:light-dark(#4d3b0d,#f6e3b0);font:700 12px var(--mono)}
+.vs-free{display:block!important}
+.hld-svg{display:block;width:100%;height:auto;background:radial-gradient(120% 90% at 50% 40%,var(--vs-stage),var(--vs-stage2));touch-action:none;user-select:none}
+.hld-svg .vs-node{cursor:grab}.hld-svg .vs-node.sel .iso-edge{stroke:#f0a35a;stroke-width:2.6}
+.hld-svg .hit{stroke:transparent;stroke-width:14;fill:none;cursor:pointer}
+.hld-svg .vs-link.sel{stroke:#f0a35a}
+.connecting .hld-svg .vs-node{cursor:crosshair}
+.lld-wrap{overflow:auto;border-radius:16px;background:light-dark(#fffdf8,#201d18);box-shadow:inset 0 0 0 1px var(--line);max-height:720px}
+.lld-svg{display:block;touch-action:none;user-select:none;background-image:radial-gradient(var(--line2) 1px,transparent 1px);background-size:20px 20px}
+.cls rect.box{fill:light-dark(#fffaf0,#2a2620);stroke:var(--ink);stroke-width:1.4}
+.cls rect.head{fill:light-dark(#e7f0dc,#34452a)}.cls.interface rect.head{fill:light-dark(#e0e9f6,#2a3a52)}.cls.abstract rect.head{fill:light-dark(#efe4f6,#3d2f4d)}.cls.enum rect.head{fill:light-dark(#f6ead3,#4a3d22)}
+.cls text{font:12px var(--mono);fill:var(--ink)}.cls text.name{font-weight:800;font-size:13px;text-anchor:middle}.cls text.stereo{font-size:10.5px;fill:var(--soft);text-anchor:middle}
+.cls.abstract text.name{font-style:italic}
+.cls line{stroke:var(--line2);stroke-width:1}
+.cls{cursor:grab}.cls.sel rect.box{stroke:#e08a2e;stroke-width:2.6}
+.rel{fill:none;stroke:var(--ink);stroke-width:1.5}.rel.dash{stroke-dasharray:6 5}.rel.sel{stroke:#e08a2e;stroke-width:2.4}
+.relhit{fill:none;stroke:transparent;stroke-width:14;cursor:pointer}
+.mk-hollow{fill:light-dark(#fffdf8,#201d18);stroke:var(--ink);stroke-width:1.4}.mk-fill{fill:var(--ink);stroke:var(--ink)}
+.modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:rgba(10,8,6,.6);padding:16px}
+.modal[hidden]{display:none}
+.modal .box{width:min(820px,100%);max-height:86vh;display:flex;flex-direction:column;border-radius:16px;background:var(--panel);box-shadow:0 0 0 1px var(--line2)}
+.modal header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.modal pre{margin:0;padding:16px;overflow:auto;font:12.5px/1.6 var(--mono)}
+.framework li{color:var(--ink)!important}
+@media (max-width:1250px){.grid{grid-template-columns:minmax(0,1fr) 300px}.brief{grid-column:1/-1}}
+@media (max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+<link rel="stylesheet" href="../../shared/iso.css">
+<link rel="stylesheet" href="../../shared/family.css">
+<script src="../../shared/family.js"></script>
+</head>
+<body>
+<main class="wrap">
+  <p class="crumb"><a href="./">Visual Lab</a> / Interview practice</p>
+  <h1>Design Studio</h1>
+  <p class="lede">Practise the system design round. Pick a problem, read the brief, then draw: real components for the high-level design, class diagrams for low-level design. The rubric checks your drawing as you go, and the reference shows one good answer to compare against.</p>
+  <div class="bar">
+    <div class="tabs" role="group" aria-label="Round"><button type="button" data-mode="hld" aria-pressed="true">HLD · system design</button><button type="button" data-mode="lld" aria-pressed="false">LLD · class design</button></div>
+    <select id="problem" aria-label="Problem"></select>
+    <button type="button" class="btn" id="viewMine" aria-pressed="true">My design</button>
+    <button type="button" class="btn" id="viewRef">Reference</button>
+    <button type="button" class="btn" id="copyRef">Start from reference</button>
+    <button type="button" class="btn" id="clear">Clear</button>
+    <button type="button" class="btn primary" id="code" hidden>Generate TypeScript</button>
+  </div>
+  <div class="grid">
+    <aside class="panel brief" id="brief"></aside>
+    <section>
+      <div class="toolbar" id="palette"></div>
+      <div class="canvas" id="canvas"></div>
+      <div class="editor" id="editor"></div>
+    </section>
+    <aside class="panel" id="rubric"></aside>
+  </div>
+</main>
+<div class="modal" id="modal" hidden><div class="box" role="dialog" aria-modal="true" aria-label="Generated code"><header><b>Generated TypeScript skeleton</b><span><button type="button" class="btn" id="copyCode">Copy</button> <button type="button" class="btn" id="closeModal">Close</button></span></header><pre id="codeOut"></pre></div></div>
+<script src="../../shared/akit.js"></script>
+<script src="../../shared/components.js"></script>
+<script src="../../shared/iso.js"></script>
+<script src="studio-problems.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>

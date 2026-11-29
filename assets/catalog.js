@@ -48,7 +48,7 @@ window.HUB_CATALOG = {
       tags: ['Capacity', 'Load balancing', 'Caching', 'CDN', 'Sharding', 'Queues', 'Pub/sub', 'Circuit breakers'],
       origin: '',
       entry: ['Lessons', ''],
-      highlights: ['Step-by-step playback with live metrics', 'Try-it controls that change the simulation', 'Each lesson links to its hands-on lab'],
+      highlights: ['Step-by-step playback with live metrics', 'Gold buy and sell case studies with every failure case', 'Design Studio: practise HLD and LLD rounds with a rubric'],
       level: 'Beginner to intermediate',
     },
   ],

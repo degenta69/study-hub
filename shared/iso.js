@@ -62,7 +62,7 @@
       [[plan.x, plan.y], [plan.x + plan.w, plan.y], [plan.x + plan.w, plan.y + plan.d + 20], [plan.x, plan.y + plan.d + 20]].forEach(function (q) { grow(AK.iso([q[0], q[1], 0], P)); });
       return { plan: plan, label: z.label, id: z.id };
     });
-    var vb = [minX - 60, minY - 50, maxX - minX + 120, maxY - minY + 110];
+    var vb = [minX - 60, minY - 50 - (L.padTop || 0), maxX - minX + 120 + (L.padRight || 0), maxY - minY + 110 + (L.padTop || 0)];
     var svg = el('svg', { 'class': 'vs-svg', viewBox: vb.map(Math.round).join(' '), role: 'img', 'aria-label': L.alt || L.title, preserveAspectRatio: 'xMidYMid meet' }, svgWrap);
     var defs = el('defs', {}, svg);
     defs.innerHTML = C.defs(uid) +

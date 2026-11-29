@@ -13,6 +13,7 @@
   --purple-t:light-dark(#c2abe0,#5e4880); --purple-0:light-dark(#7f66a8,#30243f); --purple-1:light-dark(#8d74b6,#382a4a); --purple-2:light-dark(#9b83c3,#403156); --purple-3:light-dark(#a891cf,#493862);
   --orange-t:light-dark(#e8b88a,#7a5638); --orange-0:light-dark(#b07a48,#432f20); --orange-1:light-dark(#be8754,#4d3624); --orange-2:light-dark(#cb9461,#583e29); --orange-3:light-dark(#d6a06c,#62462e);
   --violet-t:light-dark(#b7b2e6,#4f4a80); --violet-0:light-dark(#726cb0,#29273f); --violet-1:light-dark(#7f79bc,#2f2c4a); --violet-2:light-dark(#8c86c6,#363255); --violet-3:light-dark(#9993d0,#3d3960);
+  --teal-t:light-dark(#a5d6d0,#3c6c6a); --teal-0:light-dark(#5c9690,#1f3a39); --teal-1:light-dark(#69a39d,#254443); --teal-2:light-dark(#77b0aa,#2b4e4d); --teal-3:light-dark(#86bcb6,#325958);
   --red-t:light-dark(#eba496,#7c3a30); --red-0:light-dark(#b9634f,#3f1f1a); --red-1:light-dark(#c6705c,#4a241e); --red-2:light-dark(#d07d6a,#552a23); --red-3:light-dark(#d98a77,#603028);
   --slate-t:light-dark(#d2cbbd,#36322c); --slate-0:light-dark(#9e9686,#1c1a17); --slate-1:light-dark(#aba393,#211f1b); --slate-2:light-dark(#b8b0a0,#26231f); --slate-3:light-dark(#c4bdae,#2b2823);
   --metal-t:light-dark(#fbfaf7,#e9e7e2); --metal-0:light-dark(#b9b7b1,#8f8d88); --metal-1:light-dark(#c9c7c1,#a19f99); --metal-2:light-dark(#d8d6d0,#b3b1ab); --metal-3:light-dark(#e5e3dd,#c4c2bc);
@@ -37,6 +38,7 @@
 .k-purple{--ct:var(--purple-t);--c0:var(--purple-0);--c1:var(--purple-1);--c2:var(--purple-2);--c3:var(--purple-3)}
 .k-orange{--ct:var(--orange-t);--c0:var(--orange-0);--c1:var(--orange-1);--c2:var(--orange-2);--c3:var(--orange-3)}
 .k-violet{--ct:var(--violet-t);--c0:var(--violet-0);--c1:var(--violet-1);--c2:var(--violet-2);--c3:var(--violet-3)}
+.k-teal{--ct:var(--teal-t);--c0:var(--teal-0);--c1:var(--teal-1);--c2:var(--teal-2);--c3:var(--teal-3)}
 .k-red{--ct:var(--red-t);--c0:var(--red-0);--c1:var(--red-1);--c2:var(--red-2);--c3:var(--red-3)}
 .k-slate{--ct:var(--slate-t);--c0:var(--slate-0);--c1:var(--slate-1);--c2:var(--slate-2);--c3:var(--slate-3)}
 .k-metal{--ct:var(--metal-t);--c0:var(--metal-0);--c1:var(--metal-1);--c2:var(--metal-2);--c3:var(--metal-3)}

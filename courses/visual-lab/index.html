@@ -50,6 +50,7 @@ a{color:inherit}
 .meta{display:flex;flex-wrap:wrap;gap:6px;font:600 11.5px var(--mono);color:var(--soft)}
 .meta span{padding:3px 9px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--line2)}
 .meta .done{color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.studio-cta{display:grid;gap:4px;margin-top:22px;max-width:720px;padding:16px 18px;border-radius:16px;text-decoration:none;background:light-dark(#dfead2,#2f3f23);box-shadow:inset 0 0 0 1.4px light-dark(#4e6b33,#9cc77a)}.studio-cta b{font:800 18px var(--mono)}.studio-cta span{color:var(--ink2);font-size:13.5px}.studio-cta:hover{transform:translateY(-2px)}
 .how{margin-top:36px;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .how div{padding:16px;border-radius:14px;background:var(--panel2)}.how b{display:block;margin-bottom:2px}.how span{color:var(--ink2);font-size:13.5px}
 @media (max-width:760px){.lh{grid-template-columns:minmax(0,1fr)}.tags{justify-content:flex-start}}
@@ -65,6 +66,7 @@ a{color:inherit}
 <script src="../../shared/iso.js"></script>
 <script src="lessons.js"></script>
 <script src="lessons2.js"></script>
+<script src="lessons3.js"></script>
 <script>
 (function () {
   var L = window.VLESSONS, MODS = window.VMODULES, view = document.getElementById('view'), cur = null;
@@ -76,7 +78,7 @@ a{color:inherit}
     if (cur) { cur.destroy(); cur = null; }
     document.title = 'Visual Lab: system design in motion';
     var steps = L.reduce(function (n, l) { return n + l.steps.length; }, 0);
-    view.innerHTML = '<section class="hero"><p class="eyebrow">Visual Lab · ' + L.length + ' lessons · ' + steps + ' steps</p><h1>See the system move.</h1><p>Every lesson is a small isometric world built from real parts: rack servers, database tubs, caches, queues, a crowd of users. Step through the idea, watch requests travel, then use the controls to break it on purpose. Numbers are teaching examples, not benchmarks.</p></section>' +
+    view.innerHTML = '<section class="hero"><p class="eyebrow">Visual Lab · ' + L.length + ' lessons · ' + steps + ' steps</p><h1>See the system move.</h1><p>Every lesson is a small isometric world built from real parts: rack servers, database tubs, caches, queues, a crowd of users. Step through the idea, watch requests travel, then use the controls to break it on purpose. Numbers are teaching examples, not benchmarks.</p><a class="studio-cta" href="studio.html"><b>Design Studio →</b><span>Practise HLD and LLD interview rounds: draw with these components or UML, get a live rubric, compare with a reference answer.</span></a></section>' +
       MODS.map(function (m, mi) {
         var ls = L.filter(function (l) { return l.module === m[0]; }); if (!ls.length) return '';
         return '<section class="mod"><h2>' + String(mi + 1).padStart(2, '0') + '. ' + esc(m[0]) + ' <small>' + ls.length + ' lesson' + (ls.length > 1 ? 's' : '') + '</small></h2><div class="grid">' + ls.map(function (l, i) {

@@ -11,7 +11,7 @@ One home for everything you study. Courses, notes and references live in a singl
 | **Backend Interview Sprint** | A 6-week route from "what is a server?" to senior backend and system-design rounds. 84 lessons, 36 interactive labs, 42 study days, 373 interview questions, 137 glossary terms. | [`courses/backend-sprint`](courses/backend-sprint) |
 | **.NET From Zero** | An 8-week route into C#, ASP.NET Core, EF Core, testing, messaging and deployment, written for Node developers. 30 lessons, 61 quiz questions, a Node → .NET mapping table. | [`courses/dotnet`](courses/dotnet) |
 
-| **Visual Lab** | Twelve animated isometric lessons drawn from real components (capacity estimation, request lifecycle, load balancing, caching, CDN, stateless sessions, sharding, replication, queues, pub/sub, rate limiting, timeouts and circuit breakers) with step playback, live metrics and try-it controls that change the simulation. | [`courses/visual-lab`](courses/visual-lab) |
+| **Visual Lab** | Fourteen animated isometric lessons drawn from real components, including KanzPay gold buy and gold sell case studies with every failure case, plus a **Design Studio** for practising HLD and LLD interview rounds (capacity estimation, request lifecycle, load balancing, caching, CDN, stateless sessions, sharding, replication, queues, pub/sub, rate limiting, timeouts and circuit breakers) with step playback, live metrics and try-it controls that change the simulation. | [`courses/visual-lab`](courses/visual-lab) |
 
 The first two started life as Claude artifacts. Their original links are kept in [`assets/catalog.js`](assets/catalog.js) and shown on the site under "Direct access and lineage".
 
