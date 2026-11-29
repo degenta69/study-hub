@@ -58,37 +58,14 @@ The index script currently understands the two existing course formats (the Back
 
 ## Visual lessons (the isometric stage)
 
-`shared/iso.js` + `shared/iso.css` draw a small isometric (2.5D) world in SVG: blocks, labelled links, travelling packets, live metric chips, a step timeline and "Try it" controls. `courses/visual-lab/lessons.js` shows how to describe one. A lesson is an object:
+The Visual Lab stage draws real components with the anatomy kit (`shared/akit.js`, generated from `.claude/skills/anatomy` by `node scripts/build-akit.mjs`). `shared/components.js` holds the component library, and `shared/iso.js` holds the engine (packets, chips, info card, timeline, guide, controls). Lessons live in `courses/visual-lab/lessons.js` and `lessons2.js`.
 
-```js
-{
-  id, title, module, minutes, level, summary, alt,        // alt = screen-reader description of the scene
-  related: { lab: 'lb', lesson: 'sd-...' },               // links to the Backend Sprint lab / lesson
-  scene: {
-    nodes: [{ id, at: [a, b], w, d, h, c: 'blue', icon: 'server', label, sub, bar: 1 }],
-    links: [{ id, a: 'nodeId', b: 'nodeId', label: 'what travels here', dash: 1 }]
-  },
-  chips: [{ k, label, init }],                             // the HUD numbers
-  goals: [['What you will learn', stepIndex]],
-  controls: [{ type: 'btn' | 'range' | 'seg', ... }],      // the "Try it" bar
-  steps: [{ t, tag, title, body, tip, trap, changed: [], links: [ids], hide: [ids], enter(ctx) }]
-}
-```
+A node is `{ id, at: [a, b], kind, label, sub, meter, size, color }`:
 
-- `at: [a, b]` is the node's centre on screen in tile units (a goes right, b goes down), so you can lay a diagram out left to right. Use `x, y` instead for raw isometric grid coordinates.
-- `enter(ctx)` runs when a step opens. `ctx.send(['u','lb','s1'], 'req', cb)` moves a packet along nodes (`req`, `ok`, `bad`, `evt`), `ctx.every(ms, fn)` runs auto traffic, `ctx.chip(k, value, level)` updates a number, `ctx.node(id, { bar, down, hot, bad, sub })` changes a block, `ctx.link(id, 'on'|'off'|'dim')` shows or hides a link, `ctx.later(ms, fn)` schedules one event.
-- Drawing rules: label every link with what travels on it, show only the parts the idea turns on, and keep one claim per lesson step. Colours come from CSS tokens, so scenes work in light and dark.
-- Add the lesson to `window.VLESSONS`, run `node scripts/build-index.mjs`, and it appears in search and on the home page. To connect it to a Backend Sprint page, add an entry to `visualLinks` in `assets/catalog.js`.
+- `kind` picks what the thing really looks like: `server` (rack servers), `db` (tub of disk platters), `cache` (memory chip), `dns` / `cdn` (globe), `users` (crowd), `laptop` (client), `lb` (network switch), `queue` (tray of messages; `bar` sets how many), `worker` (gear), `limiter` (token stack; `bar` sets tokens), `breaker`, `broker` (log partitions), `mail`, `dlq`.
+- `at: [a, b]` is the centre in screen tiles (a right, b down). For a row or grid that should read as one tier, keep it world-aligned: step `(+2.3, +1.15)` along x and `(-2.3, +1.15)` along y (see `grid()` in `lessons2.js`).
+- `scene.zones: [{ id, nodes: [...], label }]` draws a dashed tier outline with an engraved label. Use it only for world-aligned groups.
+- `meter: true` shows a load pill driven by `ctx.node(id, { bar })`.
+- A step can set `card: { title, rows: [...], hi }` for the formula panel, `hideZones`, `hide`, `links`, `chips`, `tip`, `trap` and `changed` (`+`, `-`, `~`).
 
-## Machines (anatomy figures)
-
-The Visual Lab's machines (card catalog, circuit breaker, hash ring) are built with the **anatomy** skill, vendored in `.claude/skills/anatomy` (MIT, from github.com/wheresryan22/anatomy). Claude Code sessions in this repo pick it up automatically. Its rule is "the object is the explanation": invent a real machine whose working *is* the concept, with 40 to 80 small precise parts, four-tone shading, and one lit accent. A live readout comes from the same model that moves the parts.
-
-To add one:
-
-1. `mkdir courses/visual-lab/figures/<slug>` and write `build.mjs` there. Copy the closest existing figure. Each one imports `../page.mjs`, which re-exports the kit and wraps the plate in a Study Hub page (family bar, theme sync, guided steps, interview notes).
-2. Put the model in a small string or module so the build and the page share it. The page calls `window.FIG.run(action)` when a guided step is clicked, so expose that.
-3. `node courses/visual-lab/figures/<slug>/build.mjs` writes `index.html` plus `thumb-dark.svg` and `thumb-light.svg`.
-4. Add the figure to `courses/visual-lab/figures/list.js`, optionally map a Backend Sprint page to it in `visualLinks` (`'lab-x': 'figures/<slug>/'`), and run `node scripts/build-index.mjs`.
-
-Read `.claude/skills/anatomy/SKILL.md` and `references/craft.md` before designing.
+Before drawing a new component, ask what the thing really is and how you would recognise it in a photo, then build it from kit solids on a plinth in its family colour (`shared/iso.css`, `--<family>-t/0/1/2/3`).

@@ -103,6 +103,7 @@ function loadVisual() {
   ctx.window = ctx;
   vm.createContext(ctx);
   vm.runInContext(read('courses/visual-lab/lessons.js'), ctx, { filename: 'visual-lab/lessons.js' });
+  vm.runInContext(read('courses/visual-lab/lessons2.js'), ctx, { filename: 'visual-lab/lessons2.js' });
   return ctx.VLESSONS;
 }
 const VL = loadVisual();
@@ -113,14 +114,11 @@ for (const l of VL) {
   l.steps.forEach((s, i) => items.push({ c: 'visual-lab', k: 'step', id: `${l.id}-${i + 1}`, t: `${l.title}: ${s.title}`, g: `Visual Lab · step ${i + 1}`, d: strip(s.body).slice(0, 140), h: `#/${l.id}/${i + 1}` }));
 }
 
-const FIGS = (() => { const c = { console }; c.window = c; vm.createContext(c); vm.runInContext(read('courses/visual-lab/figures/list.js'), c); return c.VFIGURES; })();
-for (const f of FIGS) items.push({ c: 'visual-lab', k: 'machine', id: f.slug, t: f.title, g: `Visual Lab · Fig ${f.fig} · ${f.object}`, d: f.summary.slice(0, 160), h: `figures/${f.slug}/` });
-
 /* ---------- output ---------- */
 const stats = {
   sprint: { lessons: S.order.length, labs: S.labOrder.length, days: S.days.length, topics, interviewQs, terms: S.glossary.length, videos: videoCount, tracks: S.tracks.length },
   dotnet: { lessons: D.LESSONS.length, weeks, quiz: dotnetQuiz, mapRows: D.MAPPING.length },
-  visual: { lessons: VL.length, steps: vSteps, controls: VL.reduce((n, l) => n + (l.controls || []).length, 0), labs: VL.filter((l) => l.related && l.related.lab).length, machines: FIGS.length },
+  visual: { lessons: VL.length, steps: vSteps, controls: VL.reduce((n, l) => n + (l.controls || []).length, 0), labs: VL.filter((l) => l.related && l.related.lab).length },
 };
 const lib = [...library.values()].map((e) => {
   let host = '';

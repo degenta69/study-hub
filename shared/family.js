@@ -125,7 +125,7 @@
         var upd = function () {
           var id = CAT.visualLinks[location.hash.slice(1)];
           if (!id) { chip.hidden = true; return; }
-          var fig = id.indexOf('figures/') === 0; chip.href = ROOT + vc.path + (fig ? id : '#/' + id); chip.innerHTML = '<span aria-hidden="true">▶</span> ' + (fig ? 'See it as a working machine' : 'Watch it animated') + ' in Visual Lab'; chip.hidden = false;
+          chip.href = ROOT + vc.path + '#/' + id; chip.innerHTML = '<span aria-hidden="true">▶</span> Watch it animated in Visual Lab'; chip.hidden = false;
         };
         addEventListener('hashchange', upd); upd();
         new MutationObserver(upd).observe(document.body, { childList: true });

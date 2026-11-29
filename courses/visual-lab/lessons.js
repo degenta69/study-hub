@@ -8,7 +8,7 @@
     var s = ctx.sim; s.acc = 0;
     ctx.every(100, function () { s.acc += rate() * 0.1; while (s.acc >= 1) { s.acc -= 1; spawn(); } });
   }
-  var USER = { id: 'u', at: [0, 3.8], w: 2, d: 2, h: 12, c: 'slate', label: 'Users', crowd: true };
+  var USER = { id: 'u', at: [0, 4], kind: 'users', label: 'Users' };
 
   /* ===== 1. Load balancing ===== */
   function lbSetup(ctx, o) {
@@ -46,14 +46,15 @@
     summary: 'Spread requests over servers, see why round-robin can go wrong, and watch a health check pull a dead box out of rotation.',
     related: { lab: 'lb' }, alt: 'Users send requests to a load balancer, which forwards each one to one of three servers',
     scene: {
-      nodes: [USER, { id: 'lb', at: [4.4, 3.8], w: 1.4, d: 1.4, h: 28, c: 'orange', icon: 'lb', label: 'Load balancer' },
-        { id: 's1', at: [9, .6], w: 1.4, d: 1.4, h: 38, c: 'blue', icon: 'server', label: 'Server 1', bar: 1 },
-        { id: 's2', at: [9, 3.8], w: 1.4, d: 1.4, h: 38, c: 'blue', icon: 'server', label: 'Server 2', bar: 1 },
-        { id: 's3', at: [9, 7], w: 1.4, d: 1.4, h: 38, c: 'blue', icon: 'server', label: 'Server 3', bar: 1 }],
-      links: [{ id: 'u-s1', a: 'u', b: 's1', label: 'all traffic', dy: -8 }, { id: 'u-lb', a: 'u', b: 'lb', label: 'requests' },
+      nodes: [USER, { id: 'lb', at: [4.8, 4], kind: 'lb', label: 'Load', sub: 'balancer' },
+        { id: 's1', at: [8.6, 1.4], kind: 'server', label: 'Server 1', meter: true },
+        { id: 's2', at: [10.8, 2.5], kind: 'server', label: 'Server 2', meter: true },
+        { id: 's3', at: [13, 3.6], kind: 'server', label: 'Server 3', meter: true }],
+      zones: [{ id: 'tier', nodes: ['s1', 's2', 's3'], label: 'web tier · 3 servers', pad: 20 }],
+      links: [{ id: 'u-s1', a: 'u', b: 's1', label: 'all traffic', dy: -14 }, { id: 'u-lb', a: 'u', b: 'lb', label: 'requests', dy: 22 },
         { id: 'lb-s1', a: 'lb', b: 's1' }, { id: 'lb-s2', a: 'lb', b: 's2' }, { id: 'lb-s3', a: 'lb', b: 's3' }]
     },
-    chips: [{ k: 'hot', label: 'Busiest server', init: '0%' }, { k: 'ok', label: 'Served', init: 0 }, { k: 'err', label: 'Failed', init: 0 }, { k: 'healthy', label: 'Healthy', init: '1 / 1' }],
+    chips: [{ k: 'hot', icon: 'gauge', label: 'Busiest server', init: '0%' }, { k: 'ok', icon: 'check', label: 'Served', init: 0 }, { k: 'err', icon: 'x', label: 'Failed', init: 0 }, { k: 'healthy', icon: 'server', label: 'Healthy', init: '1 / 1' }],
     goals: [['Why one server is a ceiling', 0], ['What a balancer adds', 1], ['Round-robin vs least connections', 2], ['How health checks hide failures', 3]],
     controls: [{ type: 'seg', id: 'policy', label: 'Policy', value: 'rr', opts: [['rr', 'Round-robin'], ['least', 'Least connections']] },
       { type: 'range', id: 'rate', label: 'Requests/s', min: 1, max: 10, value: 4, fmt: function (v) { return v + '/s'; } },
@@ -122,12 +123,12 @@
     summary: 'Cache-aside in motion: the cost of a miss, why stale data happens, and what a stampede does to the database.',
     related: { lab: 'cache', lesson: 'lld-cache' }, alt: 'A user request reaches an app server, which checks a cache first and falls back to the database on a miss',
     scene: {
-      nodes: [USER, { id: 'app', at: [4.4, 3.8], w: 1.4, d: 1.4, h: 34, c: 'blue', icon: 'server', label: 'App' },
-        { id: 'cache', at: [9, 1.2], w: 1.4, d: 1.4, h: 30, c: 'violet', icon: 'cache', label: 'Cache', bar: 1 },
-        { id: 'db', at: [9, 6.4], w: 1.6, d: 1.6, h: 36, c: 'green', icon: 'db', label: 'Database', sub: '~40 ms read', bar: 1 }],
-      links: [{ id: 'u-app', a: 'u', b: 'app', label: 'GET /item/7' }, { id: 'app-cache', a: 'app', b: 'cache', label: 'get', dy: -6 }, { id: 'app-db', a: 'app', b: 'db', label: 'on a miss: query', dy: 8 }]
+      nodes: [USER, { id: 'app', at: [4.8, 4], kind: 'server', label: 'App' },
+        { id: 'cache', at: [9.6, 1.2], kind: 'cache', label: 'Cache', sub: '~2 ms', meter: true },
+        { id: 'db', at: [9.6, 6.8], kind: 'db', label: 'Database', sub: '~40 ms read', meter: true }],
+      links: [{ id: 'u-app', a: 'u', b: 'app', label: 'GET /item/7' }, { id: 'app-cache', a: 'app', b: 'cache', label: 'get', dy: -8 }, { id: 'app-db', a: 'app', b: 'db', label: 'on a miss: query', dy: 10 }]
     },
-    chips: [{ k: 'hr', label: 'Hit ratio', init: '–' }, { k: 'lat', label: 'Avg latency', init: '–' }, { k: 'dbq', label: 'DB reads', init: 0 }, { k: 'stale', label: 'Stale answers', init: 0 }],
+    chips: [{ k: 'hr', icon: 'bolt', label: 'Hit ratio', init: '–' }, { k: 'lat', icon: 'clock', label: 'Avg latency', init: '–' }, { k: 'dbq', icon: 'db', label: 'DB reads', init: 0 }, { k: 'stale', icon: 'x', label: 'Stale answers', init: 0 }],
     goals: [['Why a database read is the expensive part', 0], ['Cache-aside: miss, fill, hit', 1], ['Staleness, TTL and invalidation', 2], ['Cache stampedes and coalescing', 3]],
     controls: [{ type: 'range', id: 'size', label: 'Cache size', min: 2, max: 14, value: 6, fmt: function (v) { return v + ' keys'; } },
       { type: 'range', id: 'crate', label: 'Requests/s', min: 1, max: 10, value: 4, fmt: function (v) { return v + '/s'; } },
@@ -183,16 +184,16 @@
     s.show = show; show();
   }
   var rl = {
-    id: 'rate-limiting', title: 'Rate limiting with a token bucket', module: 'Reliability', minutes: 6, level: 'Beginner',
+    id: 'rate-limiting', title: 'Rate limiting with a token bucket', module: 'System reliability', minutes: 6, level: 'Beginner',
     summary: 'Let bursts through, throttle the rest, and keep one noisy client from hurting everyone.',
     related: { lab: 'ratelimit', lesson: 'be-ratelimit' }, alt: 'Two clients send requests through a rate limiter that holds a bucket of tokens before the API',
     scene: {
-      nodes: [{ id: 'u1', at: [0, 6.2], w: 1.8, d: 1.8, h: 12, c: 'slate', icon: 'user', label: 'Good client' }, { id: 'u2', at: [0, 1.4], w: 1.8, d: 1.8, h: 12, c: 'red', icon: 'user', label: 'Noisy client' },
-        { id: 'lim', at: [4.6, 3.8], w: 1.4, d: 1.4, h: 32, c: 'yellow', icon: 'shield', label: 'Rate limiter', sub: 'token bucket', bar: 1 },
-        { id: 'api', at: [9.2, 3.8], w: 1.6, d: 1.6, h: 38, c: 'blue', icon: 'server', label: 'API', bar: 1 }],
-      links: [{ id: 'u1-lim', a: 'u1', b: 'lim', label: 'request', dy: 8 }, { id: 'u2-lim', a: 'u2', b: 'lim', dy: -6 }, { id: 'lim-api', a: 'lim', b: 'api', label: 'allowed' }]
+      nodes: [{ id: 'u1', at: [0, 6.4], kind: 'laptop', label: 'good client' }, { id: 'u2', at: [0, 1.2], kind: 'laptop', label: 'noisy client' },
+        { id: 'lim', at: [5, 3.8], kind: 'limiter', label: 'Rate limiter', sub: 'token bucket' },
+        { id: 'api', at: [9.8, 3.8], kind: 'server', label: 'API', meter: true }],
+      links: [{ id: 'u1-lim', a: 'u1', b: 'lim', label: 'request', dy: 10 }, { id: 'u2-lim', a: 'u2', b: 'lim', dy: -6 }, { id: 'lim-api', a: 'lim', b: 'api', label: 'allowed' }]
     },
-    chips: [{ k: 'tok', label: 'Tokens left', init: '–' }, { k: 'al', label: 'Allowed', init: 0 }, { k: 'rej', label: 'Rejected (429)', init: 0 }],
+    chips: [{ k: 'tok', icon: 'coin', label: 'Tokens left', init: '–' }, { k: 'al', icon: 'check', label: 'Allowed', init: 0 }, { k: 'rej', icon: 'x', label: 'Rejected (429)', init: 0 }],
     goals: [['What happens with no limit', 0], ['How a bucket allows bursts', 1], ['Sustained rate vs burst size', 2], ['Per-client buckets and backoff', 3]],
     controls: [{ type: 'btn', label: 'Send 1 request', run: function (ctx) { ctx.sim.fire && ctx.sim.fire('u1'); } },
       { type: 'btn', label: 'Burst of 8', run: function (ctx) { for (var i = 0; i < 8; i++) (function (i) { ctx.later(i * 70, function () { ctx.sim.fire && ctx.sim.fire('u1'); }); })(i); } },
@@ -249,14 +250,15 @@
     summary: 'Move slow work off the request path, watch a backlog build, and see what retries, dead letters and duplicates really do.',
     related: { lab: 'queue', lesson: 'be-queues' }, alt: 'An API puts jobs on a queue; worker processes pull jobs and failed ones go to a dead-letter queue',
     scene: {
-      nodes: [{ id: 'u', at: [0, 3.8], w: 1.8, d: 1.8, h: 12, c: 'slate', icon: 'user', label: 'User' }, { id: 'api', at: [3.8, 3.8], w: 1.4, d: 1.4, h: 32, c: 'blue', icon: 'server', label: 'API' },
-        { id: 'q', at: [7.8, 3.8], w: 2.4, d: 1.1, h: 16, c: 'orange', icon: 'queue', label: 'Queue', sub: 'jobs waiting', bar: 1 },
-        { id: 'w1', at: [12.2, .6], w: 1.3, d: 1.3, h: 30, c: 'violet', icon: 'worker', label: 'Worker 1' }, { id: 'w2', at: [12.2, 3.8], w: 1.3, d: 1.3, h: 30, c: 'violet', icon: 'worker', label: 'Worker 2' }, { id: 'w3', at: [12.2, 7], w: 1.3, d: 1.3, h: 30, c: 'violet', icon: 'worker', label: 'Worker 3' },
-        { id: 'dlq', at: [7.8, 8], w: 1.5, d: 1.3, h: 14, c: 'red', icon: 'db', label: 'Dead letters' }, { id: 'out', at: [16, 3.8], w: 1.2, d: 1.2, h: 10, c: 'green', icon: 'globe', label: 'Email sent' }],
+      nodes: [{ id: 'u', at: [0, 4], kind: 'laptop', label: 'user' }, { id: 'api', at: [4, 4], kind: 'server', label: 'API' },
+        { id: 'q', at: [8.4, 4], kind: 'queue', label: 'Queue' },
+        { id: 'w1', at: [12.4, 1.4], kind: 'worker', label: 'Worker 1' }, { id: 'w2', at: [14.7, 2.55], kind: 'worker', label: 'Worker 2' }, { id: 'w3', at: [17, 3.7], kind: 'worker', label: 'Worker 3' },
+        { id: 'dlq', at: [8.4, 8.2], kind: 'dlq', label: 'Dead letters' }, { id: 'out', at: [18.6, 8.2], kind: 'mail', label: 'Email', sub: 'sent' }],
+      zones: [{ id: 'pool', nodes: ['w1', 'w2', 'w3'], label: 'worker pool', pad: 18 }],
       links: [{ id: 'u-api', a: 'u', b: 'api', label: 'POST /signup' }, { id: 'api-w1', a: 'api', b: 'w1', label: 'send email (500 ms)', dy: -10 }, { id: 'api-q', a: 'api', b: 'q', label: 'enqueue' },
-        { id: 'q-w1', a: 'q', b: 'w1' }, { id: 'q-w2', a: 'q', b: 'w2' }, { id: 'q-w3', a: 'q', b: 'w3' }, { id: 'q-dlq', a: 'q', b: 'dlq', label: 'after repeated failures', dash: 1, dy: 40 }]
+        { id: 'q-w1', a: 'q', b: 'w1' }, { id: 'q-w2', a: 'q', b: 'w2' }, { id: 'q-w3', a: 'q', b: 'w3' }, { id: 'q-dlq', a: 'q', b: 'dlq', label: 'after 3 failures', dash: 1, dx: 46 }]
     },
-    chips: [{ k: 'depth', label: 'Queue depth', init: 0 }, { k: 'done', label: 'Jobs done', init: 0 }, { k: 'lat', label: 'User waits', init: '–' }, { k: 'dlq', label: 'Dead letters', init: 0 }, { k: 'dup', label: 'Duplicates skipped', init: 0 }],
+    chips: [{ k: 'depth', icon: 'list', label: 'Queue depth', init: 0 }, { k: 'done', icon: 'check', label: 'Jobs done', init: 0 }, { k: 'lat', icon: 'clock', label: 'User waits', init: '–' }, { k: 'dlq', icon: 'x', label: 'Dead letters', init: 0 }, { k: 'dup', icon: 'link', label: 'Dupes skipped', init: 0 }],
     goals: [['Why slow work blocks the request', 0], ['How a queue decouples producer and consumer', 1], ['Backlog: producers vs workers', 2], ['Retries and dead letters', 3], ['Idempotent consumers', 4]],
     controls: [{ type: 'range', id: 'prate', label: 'Jobs/s in', min: 1, max: 8, value: 2, fmt: function (v) { return v + '/s'; } }, { type: 'range', id: 'workers', label: 'Workers', min: 1, max: 3, value: 1, fmt: function (v) { return v; } },
       { type: 'btn', label: 'Add 15 jobs', run: function (ctx) { ctx.sim.add && ctx.sim.add(15); } }],
@@ -306,11 +308,12 @@
     summary: 'Read replicas scale reads, but copies lag. See stale reads happen, how read-your-writes fixes them, and what failover can lose.',
     related: { lab: 'quorum', lesson: 'sd-replication' }, alt: 'An app writes to a primary database that copies changes to two read replicas',
     scene: {
-      nodes: [{ id: 'app', at: [0, 3], w: 1.4, d: 1.4, h: 32, c: 'blue', icon: 'server', label: 'App' }, { id: 'p', at: [5.4, 0.2], w: 1.6, d: 1.6, h: 38, c: 'green', icon: 'db', label: 'Primary', sub: 'v1' },
-        { id: 'r1', at: [5.4, 6], w: 1.4, d: 1.4, h: 30, c: 'teal', icon: 'db', label: 'Replica 1', sub: 'v1' }, { id: 'r2', at: [10.6, 3], w: 1.4, d: 1.4, h: 30, c: 'teal', icon: 'db', label: 'Replica 2', sub: 'v1' }],
-      links: [{ id: 'app-p', a: 'app', b: 'p', label: 'writes' }, { id: 'app-r1', a: 'app', b: 'r1', label: 'reads', dy: 4 }, { id: 'app-r2', a: 'app', b: 'r2', label: 'reads', dx: 60, dy: -2 }, { id: 'p-r1', a: 'p', b: 'r1', label: 'replicate', dash: 1, dy: 34 }, { id: 'p-r2', a: 'p', b: 'r2', label: 'replicate', dash: 1 }]
+      nodes: [{ id: 'app', at: [0, 3.4], kind: 'server', label: 'App' }, { id: 'p', at: [5.4, 0.4], kind: 'db', label: 'Primary', sub: 'v1' },
+        { id: 'r1', at: [5.4, 6.4], kind: 'db', label: 'Replica 1', sub: 'v1' }, { id: 'r2', at: [10.8, 3.4], kind: 'db', label: 'Replica 2', sub: 'v1' }],
+      zones: [{ id: 'reps', nodes: ['r1', 'r2'], label: 'read replicas', pad: 18 }],
+      links: [{ id: 'app-p', a: 'app', b: 'p', label: 'writes' }, { id: 'app-r1', a: 'app', b: 'r1', label: 'reads', dy: 4 }, { id: 'app-r2', a: 'app', b: 'r2', label: 'reads', dx: 70, dy: -2 }, { id: 'p-r1', a: 'p', b: 'r1', label: 'replicate', dash: 1, dy: 34 }, { id: 'p-r2', a: 'p', b: 'r2', label: 'replicate', dash: 1 }]
     },
-    chips: [{ k: 'reads', label: 'Reads', init: 0 }, { k: 'stale', label: 'Stale reads', init: 0 }, { k: 'lost', label: 'Lost writes', init: 0 }],
+    chips: [{ k: 'reads', icon: 'db', label: 'Reads', init: 0 }, { k: 'stale', icon: 'x', label: 'Stale reads', init: 0 }, { k: 'lost', icon: 'x', label: 'Lost writes', init: 0 }],
     goals: [['Why a single database limits you', 0], ['Replicas share read load', 1], ['Replication lag and stale reads', 2], ['Read-your-writes routing', 3], ['What failover can lose', 4]],
     controls: [{ type: 'btn', label: 'Write', run: function (ctx) { ctx.sim.write && ctx.sim.write(); } }, { type: 'btn', label: 'Read from a replica', run: function (ctx) { ctx.sim.read && ctx.sim.read(); } },
       { type: 'btn', label: 'Read from primary', run: function (ctx) { ctx.sim.read && ctx.sim.read(ctx.sim.primary); } },
@@ -356,11 +359,11 @@
     summary: 'Follow one page load through DNS, TCP, TLS and the server, with latency adding up as it goes.',
     related: { lab: 'url-journey', lesson: 'base-web' }, alt: 'A browser resolves a name with DNS, connects to an app server, and the server queries a database',
     scene: {
-      nodes: [{ id: 'b', at: [0, 3.8], w: 1.8, d: 1.8, h: 12, c: 'slate', icon: 'user', label: 'Browser' }, { id: 'dns', at: [4.4, 1], w: 1.4, d: 1.4, h: 26, c: 'yellow', icon: 'globe', label: 'DNS' },
-        { id: 'app', at: [8.6, 3.8], w: 1.5, d: 1.5, h: 36, c: 'blue', icon: 'server', label: 'App server' }, { id: 'db', at: [12.8, 3.8], w: 1.5, d: 1.5, h: 34, c: 'green', icon: 'db', label: 'Database' }],
-      links: [{ id: 'b-dns', a: 'b', b: 'dns', label: 'who is example.com?', dy: -6 }, { id: 'b-app', a: 'b', b: 'app', label: 'connect, TLS, GET /' }, { id: 'app-db', a: 'app', b: 'db', label: 'SELECT' }]
+      nodes: [{ id: 'b', at: [0, 5], kind: 'laptop', label: 'you · browser' }, { id: 'dns', at: [4.4, 1], kind: 'dns', label: 'DNS', sub: 'resolver' },
+        { id: 'app', at: [8.8, 3.4], kind: 'server', label: 'Web', sub: 'server' }, { id: 'db', at: [13, 1.4], kind: 'db', label: 'Database' }],
+      links: [{ id: 'b-dns', a: 'b', b: 'dns', label: 'who is example.com?', dash: 1, dx: -70, dy: 6 }, { id: 'b-app', a: 'b', b: 'app', label: 'connect, TLS, GET /', dy: 12 }, { id: 'app-db', a: 'app', b: 'db', label: 'SELECT … FROM items', dy: 10 }]
     },
-    chips: [{ k: 'dns', label: 'DNS lookup', init: '–' }, { k: 'tcp', label: 'TCP connect', init: '–' }, { k: 'tls', label: 'TLS handshake', init: '–' }, { k: 'srv', label: 'Request + server', init: '–' }, { k: 'tot', label: 'Total', init: '–' }],
+    chips: [{ k: 'dns', icon: 'globe', label: 'DNS lookup', init: '–' }, { k: 'tcp', icon: 'link', label: 'Connect', init: '–' }, { k: 'tls', icon: 'link', label: 'TLS', init: '–' }, { k: 'srv', icon: 'server', label: 'Request + server', init: '–' }, { k: 'tot', icon: 'clock', label: 'Total', init: '–' }],
     goals: [['Turn a name into an address', 0], ['Why connections need round trips', 1], ['Where the milliseconds go', 3], ['How keep-alive cuts the cost', 4]],
     controls: [{ type: 'range', id: 'rtt', label: 'Round trip to server', min: 10, max: 300, step: 10, value: 80, fmt: function (v) { return v + ' ms'; }, on: function (ctx) { ctx.replay(); } }, { type: 'seg', id: 'ka', label: 'Reuse connection', value: 'off', opts: [['off', 'Off'], ['on', 'On']], on: function (ctx) { ctx.replay(); } }],
     steps: [
@@ -373,5 +376,6 @@
     ]
   };
 
+  window.VMODULES = [['Core concepts'], ['System scaling'], ['Data systems'], ['Service communication'], ['System reliability']];
   window.VLESSONS = [life, lb, cacheLesson, rl, qLesson, rep];
 })();
