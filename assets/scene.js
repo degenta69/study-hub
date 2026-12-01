@@ -96,10 +96,17 @@
     function layout() {
       var w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight, asp = w / h;
       renderer.setSize(w, h, false); camera.aspect = asp; camera.updateProjectionMatrix();
-      var halfH = Math.tan(camera.fov * Math.PI / 360) * camera.position.z, halfW = halfH * asp, P;
-      var W3 = nodes.length === 4;
-      if (asp >= 1.15) P = W3 ? [[halfW * .34, 2.2, 0], [halfW * .80, .4, -1.4], [halfW * .52, -2.9, -2.2], [halfW * .86, -5.4, -3.4]] : [[halfW * .40, .9, 0], [halfW * .76, -2.3, -1.6], [halfW * .40, -5.5, -3.2]];
-      else P = W3 ? [[-halfW * .32, 2.0, 0], [halfW * .42, -.4, -1.2], [-halfW * .25, -3.3, -2.0], [halfW * .38, -5.6, -3.2]] : [[-halfW * .30, 1.0, 0], [halfW * .40, -2.5, -1.2], [-halfW * .12, -5.6, -3.2]];
+      var halfH = Math.tan(camera.fov * Math.PI / 360) * camera.position.z, halfW = halfH * asp;
+      var N = nodes.length, P = [], i, row, col;
+      if (asp >= 1.15) {
+        for (i = 0; i < N; i++) {
+          if (i === N - 1) { P.push([halfW * .86, -5.6, -3.4]); continue; }   // the "your next resource" ghost
+          row = Math.floor(i / 3); col = i % 3;
+          P.push([halfW * (.32 + .27 * col + (row % 2) * .1), 2.2 - row * 3.6 - col * 1.2, -col * .8 - row * 1.2]);
+        }
+      } else {
+        for (i = 0; i < N; i++) { col = i % 2; P.push([(col ? 1 : -1) * halfW * .36, 1.4 - i * (N > 5 ? 1.55 : 1.9), -(i % 3) * .8]); }
+      }
       nodes.forEach(function (n, i) { n.g.position.set(P[i][0], P[i][1], P[i][2]); n.base = n.g.position.clone(); });
       links.forEach(function (l) {
         var A = l.a.g.position, B = l.b.g.position, M = A.clone().add(B).multiplyScalar(.5); M.z += 1.4; M.y += 1.1;
@@ -107,7 +114,7 @@
         l.line.geometry.setFromPoints(l.curve.getPoints(60));
       });
       var narrow = asp < 1.15;
-      nodes.forEach(function (n) { n.s = n.def.scale * (narrow ? .72 : 1); });
+      nodes.forEach(function (n) { n.s = n.def.scale * (narrow ? .72 : 1) * (nodes.length > 5 ? .82 : 1); });
     }
 
     function setTheme(isLight) {

@@ -69,3 +69,16 @@ A node is `{ id, at: [a, b], kind, label, sub, meter, size, color }`:
 - A step can set `card: { title, rows: [...], hi }` for the formula panel, `hideZones`, `hide`, `links`, `chips`, `tip`, `trap` and `changed` (`+`, `-`, `~`).
 
 Before drawing a new component, ask what the thing really is and how you would recognise it in a photo, then build it from kit solids on a plinth in its family colour (`shared/iso.css`, `--<family>-t/0/1/2/3`).
+
+
+## Scaffolders, checks and the author skill
+
+```bash
+node scripts/new-course.mjs <slug> "<Title>"               # code-lesson course (shared/course.js engine)
+node scripts/new-visual-lesson.mjs <name> "<Module>"       # animated Visual Lab lesson file
+node scripts/build-index.mjs                               # regenerate search + library (never edit by hand)
+node scripts/check.mjs                                     # validate catalog, lessons, quizzes, scene references, index freshness
+node scripts/smoke.mjs [--shots dir]                       # browser pass over every page and step
+```
+
+Templates are in `templates/`. A Claude Code skill, `.claude/skills/studyhub-author`, teaches Claude the formats, quality bar and a mobile (Android native + Flutter) roadmap; it loads automatically when you work in this repo. See `CONTRIBUTING.md` for the branch and PR flow.

@@ -27,6 +27,8 @@
     bank:    { color: 'teal',   w: 66, d: 62, h: 22 },
     vault:   { color: 'amber',  w: 66, d: 62, h: 26 },
     phone:   { color: 'slate',  w: 58, d: 64, h: 10, pill: true },
+    screen:  { color: 'slate',  w: 90, d: 60, h: 8, pill: true },
+    widget:  { color: 'blue',   w: 54, d: 54, h: 14 },
     box:     { color: 'blue',   w: 60, d: 60, h: 30 }
   };
   var SHIRTS = ['#5b8fd6', '#e8e3da', '#3f8a63', '#c0574b', '#8a64c4', '#d9a441'];
@@ -255,7 +257,32 @@
     out += '<path class="v-print" d="' + AK.lineOnTop([x + 6, y + d * 0.62], [x + w - 6, y + d * 0.62], z + 3.3, P) + AK.lineOnTop([x + 6, y + d * 0.72], [x + w - 10, y + d * 0.72], z + 3.3, P) + '"/>';
     return { svg: out, top: AK.iso([n.cx, n.cy, z + 6], P) };
   }
-  var TOP = { bank: bank, vault: vault, phone: phone, breaker: breaker, server: server, db: db, cache: cache, dns: globe, cdn: globe, users: users, laptop: laptop, lb: lb, queue: queue, worker: worker, limiter: limiter, mail: mail, dlq: dlq, broker: broker, box: function (n, P) { return { svg: '', top: AK.iso([n.cx, n.cy, n.h], P) }; } };
+  function facePoly(x0, x1, z0, z1, y, P) { return [[x0, y, z0], [x1, y, z0], [x1, y, z1], [x0, y, z1]].map(function (q) { return AK.iso(q, P); }); }
+  function screenKind(n, P, uid, st) {
+    // an app screen standing on a small plinth: status bar, app bar, list rows and a button on the glass.
+    // st.bar is the brightness of the glass: 1 resumed, ~0.5 paused or covered, 0 stopped or destroyed.
+    var b = st.bar == null ? 1 : st.bar, w = n.w * 0.76, d = 5, x = n.cx - w / 2, y = n.cy, z = n.h, H = 66, out = '';
+    out += solid(AK.slabOf({ x: x - 2, y: y - 2.5, w: w + 4, d: d + 5, r: 4 }, z, H + 4, P, 4, 0.6), 'k-dark');
+    var yy = y + d + 2.5 + 0.2, a = Math.max(0.12, b);
+    out += poly(facePoly(x + 1.5, x + w - 1.5, z + 3, z + H + 1, yy, P), 'v-glass-off');
+    out += '<g style="opacity:' + a.toFixed(2) + '">';
+    out += poly(facePoly(x + 1.5, x + w - 1.5, z + H - 7, z + H + 1, yy, P), 'v-ui-bar');
+    for (var i = 0; i < 4; i++) out += poly(facePoly(x + 5, x + w - 5, z + H - 19 - i * 10, z + H - 12.5 - i * 10, yy, P), 'v-ui-row');
+    out += poly(facePoly(x + w * 0.28, x + w * 0.72, z + 6, z + 12, yy, P), 'v-ui-btn');
+    out += '</g>';
+    var cam = AK.iso([x + w / 2, yy, z + H - 0.5], P); out += '<circle class="v-led" cx="' + f1(cam[0]) + '" cy="' + f1(cam[1]) + '" r="1.1" style="opacity:.6"/>';
+    return { svg: out, top: AK.iso([n.cx, n.cy, z + H + 6], P) };
+  }
+  function widget(n, P, uid, st) {
+    // a UI element (Flutter widget / Compose node): a tile with a tag stripe. st.bar > .5 means "dirty, rebuilding now".
+    var dirty = (st.bar || 0) > 0.5, w = n.w * 0.7, d = n.d * 0.7, x = n.cx - w / 2, y = n.cy - d / 2, z = n.h, out = '';
+    out += solid(AK.slabOf({ x: x, y: y, w: w, d: d, r: 3 }, z, 5, P, 3, 0.6), 'k-metal');
+    out += poly(facePoly(x + 3, x + w - 3, z + 1.2, z + 3.6, y + d, P), dirty ? 'v-ui-dirty' : 'v-ui-bar');
+    out += '<path class="v-groove" d="' + AK.lineOnTop([x + 5, y + d / 2], [x + w - 5, y + d / 2], z + 5, P) + '"/>';
+    if (dirty) out += '<path class="v-orbit" d="' + AK.planOutline({ x: x - 2, y: y - 2, w: w + 4, d: d + 4, r: 4 }, z + 5, P, 3) + '"/>';
+    return { svg: out, top: AK.iso([n.cx, n.cy, z + 6], P) };
+  }
+  var TOP = { screen: screenKind, widget: widget, bank: bank, vault: vault, phone: phone, breaker: breaker, server: server, db: db, cache: cache, dns: globe, cdn: globe, users: users, laptop: laptop, lb: lb, queue: queue, worker: worker, limiter: limiter, mail: mail, dlq: dlq, broker: broker, box: function (n, P) { return { svg: '', top: AK.iso([n.cx, n.cy, n.h], P) }; } };
 
   function meter(top, v) {
     var w = 54, x = top[0] - w / 2, y = top[1] - 24, f = Math.max(0, Math.min(1, v)), lvl = f > 0.85 ? 'high' : f > 0.6 ? 'mid' : 'low';

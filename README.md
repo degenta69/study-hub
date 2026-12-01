@@ -74,3 +74,8 @@ scripts/build-index.mjs    regenerates the search index and library
 - Course pages load fonts from Google Fonts; everything else is local.
 - The Backend Sprint's "In your projects" sections describe the author's own production code. Review them before making the repo public if any of that should stay private.
 - Linked videos belong to their creators (Gaurav Sen's System Design playlist, Milan Jovanović's .NET roadmap). The notes next to them are original summaries with credit.
+
+
+## Contributing a resource
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [ADDING-A-RESOURCE.md](ADDING-A-RESOURCE.md). Claude Code users get the `studyhub-author` skill automatically (`.claude/skills/studyhub-author`).

@@ -146,7 +146,7 @@
         { id: 'db-wk', a: 'db', b: 'wk', label: 'claim job' }, { id: 'wk-vault', a: 'wk', b: 'vault', label: 'sell-confirm', dx: 30, dy: 20 }, { id: 'wk-bank', a: 'wk', b: 'bank', label: 'payout (stable key)', dx: 40 }, { id: 'bank-svc', a: 'bank', b: 'svc', label: 'signed webhook', dy: -12 }]
     },
     chips: [{ k: 'st', icon: 'list', label: 'Sell', init: '–' }, { k: 'bal', icon: 'bolt', label: 'Vault balance', init: '5.000 g' }, { k: 'hold', icon: 'clock', label: 'On hold', init: '0 g' }, { k: 'pay', icon: 'coin', label: 'Paid out', init: '–' }, { k: 'key', icon: 'link', label: 'Payout key', init: '–' }],
-    goals: [['Sell quote and price lock', 1], ['Insert-first idempotency', 2], ['Holds instead of instant debits', 2], ['Payout with a stable key and a webhook', 5], ['Every failure case and its fix', 10], ['Reconciliation', 11]],
+    goals: [['Sell quote and price lock', 1], ['Insert-first idempotency', 2], ['Holds instead of instant debits', 2], ['Payout with a stable key and a webhook', 4], ['Every failure case and its fix', 8], ['Reconciliation', 9]],
     steps: [
       { t: 'The actors', tag: 'Setup', title: 'Who is involved in selling gold', links: sellLinks,
         body: '<p>Selling is the buy flow in reverse with one extra outside party: <b>Lean</b>, which pays money into the user’s bank. Now two irreversible things happen in order: SafeGold takes the gold, then the bank receives the money.</p><p>The rule that keeps this safe: <b>never lose grams, never pay twice</b>.</p>', card: { title: 'Sell state machine', icon: 'list', rows: SELL } },

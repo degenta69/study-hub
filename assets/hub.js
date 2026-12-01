@@ -11,8 +11,9 @@
   var store = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
   if (!CAT || !IDX) return;
 
-  var ST = IDX.stats, SP = ST.sprint, DN = ST.dotnet, VZ = ST.visual || { lessons: 0, steps: 0, controls: 0, labs: 0 };
-  var totals = { lessons: SP.lessons + DN.lessons + VZ.lessons, labs: SP.labs, questions: SP.interviewQs + DN.quiz, terms: SP.terms, weeks: 6 + DN.weeks, courses: CAT.courses.length };
+  var ST = IDX.stats, SP = ST.sprint, DN = ST.dotnet, VZ = ST.visual || { lessons: 0, steps: 0, controls: 0, labs: 0 }, GEN = ST.courses || {};
+  var genLessons = Object.keys(GEN).reduce(function (n, k) { return n + GEN[k].lessons; }, 0), genQuiz = Object.keys(GEN).reduce(function (n, k) { return n + (GEN[k].quiz || 0); }, 0);
+  var totals = { lessons: SP.lessons + DN.lessons + VZ.lessons + genLessons, labs: SP.labs, questions: SP.interviewQs + DN.quiz + genQuiz, terms: SP.terms, weeks: 6 + DN.weeks, courses: CAT.courses.length };
   var key = function (c) { return c.slug === 'backend-sprint' ? 'sprint' : c.slug; };
 
   /* ---------- stats (count up once visible) ---------- */
@@ -43,12 +44,14 @@
   function meta(c) {
     if (c.slug === 'backend-sprint') return SP.lessons + ' lessons · ' + SP.labs + ' labs';
     if (c.slug === 'visual-lab') return VZ.lessons + ' animated lessons';
+    if (GEN[c.slug]) return GEN[c.slug].lessons + ' lessons · ' + GEN[c.slug].modules + ' modules';
     return DN.lessons + ' lessons · ' + DN.weeks + ' weeks';
   }
   function statsFor(c) {
     var rows = c.slug === 'backend-sprint'
       ? [[SP.lessons, 'lessons'], [SP.labs, 'labs'], [SP.days, 'study days'], [SP.interviewQs, 'interview Qs']]
       : c.slug === 'visual-lab' ? [[VZ.lessons, 'animated lessons'], [VZ.steps, 'guided steps'], [VZ.controls, 'try-it controls'], [VZ.labs, 'linked labs']]
+      : GEN[c.slug] ? [[GEN[c.slug].lessons, 'lessons'], [GEN[c.slug].modules, 'modules'], [GEN[c.slug].quiz, 'quiz questions'], [GEN[c.slug].code, 'code samples']]
       : [[DN.lessons, 'lessons'], [DN.weeks, 'weeks'], [DN.quiz, 'quiz questions'], [DN.mapRows, 'Node → .NET rows']];
     return rows.map(function (r) { return '<div><b>' + r[0] + '</b><span>' + r[1] + '</span></div>'; }).join('');
   }
@@ -71,7 +74,7 @@
 
   /* ---------- hero 3D ---------- */
   var defs = CAT.courses.map(function (c) {
-    var n = c.slug === 'backend-sprint' ? SP.lessons : c.slug === 'visual-lab' ? VZ.steps : DN.lessons;
+    var n = c.slug === 'backend-sprint' ? SP.lessons : c.slug === 'visual-lab' ? VZ.steps : GEN[c.slug] ? GEN[c.slug].lessons : DN.lessons;
     return { accent: c.accent, title: c.title, href: c.path, meta: meta(c), count: n, scale: c.slug === 'backend-sprint' ? 1.25 : c.slug === 'visual-lab' ? .9 : 1.0 };
   });
   scene = window.HubScene && window.HubScene.init($('#scene'), $('#labels'), defs);
@@ -174,9 +177,10 @@
   /* ---------- library ---------- */
   var libAll = IDX.library.concat(CAT.library || []);
   var libState = { q: '', c: 'all', all: false };
-  var cname = { sprint: 'Backend Sprint', dotnet: '.NET' }, ccolor = { sprint: sprintCourse.accent, dotnet: dotnetCourse.accent };
-  var cpath = { sprint: sprintCourse.path, dotnet: dotnetCourse.path }, lhash = { sprint: '#lesson-', dotnet: '#l-' };
-  $('#libFilter').innerHTML = [['all', 'All'], ['sprint', 'Backend Sprint'], ['dotnet', '.NET']].map(function (f) { return '<button type="button" data-c="' + f[0] + '" aria-pressed="' + (f[0] === 'all') + '">' + f[1] + '</button>'; }).join('');
+  var cname = {}, ccolor = {}, cpath = {}, lhash = { 'backend-sprint': '#lesson-', dotnet: '#l-' };
+  CAT.courses.forEach(function (c) { var k = key(c); cname[k] = c.short || c.title; ccolor[k] = c.accent; cpath[k] = c.path; if (c.lessonHash) lhash[k] = c.lessonHash; else if (!lhash[k] && GEN[c.slug]) lhash[k] = '#/'; });
+  var libCourses = {}; libAll.forEach(function (e) { libCourses[e.c] = 1; });
+  $('#libFilter').innerHTML = [['all', 'All']].concat(Object.keys(libCourses).map(function (k) { return [k, cname[k] || k]; })).map(function (f) { return '<button type="button" data-c="' + f[0] + '" aria-pressed="' + (f[0] === 'all') + '">' + esc(f[1]) + '</button>'; }).join('');
   function drawLib() {
     var q = libState.q.toLowerCase().split(/\s+/).filter(Boolean);
     var rows = libAll.filter(function (e) {
@@ -187,8 +191,8 @@
     rows.sort(function (a, b) { return (b.featured ? 1 : 0) - (a.featured ? 1 : 0); });
     var shown = libState.all || q.length ? rows : rows.slice(0, 24);
     $('#libList').innerHTML = shown.length ? shown.map(function (e) {
-      var used = (e.used || []).slice(0, 3).map(function (u) { return '<a href="' + cpath[e.c] + lhash[e.c] + u.id + '">' + esc(u.t) + '</a>'; }).join(', ');
-      return '<li><span class="h"><i style="--c:' + ccolor[e.c] + '"></i>' + esc(e.host) + ' · ' + cname[e.c] + '</span><a class="t" href="' + esc(e.u) + '" rel="noopener" target="_blank">' + esc(e.t) + ' ↗</a>' + (used ? '<span class="u">Used in: ' + used + '</span>' : '') + '</li>';
+      var used = (e.used || []).slice(0, 3).map(function (u) { return '<a href="' + cpath[e.c] + (lhash[e.c] || '#') + u.id + '">' + esc(u.t) + '</a>'; }).join(', ');
+      return '<li><span class="h"><i style="--c:' + ccolor[e.c] + '"></i>' + esc(e.host) + ' · ' + (cname[e.c] || e.c) + '</span><a class="t" href="' + esc(e.u) + '" rel="noopener" target="_blank">' + esc(e.t) + ' ↗</a>' + (used ? '<span class="u">Used in: ' + used + '</span>' : '') + '</li>';
     }).join('') : '<li class="lib-empty">No matches. Try a broader word.</li>';
     var more = $('#libMore'); more.hidden = libState.all || q.length || rows.length <= 24; more.textContent = 'Show all ' + rows.length + ' links';
   }

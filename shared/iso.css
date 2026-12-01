@@ -190,3 +190,6 @@
   .vs-steps::before,.vs-steps::after{display:none}
 }
 @media (prefers-reduced-motion:reduce){.vs-fx{animation:none;opacity:0}.vs-node,.vs-link{transition:none}}
+
+.v-glass-off{fill:light-dark(#1a2230,#0e131b);stroke:none}
+.v-ui-bar{fill:#4d8fdc;stroke:none}.v-ui-row{fill:light-dark(#d9e4f3,#8fa6c4);stroke:none}.v-ui-btn{fill:#f0a35a;stroke:none}.v-ui-dirty{fill:#f0a35a;stroke:none}

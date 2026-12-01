@@ -123,7 +123,7 @@
         ['down', 'hot', 'bad', 'hidden'].forEach(function (k) { if (k in o) n.g.classList.toggle(k, !!o[k]); });
         var ch = false;
         if ('bar' in o && n.def.meter !== undefined) { var v = Math.round(Math.max(0, Math.min(1, o.bar)) * 40) / 40; if (n.st.bar !== v) { n.st.bar = v; ch = true; } }
-        if ('bar' in o && (n.def.kind === 'queue' || n.def.kind === 'limiter')) { var v2 = Math.round(Math.max(0, Math.min(1, o.bar)) * 40) / 40; if (n.st.bar !== v2) { n.st.bar = v2; ch = true; } }
+        if ('bar' in o && (n.def.kind === 'queue' || n.def.kind === 'limiter' || n.def.kind === 'screen' || n.def.kind === 'widget')) { var v2 = Math.round(Math.max(0, Math.min(1, o.bar)) * 40) / 40; if (n.st.bar !== v2) { n.st.bar = v2; ch = true; } }
         if ('sub' in o && n.st.sub !== o.sub) { n.st.sub = o.sub; ch = true; }
         if (ch) paint(id);
       },
@@ -196,7 +196,7 @@
     }
     function enter() {
       clearRun(); ctx.reset(); var s = L.steps[st.step];
-      Object.keys(nodes).forEach(function (id) { ctx.node(id, { down: false, hot: false, bad: false, hidden: !!(s.hide && s.hide.indexOf(id) > -1) }); if (nodes[id].def.meter) ctx.node(id, { bar: 0 }); ctx.node(id, { sub: null }); });
+      Object.keys(nodes).forEach(function (id) { ctx.node(id, { down: false, hot: false, bad: false, hidden: !!(s.hide && s.hide.indexOf(id) > -1) }); var kd = nodes[id].def.kind; if (nodes[id].def.meter) ctx.node(id, { bar: 0 }); if (kd === 'screen') ctx.node(id, { bar: 1 }); if (kd === 'widget') ctx.node(id, { bar: 0 }); ctx.node(id, { sub: null }); });
       Object.keys(links).forEach(function (id) { var on = s.links === 'all' || (s.links && s.links.indexOf(id) > -1); ctx.link(id, on ? 'on' : (s.dim && s.dim.indexOf(id) > -1 ? 'dim' : 'off')); });
       zones.forEach(function (z) { z.g.classList.toggle('off', !!(s.hideZones && s.hideZones.indexOf(z.id) > -1)); });
       if (s.nodes) for (var id in s.nodes) ctx.node(id, s.nodes[id]);
