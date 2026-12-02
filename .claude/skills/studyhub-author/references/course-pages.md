@@ -17,6 +17,7 @@ window.COURSE = {
     minutes: 8, level: 'Core',          // Core | Intermediate | Advanced (free text, keep consistent)
     eli5: 'Plain-language analogy.',
     points: ['precise fact', 'precise fact'],
+    deep: [['Which one when?', '<div class="tw"><table>…</table></div>']],   // optional: "In depth" sections shown after points, [heading, html]
     code: [{ label: 'Kotlin', lang: 'kotlin', code: '…', note: 'what to notice' }, { label: 'Dart', lang: 'dart', code: '…' }],
     say: 'The one sentence to say in an interview.',
     trap: 'The classic wrong answer / bug.',
@@ -28,7 +29,7 @@ window.COURSE = {
   }]
 };
 ```
-Keep samples under ~25 lines. Check a lesson's code tab in the browser to confirm highlighting looks right for the language.
+Use `deep` for longer explanations: comparison tables ("which type / loop / API to use when"), step lists and common mistakes. It is trusted HTML written by authors, so escape `<` as `&lt;` in text and wrap tables in `<div class="tw">` so they scroll on phones. Keep samples under ~25 lines. Check a lesson's code tab in the browser to confirm highlighting looks right for the language.
 
 ## Catalog entry (`assets/catalog.js`)
 The scaffold inserts `{ slug, path, title, short, kicker, blurb, accent, level, tags, highlights, format:'course', lessonHash:'#/' }`. Fill `blurb` (2 sentences), 4-6 `tags`, 3 `highlights`. The hub card, 3D constellation, search, library (`res` links) and footer all read this entry; nothing else needs editing.

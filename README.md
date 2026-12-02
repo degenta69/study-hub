@@ -12,6 +12,7 @@ One home for everything you study. Courses, notes and references live in a singl
 | **.NET From Zero** | An 8-week route into C#, ASP.NET Core, EF Core, testing, messaging and deployment, written for Node developers. 30 lessons, 61 quiz questions, a Node → .NET mapping table. | [`courses/dotnet`](courses/dotnet) |
 
 | **Visual Lab** | Fourteen animated isometric lessons drawn from real components, including KanzPay gold buy and gold sell case studies with every failure case, plus a **Design Studio** for practising HLD and LLD interview rounds (capacity estimation, request lifecycle, load balancing, caching, CDN, stateless sessions, sharding, replication, queues, pub/sub, rate limiting, timeouts and circuit breakers) with step playback, live metrics and try-it controls that change the simulation. | [`courses/visual-lab`](courses/visual-lab) |
+| **Mobile Engineering Hub** | 111 lessons in 26 modules, from beginner to senior, for Android, iOS, Flutter and cross-platform developers. Starts with Kotlin, Dart and Swift fundamentals (types, null safety, loops, collections, functions, classes) and Android and Flutter basics (project setup, UI, state, navigation, lists, forms, APIs, themes), then covers platform internals, state management, threads and callbacks, storage (Hive, SQLite, shared_preferences) and offline sync, performance, responsive UI and RTL, networking, slow and weak network handling, sockets, plugins, SDKs and platform fallbacks, permissions, NFC and background work, payments (including no double charges on a poor network) and subscriptions, secrets and security, flavors and signing, Firebase (Analytics, Crashlytics, Cloud Messaging, Remote Config), unit and widget testing, Git branching, CI/CD with GitHub Actions and Fastlane, store deployment, Agile/Scrum, backend basics (REST, Node.js, Spring Boot, SQL, MongoDB), AI, a Flutter vs Kotlin vs Swift vs React Native vs Capacitor vs Next.js comparison, design patterns, LLD/HLD rounds and case studies. Every lesson has an in-depth section; 405 quiz questions and 245 code samples in Kotlin, Swift, Dart, TypeScript, Java, SQL and YAML. | [`courses/mobile-hub`](courses/mobile-hub) |
 
 The first two started life as Claude artifacts. Their original links are kept in [`assets/catalog.js`](assets/catalog.js) and shown on the site under "Direct access and lineage".
 
@@ -64,6 +65,7 @@ courses/
   backend-sprint/          Backend Interview Sprint (index.html + data/*.js)
   dotnet/                  .NET From Zero (single index.html)
   visual-lab/              animated isometric lessons (index.html + lessons.js)
+  mobile-hub/              Mobile Engineering Hub (generic course: index.html + lessons.js)
 scripts/build-index.mjs    regenerates the search index and library
 .claude/skills/anatomy/     the anatomy figure skill + kit (MIT, vendored); the Visual Lab stage draws with its kit
 ```

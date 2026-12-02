@@ -27,6 +27,9 @@ window.COURSE = {
         { label: 'Dart (Flutter)', lang: 'dart', note: 'setState tells Flutter to call build() again.',
           code: 'class CounterState extends State<Counter> {\n  int count = 0;\n\n  @override\n  Widget build(BuildContext context) {\n    return ElevatedButton(\n      onPressed: () => setState(() => count++),\n      child: Text(\'Clicked $count times\'),\n    );\n  }\n}' }
       ],
+      deep: [                            // (optional) longer "In depth" section: [heading, html]. Plain HTML; wrap tables in <div class="tw">.
+        ['Where should state live?', '<p>Local UI state stays in the widget; shared or server data goes in a state holder such as a ViewModel.</p>']
+      ],
       say: 'State is the data the UI depends on. I keep a single source of truth and render the screen as a function of it, so the UI can never disagree with the data.',   // (optional) the one line to say aloud
       trap: 'Copying the same value into two places, so they drift apart.',   // (optional)
       tryit: 'Add a second button that resets the counter, then add a "double" button. Which parts of the screen redraw each time?',   // (optional)

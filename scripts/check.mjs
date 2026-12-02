@@ -60,6 +60,7 @@ for (const course of cat.courses.filter((c) => c.format === 'course')) {
     if (/^EXAMPLE/.test(l.title)) bad(lw, 'still an EXAMPLE lesson from the template: replace or delete it');
     for (const [i, c] of (l.code || []).entries()) if (!c.label || !c.code) bad(lw, `code[${i}] needs label and code`);
     for (const [i, q] of (l.quiz || []).entries()) { if (!Array.isArray(q) || q.length < 3 || !Array.isArray(q[1]) || q[1].length < 2) bad(lw, `quiz[${i}] must be [question, [options], correctIndex, explanation]`); else if (!Number.isInteger(q[2]) || q[2] < 0 || q[2] >= q[1].length) bad(lw, `quiz[${i}] correct index ${q[2]} is out of range`); else if (!q[3]) bad(lw, `quiz[${i}] needs an explanation`); }
+    for (const [i, d] of (l.deep || []).entries()) if (!Array.isArray(d) || typeof d[0] !== 'string' || typeof d[1] !== 'string' || !d[0] || !d[1]) bad(lw, `deep[${i}] must be [heading, html]`);
     for (const [i, r] of (l.res || []).entries()) if (!/^https?:\/\//.test(r[1] || '')) bad(lw, `res[${i}] needs an http(s) url`);
   }
   for (const m of C.modules) if (!C.lessons.some((l) => l.module === m.id)) bad(w, `module "${m.id}" has no lessons`);

@@ -5,7 +5,7 @@
 window.HUB_CATALOG = {
   site: {
     name: 'Study Hub',
-    tagline: 'Learn backend engineering, system design and .NET in one connected place.',
+    tagline: 'Learn backend engineering, system design, .NET and mobile development in one connected place.',
     repo: 'https://github.com/degenta69/study-hub',
   },
   courses: [
@@ -50,6 +50,21 @@ window.HUB_CATALOG = {
       entry: ['Lessons', ''],
       highlights: ['Step-by-step playback with live metrics', 'Gold buy and sell case studies with every failure case', 'Design Studio: practise HLD and LLD rounds with a rubric'],
       level: 'Beginner to intermediate',
+    },
+    {
+      slug: 'mobile-hub',
+      path: 'courses/mobile-hub/',
+      format: 'course',
+      lessonHash: '#/',
+      title: 'Mobile Engineering Hub',
+      kicker: 'Android, iOS, Flutter and cross-platform, from your first variable to senior interviews',
+      blurb: 'A path from basics to senior in 111 lessons. Start with Kotlin, Dart and Swift fundamentals (which type and which loop to use when) and Android and Flutter basics, then go deeper: platform internals, local storage with Hive, SQLite and shared_preferences, state, threads, storage and offline sync, performance, networking, slow-network handling and sockets, plugins and SDKs, hardware, payments (including safe payments on a poor network) and subscriptions, security, release engineering, Firebase, testing, Git and CI/CD with Fastlane and GitHub Actions, store deployment, Agile, backend basics (REST, Node.js, Spring Boot, SQL, MongoDB), AI, a six-way technology comparison, design patterns and LLD/HLD rounds. Every lesson has an in-depth section, code, the line to say in an interview, the classic mistake and a quiz.',
+      accent: '#4fc3f7',
+      accent2: '#a5e4ff',
+      tags: ['Flutter', 'Android', 'iOS', 'Kotlin', 'Swift', 'Cross-platform', 'Performance', 'System design'],
+      origin: '',
+      highlights: ['Beginner modules for Kotlin, Dart, Swift, Android and Flutter', 'Six-way technology comparison with a decision guide', 'Slow-network, payment and offline failure cases', 'Case studies taken from five production apps'],
+      level: 'Beginner to senior',
     },
   ],
   /* Backend Sprint page (hash) -> Visual Lab lesson, shown as a "watch it animated" chip on those pages. */

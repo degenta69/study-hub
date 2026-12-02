@@ -62,6 +62,7 @@
       '<div class="layout"><div>' +
       (l.eli5 ? '<div class="eli5"><b class="l">Like you’re five</b>' + l.eli5 + '</div>' : '') +
       (l.points && l.points.length ? '<div class="sec"><h2>Like a senior engineer</h2><ul class="points">' + l.points.map(function (p) { return '<li>' + p + '</li>'; }).join('') + '</ul></div>' : '') +
+      (l.deep && l.deep.length ? '<div class="sec deep"><h2>In depth</h2>' + l.deep.map(function (d) { return '<h3>' + esc(d[0]) + '</h3><div class="dbody">' + d[1] + '</div>'; }).join('') + '</div>' : '') +
       tabs +
       (l.say ? '<div class="sec"><div class="say"><b class="l">Say it in the interview</b>' + l.say + '</div></div>' : '') +
       (l.trap ? '<div class="sec"><div class="trap"><b class="l">Common mistake</b>' + l.trap + '</div></div>' : '') +
