@@ -148,7 +148,7 @@ const stats = {
   sprint: { lessons: S.order.length, labs: S.labOrder.length, days: S.days.length, topics, interviewQs, terms: S.glossary.length, videos: videoCount, tracks: S.tracks.length },
   dotnet: { lessons: D.LESSONS.length, weeks, quiz: dotnetQuiz, mapRows: D.MAPPING.length },
   courses: genStats,
-  visual: { lessons: VL.length, steps: vSteps, controls: VL.reduce((n, l) => n + (l.controls || []).length, 0), labs: VL.filter((l) => l.related && l.related.lab).length },
+  visual: { per: Object.fromEntries(VL.map((l) => [l.id, l.steps.length])), lessons: VL.length, steps: vSteps, controls: VL.reduce((n, l) => n + (l.controls || []).length, 0), labs: VL.filter((l) => l.related && l.related.lab).length },
 };
 const lib = [...library.values()].map((e) => {
   let host = '';

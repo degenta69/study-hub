@@ -14,7 +14,7 @@ One home for everything you study. Courses, notes and references live in a singl
 | **Visual Lab** | Fourteen animated isometric lessons drawn from real components, including KanzPay gold buy and gold sell case studies with every failure case, plus a **Design Studio** for practising HLD and LLD interview rounds (capacity estimation, request lifecycle, load balancing, caching, CDN, stateless sessions, sharding, replication, queues, pub/sub, rate limiting, timeouts and circuit breakers) with step playback, live metrics and try-it controls that change the simulation. | [`courses/visual-lab`](courses/visual-lab) |
 | **Mobile Engineering Hub** | 111 lessons in 26 modules, from beginner to senior, for Android, iOS, Flutter and cross-platform developers. Starts with Kotlin, Dart and Swift fundamentals (types, null safety, loops, collections, functions, classes) and Android and Flutter basics (project setup, UI, state, navigation, lists, forms, APIs, themes), then covers platform internals, state management, threads and callbacks, storage (Hive, SQLite, shared_preferences) and offline sync, performance, responsive UI and RTL, networking, slow and weak network handling, sockets, plugins, SDKs and platform fallbacks, permissions, NFC and background work, payments (including no double charges on a poor network) and subscriptions, secrets and security, flavors and signing, Firebase (Analytics, Crashlytics, Cloud Messaging, Remote Config), unit and widget testing, Git branching, CI/CD with GitHub Actions and Fastlane, store deployment, Agile/Scrum, backend basics (REST, Node.js, Spring Boot, SQL, MongoDB), AI, a Flutter vs Kotlin vs Swift vs React Native vs Capacitor vs Next.js comparison, design patterns, LLD/HLD rounds and case studies. Every lesson has an in-depth section; 405 quiz questions and 245 code samples in Kotlin, Swift, Dart, TypeScript, Java, SQL and YAML. | [`courses/mobile-hub`](courses/mobile-hub) |
 
-The first two started life as Claude artifacts. Their original links are kept in [`assets/catalog.js`](assets/catalog.js) and shown on the site under "Direct access and lineage".
+Every course is listed in [`assets/catalog.js`](assets/catalog.js), the single registry the hub, search and profile read.
 
 ## What the hub adds on top
 
@@ -23,7 +23,7 @@ The first two started life as Claude artifacts. Their original links are kept in
 - **Library** of every external article, doc and video cited in the lessons, with a link back to the lesson that uses it.
 - **Generated index** (`assets/search-index.js`) so stats on the home page are always real numbers, never typed by hand.
 
-Nothing was removed or shortened from either course. The two course folders are byte-for-byte the original artifact files plus the two shared `<head>` lines.
+Nothing was removed or shortened from either course. The two course folders hold the full original content plus the two shared `<head>` lines.
 
 ## Run it locally
 
@@ -81,3 +81,7 @@ scripts/build-index.mjs    regenerates the search index and library
 ## Contributing a resource
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [ADDING-A-RESOURCE.md](ADDING-A-RESOURCE.md). Claude Code users get the `studyhub-author` skill automatically (`.claude/skills/studyhub-author`).
+
+## Accounts and progress
+
+Learners can study as guests or sign in (Google, GitHub or email) to keep progress, points, streaks and badges across devices, with an optional public profile and leaderboard. It runs on Firebase with no server; see [ACCOUNTS.md](ACCOUNTS.md).

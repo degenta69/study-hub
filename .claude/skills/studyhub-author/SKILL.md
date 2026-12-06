@@ -48,5 +48,6 @@ Most good resources are both: a code course for the words and code, plus Visual 
 - Visual lessons must push to `window.VLESSONS` and register their module in `window.VMODULES`.
 - Colours: use the existing family tokens (`--<family>-t/0/1/2/3`) from `shared/iso.css`; do not hard-code new palettes in lessons.
 - Both light and dark themes and a 390px-wide phone must look right.
+- Progress must live under a `studyhub-` localStorage key (the engines already do this) so it syncs to accounts and counts towards points. See `ACCOUNTS.md`. Do not change the sync or scoring rules as part of a content PR.
 
 For the isometric drawing craft itself (shading, painter's order, audits) use the `anatomy` skill in `.claude/skills/anatomy` whenever you create or change a component.

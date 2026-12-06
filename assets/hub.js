@@ -60,7 +60,7 @@
       '<ul class="hl">' + c.highlights.map(function (h) { return '<li>' + esc(h) + '</li>'; }).join('') + '</ul>' +
       '<div class="tags">' + c.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join('') + '</div>' +
       '<div class="cstats">' + statsFor(c) + '</div>' +
-      '<div class="crow"><a class="btn" href="' + c.path + '">Open course <span aria-hidden="true">→</span></a>' + (c.origin ? '<a class="lnk" href="' + c.origin + '" rel="noopener">Original artifact ↗</a>' : '') + '<span class="tag">' + esc(c.level) + '</span></div></article>';
+      '<div class="crow"><a class="btn" href="' + c.path + '">Open course <span aria-hidden="true">→</span></a>' + '<span class="cprog" data-prog="' + esc(c.slug) + '"></span>' + '<span class="tag">' + esc(c.level) + '</span></div></article>';
   }).join('') +
     '<article class="course next reveal"><span class="k">Next</span><h3>Your next resource lives here.</h3><p class="b">Notes, cheat sheets, courses, anything you build to learn. Add it once and it shows up in search, the library and this page.</p><div class="crow"><a class="btn" href="#add" style="--c:var(--ink);background:var(--ink);color:var(--bg)">How to add one</a></div></article>';
   $$('.course').forEach(function (el) {
@@ -201,10 +201,29 @@
   $('#libMore').addEventListener('click', function () { libState.all = true; drawLib(); });
   drawLib();
 
-  /* ---------- lineage ---------- */
+  /* ---------- direct access ---------- */
   $('#lineage').innerHTML = CAT.courses.map(function (c) {
-    return '<div class="lrow" style="--c:' + c.accent + '"><b><i></i>' + esc(c.title) + '</b><a href="' + c.path + '">Open the course</a>' + (c.origin ? '<a href="' + esc(c.origin) + '" rel="noopener">Original artifact ↗</a>' : '<span></span>') + '<a href="' + CAT.site.repo + '/tree/main/' + c.path.replace(/\/$/, '') + '" rel="noopener">Source on GitHub ↗</a></div>';
+    return '<div class="lrow" style="--c:' + c.accent + '"><b><i></i>' + esc(c.title) + '</b><a href="' + c.path + '">Open the course</a>' + '<span class="lprog" data-prog="' + esc(c.slug) + '"></span>' + '<a href="' + CAT.site.repo + '/tree/main/' + c.path.replace(/\/$/, '') + '" rel="noopener">Source on GitHub ↗</a></div>';
   }).join('');
+
+  /* ---------- your progress (shared/account.js + shared/progress.js) ---------- */
+  function drawYou(A) {
+    A.stats().then(function (s) {
+      var el = $('#you'), u = A.user, p = A.profile || {};
+      $$('[data-prog]').forEach(function (n) { var c = s.courses[n.getAttribute('data-prog')]; n.textContent = c && c.done ? c.pct + '% done' : ''; });
+      if (!el) return;
+      if (!u && !s.points) { el.hidden = true; return; }
+      var name = p.name || (u && (u.displayName || (u.email || '').split('@')[0])) || '';
+      var best = Object.keys(s.courses).map(function (k) { return [k, s.courses[k]]; }).filter(function (x) { return x[1].done && x[1].pct < 100; }).sort(function (a, b) { return b[1].pct - a[1].pct; })[0];
+      el.innerHTML = '<span class="you-hi">' + (name ? 'Welcome back, <b>' + esc(name) + '</b>' : 'Welcome back') + '</span>' +
+        '<span class="you-st"><b>' + s.points.toLocaleString() + '</b> pts</span><span class="you-st">Level <b>' + s.level + '</b> · ' + esc(s.title) + '</span><span class="you-st"><b>' + s.streak + '</b>-day streak</span>' +
+        (best ? '<a class="you-go" href="' + best[1].href + '">Continue ' + esc(best[1].short) + ' · ' + best[1].pct + '% →</a>' : '') +
+        '<a class="you-go ghost" href="me/">' + (u ? 'Your profile' : 'Your stats') + '</a>' + (!u && A.configured ? '<button class="you-go" type="button" data-signin>Sign in to sync</button>' : '');
+      el.hidden = false;
+    }, function () {});
+  }
+  (function waitAccount(n) { if (window.HubAccount) window.HubAccount.onChange(drawYou); else if (n < 200) setTimeout(function () { waitAccount(n + 1); }, 50); })(0);
+  addEventListener('hub:progress', function () { if (window.HubAccount) drawYou(window.HubAccount); });
 
   /* ---------- reveal on scroll ---------- */
   var rio = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('in'); rio.unobserve(x.target); } }); }, { threshold: .12, rootMargin: '0px 0px -6% 0px' });

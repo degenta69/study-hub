@@ -1,0 +1,45 @@
+rules_version = '2';
+// Study Hub: who can read and write what. Deploy with: firebase deploy --only firestore
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function isOwner(uid) { return signedIn() && request.auth.uid == uid; }
+
+    // Synced progress: one private document per user (a JSON blob of every course's saved state).
+    match /progress/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['v', 'blob', 'updated'])
+        && request.resource.data.blob is string && request.resource.data.blob.size() < 900000;
+    }
+
+    // Profile + stats. Anyone can read it only when the owner made it public.
+    match /profiles/{uid} {
+      allow get: if isOwner(uid) || resource.data.public == true;
+      allow list: if resource.data.public == true;
+      allow delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validProfile(request.resource.data);
+    }
+    function validProfile(d) {
+      return d.keys().hasOnly(['name', 'handle', 'photo', 'bio', 'public', 'points', 'level', 'title', 'lessons', 'streak', 'best', 'activeDays', 'courses', 'badges', 'joined', 'updated'])
+        && d.name is string && d.name.size() <= 40
+        && d.handle is string && d.handle.matches('^[a-z0-9_]{3,20}$')
+        && exists(/databases/$(database)/documents/handles/$(d.handle))
+        && get(/databases/$(database)/documents/handles/$(d.handle)).data.uid == request.auth.uid
+        && d.photo is string && d.photo.size() <= 400
+        && d.bio is string && d.bio.size() <= 200
+        && d.public is bool
+        && d.points is int && d.points >= 0 && d.points <= 1000000
+        && d.level is int && d.lessons is int && d.streak is int && d.best is int && d.activeDays is int
+        && d.courses is map && d.badges is list && d.badges.size() <= 50;
+    }
+
+    // Handle -> uid, so handles are unique and public links work.
+    match /handles/{handle} {
+      allow get: if true;
+      allow create: if signedIn() && handle.matches('^[a-z0-9_]{3,20}$') && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn() && resource.data.uid == request.auth.uid && request.resource.data.uid == request.auth.uid;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+  }
+}

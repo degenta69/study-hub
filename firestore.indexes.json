@@ -1,0 +1,6 @@
+{
+  "indexes": [
+    { "collectionGroup": "profiles", "queryScope": "COLLECTION", "fields": [ { "fieldPath": "public", "order": "ASCENDING" }, { "fieldPath": "points", "order": "DESCENDING" } ] }
+  ],
+  "fieldOverrides": []
+}

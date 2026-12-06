@@ -8,6 +8,32 @@
   var doc = document.documentElement;
   var LS = { get: function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
+  /* progress tracker: every course keeps its own localStorage key; this notices each write so the
+     account layer can sync it and the profile can score it. Runs before any course script. */
+  var T = window.HubTrack;
+  if (!T) {
+    var SP = Storage.prototype, rawSet = SP.setItem, rawRemove = SP.removeItem;
+    var LEGACY = ['backend-sprint-v2', 'dotnet-zero-v1'], PREFIX = ['studyhub-', 'studio:'], SKIP = /^studyhub-(theme|sync|account|activity)/;
+    T = window.HubTrack = {
+      prefixes: PREFIX, legacy: LEGACY,
+      isTracked: function (k) { if (typeof k !== 'string' || SKIP.test(k)) return false; if (LEGACY.indexOf(k) >= 0) return true; for (var i = 0; i < PREFIX.length; i++) if (k.indexOf(PREFIX[i]) === 0) return true; return false; },
+      track: function (k) { if (k.slice(-1) === '*') PREFIX.push(k.slice(0, -1)); else LEGACY.push(k); },
+      set: function (k, v) { try { rawSet.call(localStorage, k, v); } catch (e) {} },
+      remove: function (k) { try { rawRemove.call(localStorage, k); } catch (e) {} },
+      json: function (k, d) { try { var v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+      day: function (t) { var d = t ? new Date(t) : new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); },
+      keys: function () { var out = []; try { for (var i = 0; i < localStorage.length; i++) { var k = localStorage.key(i); if (T.isTracked(k)) out.push(k); } } catch (e) {} return out.sort(); },
+      touched: function (k) {
+        var now = Date.now(), meta = T.json('studyhub-sync-meta', {}), act = T.json('studyhub-activity', {}), d = T.day(now);
+        meta[k] = now; act[d] = (act[d] || 0) + 1;
+        T.set('studyhub-sync-meta', JSON.stringify(meta)); T.set('studyhub-activity', JSON.stringify(act));
+        try { window.dispatchEvent(new CustomEvent('hub:progress', { detail: { key: k } })); } catch (e) {}
+      }
+    };
+    SP.setItem = function (k, v) { var old = this === localStorage && T.isTracked(k) ? this.getItem(k) : v; rawSet.call(this, k, v); if (this === localStorage && T.isTracked(k) && old !== String(v)) T.touched(k); };
+    SP.removeItem = function (k) { var had = this === localStorage && T.isTracked(k) && this.getItem(k) != null; rawRemove.call(this, k); if (had) T.touched(k); };
+  }
+
   /* theme: apply before first paint */
   var saved = LS.get('studyhub-theme');
   if (saved === 'light' || saved === 'dark') doc.setAttribute('data-theme', saved);
@@ -32,6 +58,7 @@
         return '<a href="' + ROOT + c.path + '" style="--c:' + c.accent + '"' + (cur && cur.slug === c.slug ? ' aria-current="true"' : '') + '><span class="fam-dot"></span>' + c.title + '</a>';
       }).join('') + '<a href="' + ROOT + '#library">Library</a></div>' +
       '<button type="button" class="fam-btn" id="famSearch" aria-label="Search all lessons"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="fam-lbl">Search</span><kbd>Ctrl K</kbd></button>' +
+      '<span class="fam-acct" data-acct></span>' +
       '<button type="button" class="fam-btn icon" id="famTheme" aria-label="Toggle light and dark theme" title="Theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>';
     if (!HUB) document.body.insertBefore(bar, document.body.firstChild);
 
@@ -59,12 +86,15 @@
     /* "keep going" footer */
     var others = CAT.courses.filter(function (c) { return !cur || c.slug !== cur.slug; });
     var foot = document.createElement('footer'); foot.className = 'fam-foot';
-    foot.innerHTML = '<div class="fam-foot-in"><div><h2>Keep going: the rest of the family</h2><p>Every course here shares one home, one search and one look. Your progress is saved in this browser per course.</p></div>' +
+    foot.innerHTML = '<div class="fam-foot-in"><div><h2>Keep going: the rest of the family</h2><p>Every course here shares one home, one search and one look. Your progress in every course adds up on one profile. Sign in to keep it across devices.</p></div>' +
       '<div class="fam-cards">' + others.map(function (c) {
         return '<a class="fam-card" style="--c:' + c.accent + '" href="' + ROOT + c.path + '"><em>' + c.kicker + '</em><b>' + c.title + '</b><span>' + c.blurb.split('. ')[0] + '.</span></a>';
       }).join('') + '<a class="fam-card" style="--c:#f5b942" href="' + ROOT + '#library"><em>Library</em><b>All links and references</b><span>Every article, doc and video cited across the courses, in one searchable list.</span></a></div>' +
-      '<div class="fam-meta"><a href="' + ROOT + '">← Study Hub home</a>' + (cur && cur.origin ? '<a href="' + cur.origin + '" rel="noopener">Original artifact</a>' : '') + '<a href="' + CAT.site.repo + '" rel="noopener">Source on GitHub</a></div></div>';
+      '<div class="fam-meta"><a href="' + ROOT + '">← Study Hub home</a>' + '<a href="' + ROOT + 'me/">Your profile and stats</a>' + '<a href="' + CAT.site.repo + '" rel="noopener">Source on GitHub</a></div></div>';
     if (!HUB) document.body.appendChild(foot);
+
+    /* accounts, sync and the profile button (works signed out too) */
+    load('shared/account.js', function () {});
 
     /* search palette */
     var pal = document.createElement('div'); pal.className = 'fam-pal'; pal.setAttribute('role', 'dialog'); pal.setAttribute('aria-modal', 'true'); pal.setAttribute('aria-label', 'Search lessons');

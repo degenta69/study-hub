@@ -261,3 +261,16 @@ button{font:inherit;color:inherit;cursor:pointer}
   .rail.draw{stroke-dashoffset:0;transition:none}
   .course,.tile,.btn{transition:none}
 }
+
+/* your progress strip (signed in or with local progress) */
+.you{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-top:22px;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--surface) 82%,transparent);border:1px solid var(--line2);backdrop-filter:blur(8px);max-width:760px;font-size:14px;color:var(--soft)}
+.you[hidden]{display:none}
+.you-hi{color:var(--ink)}
+.you-st b{color:var(--ink);font-family:var(--display)}
+.you-go{display:inline-flex;align-items:center;min-height:34px;padding:0 12px;border-radius:10px;background:var(--g);color:#07090d;font:700 13px/1 var(--text);text-decoration:none;border:0;cursor:pointer}
+.you-go.ghost{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.cprog{margin-left:auto;font:600 12.5px/1 var(--mono);color:var(--g)}
+.cprog:empty,.lprog:empty{display:none}
+.lprog{font:600 12.5px/1 var(--mono);color:var(--g);align-self:center}
+/* account button in the hub nav uses the family shell's .fam-btn; match the hub's light theme */
+:root[data-theme=light] .nav .fam-btn{background:var(--surface);border-color:var(--line2);color:var(--ink)}

@@ -12,7 +12,7 @@ courses/
     index.html
 ```
 
-If it is a single-file Claude artifact, copy the HTML in as `index.html`. For a multi-file artifact, copy its files with the same relative paths.
+If it is a single self-contained HTML page, copy it in as `index.html`; for several files keep their relative paths. Store any progress under a `studyhub-` localStorage key so it syncs and scores (see ACCOUNTS.md).
 
 ## 2. Give it the family shell (two lines)
 
@@ -39,7 +39,6 @@ Add an object to `courses`:
   accent: '#f5b942',      // its colour in the 3D scene, cards and top bar
   accent2: '#ffd98a',
   tags: ['Topic', 'Topic'],
-  origin: 'https://claude.ai/artifact/...',  // where it started, or '' if none
   highlights: ['Feature one', 'Feature two'],
   level: 'Beginner',
 }

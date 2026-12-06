@@ -34,5 +34,6 @@ Use `deep` for longer explanations: comparison tables ("which type / loop / API 
 ## Catalog entry (`assets/catalog.js`)
 The scaffold inserts `{ slug, path, title, short, kicker, blurb, accent, level, tags, highlights, format:'course', lessonHash:'#/' }`. Fill `blurb` (2 sentences), 4-6 `tags`, 3 `highlights`. The hub card, 3D constellation, search, library (`res` links) and footer all read this entry; nothing else needs editing.
 
-## Progress
+## Progress, points and sync
 Stored in `localStorage` under `studyhub-course-<slug>`. Lesson ids are the keys, so never rename an id after publishing (add a new one instead).
+That key is synced to the learner's account and scored on their profile automatically (10 points per lesson, quiz answers count too). If you ever build a course that does not use `shared/course.js`, its progress key **must** start with `studyhub-` and either use the `{ done: {id: 1}, quiz: {...} }` shape with `progressKey` set in the catalog entry, or get an adapter in `shared/progress.js`. See `ACCOUNTS.md`.

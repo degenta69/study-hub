@@ -8,3 +8,4 @@ Static study site (no build step). Courses live in `courses/`, shared engines in
 - Before every commit: `node scripts/build-index.mjs && node scripts/check.mjs && node scripts/smoke.mjs`.
 - Work on a branch and open a PR; do not push to `main` unless the owner says so.
 - Facts must be correct; do not invent APIs, versions or numbers. Repo is public: no secrets, no private/employer details.
+- Progress, points and accounts: see `ACCOUNTS.md`. Any new course must store progress under a `studyhub-` localStorage key so it syncs and scores; never touch `shared/account.js` sync rules or `firestore.rules` without the owner.
