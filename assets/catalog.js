@@ -59,7 +59,6 @@ window.HUB_CATALOG = {
       accent: '#4fc3f7',
       accent2: '#a5e4ff',
       tags: ['Flutter', 'Android', 'iOS', 'Kotlin', 'Swift', 'Cross-platform', 'Performance', 'System design'],
-      origin: '',
       highlights: ['Beginner modules for Kotlin, Dart, Swift, Android and Flutter', 'Six-way technology comparison with a decision guide', 'Slow-network, payment and offline failure cases', 'Case studies taken from five production apps'],
       level: 'Beginner to senior',
     },
