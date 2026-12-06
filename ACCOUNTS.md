@@ -1,7 +1,7 @@
 # Accounts, profiles and progress
 
 Study Hub stays a static site on GitHub Pages. Sign-in and the database come from **Firebase** (free Spark plan):
-Firebase Authentication (Google, GitHub, email + password) and Cloud Firestore. There is no server to run.
+Firebase Authentication (Google, GitHub, email + password, phone) and Cloud Firestore. There is no server to run.
 
 ## How it works
 
@@ -22,6 +22,13 @@ Firebase Authentication (Google, GitHub, email + password) and Cloud Firestore. 
 **Data stored.** `progress/{uid}`: one private document with the saved progress. `profiles/{uid}`: name, handle, avatar URL, bio, stats; readable by others only if the user turns on "public". `handles/{handle}`: makes handles unique. Email addresses are never written to Firestore.
 
 **Points are computed in the browser**, so a determined user could fake their own leaderboard score. The rules cap the values; for a free study site that is a fair trade. If it ever matters, move scoring into a Cloud Function.
+
+## Current setup
+
+- Firebase project: `study-hub-80cf7`, web app "Study Hub Web" (config in `shared/account-config.js`).
+- Firestore: `(default)` database in `asia-south1`, rules and the leaderboard index deployed from this repo (`firebase deploy --only firestore`).
+- Sign-in providers: Email/Password and Google on. GitHub and Phone are turned on in the console (steps below).
+- Phone sign-in uses an invisible reCAPTCHA. Real SMS needs the Blaze (pay as you go) plan; on Spark, add test numbers under Authentication → Sign-in method → Phone.
 
 ## One-time setup (owner)
 

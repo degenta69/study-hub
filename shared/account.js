@@ -19,7 +19,7 @@
   /* ---------- the button in the top bar ---------- */
   function initials(n) { return String(n || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase(); }
   function avatar(u, size) {
-    var name = (A.profile && A.profile.name) || (u && (u.displayName || u.email)) || '';
+    var name = (A.profile && A.profile.name) || (u && (u.displayName || u.email || u.phoneNumber)) || '';
     var photo = (A.profile && A.profile.photo) || (u && u.photoURL);
     return photo ? '<img class="fam-ava" src="' + esc(photo) + '" alt="" width="' + size + '" height="' + size + '" referrerpolicy="no-referrer">' : '<span class="fam-ava" aria-hidden="true">' + esc(initials(name)) + '</span>';
   }
@@ -42,7 +42,11 @@
     'auth/account-exists-with-different-credential': 'You already have an account with this email through another sign-in method. Use that one.',
     'auth/too-many-requests': 'Too many attempts. Wait a minute and try again.', 'auth/network-request-failed': 'Network problem. Check your connection.',
     'auth/unauthorized-domain': 'This site is not yet allowed to sign people in (the owner must add the domain in Firebase).', 'auth/operation-not-allowed': 'This sign-in method is not switched on yet.',
-    'auth/requires-recent-login': 'For safety, sign out and sign in again, then retry.'
+    'auth/requires-recent-login': 'For safety, sign out and sign in again, then retry.',
+    'auth/invalid-phone-number': 'Enter the number with its country code, like +91 98765 43210.', 'auth/missing-phone-number': 'Enter your phone number.',
+    'auth/invalid-verification-code': 'That code is not right. Check the SMS and try again.', 'auth/code-expired': 'That code expired. Send a new one.',
+    'auth/captcha-check-failed': 'The robot check failed. Reload the page and try again.', 'auth/quota-exceeded': 'Too many SMS sent today. Try email or Google instead.',
+    'auth/billing-not-enabled': 'Phone sign-in is not available yet. Use Google, GitHub or email.'
   };
   function msg(e) { return ERR[e && e.code] || (e && e.message) || 'Something went wrong.'; }
   A.open = function (mode) {
@@ -53,31 +57,57 @@
         '<h2 id="famAuthH">Sign in to Study Hub</h2><p class="fam-auth-sub">Free. Your progress, points and streak follow you to every device and every course.</p>' +
         '<button type="button" class="fam-prov" data-p="google"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button>' +
         '<button type="button" class="fam-prov" data-p="github"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 00-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 015.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.4-5.27 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0012 .5z"/></svg>Continue with GitHub</button>' +
+        '<button type="button" class="fam-prov" data-phone><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/></svg>Continue with phone</button>' +
         '<div class="fam-or"><span>or with email</span></div>' +
         '<form class="fam-form" novalidate><label data-only="up">Name<input name="name" autocomplete="name" maxlength="40"></label>' +
         '<label>Email<input name="email" type="email" autocomplete="email" required></label>' +
         '<label>Password<input name="password" type="password" autocomplete="current-password" minlength="6" required></label>' +
         '<button type="submit" class="fam-go">Sign in</button>' +
-        '<p class="fam-auth-row"><button type="button" class="fam-link" data-mode>New here? Create an account</button><button type="button" class="fam-link" data-reset>Forgot password?</button></p></form>' +
+        '<p class="fam-auth-row"><button type="button" class="fam-link" data-switch>New here? Create an account</button><button type="button" class="fam-link" data-reset>Forgot password?</button></p></form>' +
+        '<form class="fam-form fam-phone" novalidate><label>Phone number<input name="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required></label>' +
+        '<label data-step="code">6-digit code from the SMS<input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></label>' +
+        '<button type="submit" class="fam-go" id="famPhoneGo">Send code</button>' +
+        '<p class="fam-auth-row"><button type="button" class="fam-link" data-back>← Other ways to sign in</button></p>' +
+        '<p class="fam-auth-fine">Protected by reCAPTCHA: the Google <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Privacy Policy</a> and <a href="https://policies.google.com/terms" rel="noopener" target="_blank">Terms of Service</a> apply. Standard SMS rates may apply.</p></form>' +
         '<p class="fam-auth-msg" role="status" aria-live="polite"></p>' +
-        '<p class="fam-auth-fine">We keep your name, email, avatar and study progress, nothing else. You can export or delete it all from your profile.</p></div>';
+        '<p class="fam-auth-fine">We keep your name, email or phone number, avatar and study progress, nothing else. You can export or delete it all from your profile.</p></div>';
       document.body.appendChild(dlg);
       var form = dlg.querySelector('form'), out = dlg.querySelector('.fam-auth-msg');
       var say = function (t, bad) { out.textContent = t; out.className = 'fam-auth-msg' + (bad ? ' bad' : ''); };
       var busy = function (on) { Array.prototype.forEach.call(dlg.querySelectorAll('button,input'), function (b) { b.disabled = on; }); };
-      var setMode = function (m) { dlg.dataset.mode = m; dlg.querySelector('#famAuthH').textContent = m === 'up' ? 'Create your free account' : 'Sign in to Study Hub'; dlg.querySelector('.fam-go').textContent = m === 'up' ? 'Create account' : 'Sign in'; dlg.querySelector('[data-mode]').textContent = m === 'up' ? 'Have an account? Sign in' : 'New here? Create an account'; form.password.autocomplete = m === 'up' ? 'new-password' : 'current-password'; say(''); };
+      var setMode = function (m) { dlg.dataset.mode = m; dlg.querySelector('#famAuthH').textContent = m === 'up' ? 'Create your free account' : m === 'phone' ? 'Sign in with your phone' : 'Sign in to Study Hub'; dlg.querySelector('.fam-go').textContent = m === 'up' ? 'Create account' : 'Sign in'; dlg.querySelector('[data-switch]').textContent = m === 'up' ? 'Have an account? Sign in' : 'New here? Create an account'; form.password.autocomplete = m === 'up' ? 'new-password' : 'current-password'; say(''); };
       A._setMode = setMode;
       dlg.addEventListener('click', function (e) {
         if (e.target === dlg || e.target.closest('[data-x]')) return close();
         var p = e.target.closest('[data-p]'); if (p) { busy(true); say('Opening ' + (p.dataset.p === 'google' ? 'Google' : 'GitHub') + '…'); providerSignIn(p.dataset.p).then(function () { busy(false); close(); }, function (er) { busy(false); say(msg(er), true); }); }
-        if (e.target.closest('[data-mode]')) setMode(dlg.dataset.mode === 'up' ? 'in' : 'up');
+        if (e.target.closest('[data-switch]')) setMode(dlg.dataset.mode === 'up' ? 'in' : 'up');
+        if (e.target.closest('[data-phone]')) { setMode('phone'); phoneConfirm = null; dlg.dataset.step = 'number'; dlg.querySelector('#famPhoneGo').textContent = 'Send code'; setTimeout(function () { pform.phone.focus(); }, 20); }
+        if (e.target.closest('[data-back]')) setMode('in');
         if (e.target.closest('[data-reset]')) { var em = form.email.value.trim(); if (!em) return say('Type your email above first, then press "Forgot password?".', true); busy(true); FB.sendPasswordResetEmail(auth, em).then(function () { busy(false); say('If that email has an account, a reset link is on its way.'); }, function (er) { busy(false); say(msg(er), true); }); }
       });
       dlg.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+      var pform = dlg.querySelector('.fam-phone');
+      pform.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!phoneConfirm) {
+          var num = pform.phone.value.replace(/[\s()-]/g, '');
+          if (!/^\+\d{8,15}$/.test(num)) return say(ERR['auth/invalid-phone-number'], true);
+          busy(true); say('Sending a code to ' + num + '…');
+          if (!recaptcha) recaptcha = new FB.RecaptchaVerifier(auth, 'famPhoneGo', { size: 'invisible' });
+          FB.signInWithPhoneNumber(auth, num, recaptcha).then(function (c) {
+            phoneConfirm = c; busy(false); dlg.dataset.step = 'code'; dlg.querySelector('#famPhoneGo').textContent = 'Verify and sign in'; say('Code sent. It can take a minute to arrive.'); pform.code.focus();
+          }, function (er) { busy(false); say(msg(er), true); try { recaptcha.clear(); } catch (x) {} recaptcha = null; });
+        } else {
+          var code = pform.code.value.trim(); if (!/^\d{6}$/.test(code)) return say('Enter the 6-digit code.', true);
+          busy(true); say('Checking the code…');
+          phoneConfirm.confirm(code).then(function () { busy(false); pform.reset(); phoneConfirm = null; close(); }, function (er) { busy(false); say(msg(er), true); });
+        }
+      });
       form.addEventListener('submit', function (e) {
         e.preventDefault(); var em = form.email.value.trim(), pw = form.password.value, up = dlg.dataset.mode === 'up';
         if (!em || !pw) return say('Email and password, please.', true);
         busy(true); say(up ? 'Creating your account…' : 'Signing in…');
+        if (up) pendingName = form.name.value.trim();
         var p = up ? FB.createUserWithEmailAndPassword(auth, em, pw).then(function (cr) { var n = form.name.value.trim(); return (n ? FB.updateProfile(cr.user, { displayName: n }) : Promise.resolve()).then(function () { FB.sendEmailVerification(cr.user).catch(function () {}); pendingName = n; }); }) : FB.signInWithEmailAndPassword(auth, em, pw);
         p.then(function () { busy(false); form.reset(); close(); }, function (er) { busy(false); say(msg(er), true); });
       });
@@ -88,7 +118,7 @@
   function close() { if (dlg) dlg.classList.remove('on'); }
 
   /* ---------- Firebase ---------- */
-  var FB, app, auth, db, pendingName = '';
+  var FB, app, auth, db, pendingName = '', recaptcha = null, phoneConfirm = null;
   function providerSignIn(name) {
     var p = name === 'google' ? new FB.GoogleAuthProvider() : new FB.GithubAuthProvider();
     if (name === 'github') p.addScope('read:user');
@@ -168,7 +198,7 @@
   function publish() {
     return A.stats().then(function (s) {
       var u = A.user, p = A.profile || {};
-      var doc = { name: (p.name || u.displayName || pendingName || slug(u.email)).slice(0, 40), handle: p.handle || '', photo: (p.photo != null ? p.photo : u.photoURL || '').slice(0, 400), bio: (p.bio || '').slice(0, 200), public: !!p.public,
+      var doc = { name: (p.name || u.displayName || pendingName || (u.email ? slug(u.email) : 'Learner ' + String(u.phoneNumber || u.uid).slice(-4))).slice(0, 40), handle: p.handle || '', photo: (p.photo != null ? p.photo : u.photoURL || '').slice(0, 400), bio: (p.bio || '').slice(0, 200), public: !!p.public,
         points: s.points, level: s.level, title: s.title, lessons: s.lessons, streak: s.streak, best: s.best, activeDays: s.activeDays,
         courses: Object.keys(s.courses).reduce(function (o, k) { var c = s.courses[k]; o[k] = { done: c.done, total: c.total, pct: c.pct }; return o; }, {}),
         badges: s.badges.filter(function (b) { return b.got; }).map(function (b) { return b.id; }), joined: p.joined || Date.now(), updated: FB.serverTimestamp() };

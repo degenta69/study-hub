@@ -102,6 +102,10 @@ a.card:hover,.lcard:hover{transform:translateY(-2px)}
 .fam-form{display:grid;gap:10px}
 .fam-form label{display:grid;gap:6px;font:600 13px/1 Inter,system-ui,sans-serif;color:#c3ccd8}
 .fam-auth[data-mode=in] [data-only=up]{display:none}
+.fam-phone,.fam-auth[data-mode=phone] .fam-prov,.fam-auth[data-mode=phone] .fam-or,.fam-auth[data-mode=phone] form:not(.fam-phone){display:none}
+.fam-auth[data-mode=phone] .fam-phone{display:grid}
+.fam-phone [data-step=code]{display:none}.fam-auth[data-step=code] .fam-phone [data-step=code]{display:grid}
+.grecaptcha-badge{visibility:hidden}
 .fam-form input{width:100%;box-sizing:border-box;min-height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.16);background:#0a0e15;color:#eef2f7;font:500 15px/1.2 Inter,system-ui,sans-serif;padding:0 12px;outline:none}
 .fam-pal .fam-form input{border-bottom:1px solid rgba(255,255,255,.16);padding:0 12px}
 .fam-form input:focus{border-color:var(--fam-accent)}

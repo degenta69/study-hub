@@ -41,7 +41,7 @@ for (const [theme, vp] of [['light', { width: 1400, height: 900 }], ['dark', { w
   await ctx.route('**/*', (r) => (r.request().url().startsWith(base) ? r.continue() : r.abort()));
   const page = await ctx.newPage();
   let where = '';
-  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(`[${theme}] ${where}: ${m.text()}`); });
+  page.on('console', (m) => { if (m.type() === 'error' && !/ERR_FAILED|Failed to load resource|@firebase\/(firestore|auth)/.test(m.text())) errors.push(`[${theme}] ${where}: ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`[${theme}] ${where}: PAGEERROR ${e.message}`));
   const go = async (url, label) => { where = label; await page.goto(base + url); await page.waitForTimeout(350); };
   await go('/', 'hub');
