@@ -21,7 +21,7 @@
       .map(function (t) { return '<div class="card tile"><b>' + t[0] + '</b><span>' + t[1] + '</span>' + (t[2] ? '<em>' + t[2] + '</em>' : '') + '</div>'; }).join('') + '</div>';
   }
   function courses(C, mine) {
-    var ks = CAT.courses.filter(function (c) { return C[c.slug]; });
+    var ks = CAT.courses.filter(function (c) { return C[c.slug]; }).concat(Object.keys(C).filter(function (k) { return C[k].own; }).map(function (k) { return { slug: k, title: C[k].title, accent: C[k].accent, path: C[k].href }; }));
     return '<section><h2>Courses <small>progress counts in every course, including ones added later</small></h2><div class="courses">' + ks.map(function (c) {
       var x = C[c.slug], ex = x.extra || [];
       return '<div class="card course" style="--c:' + c.accent + '"><h3>' + esc(c.title) + '<span>' + (x.pct || 0) + '%</span></h3>' +
@@ -31,6 +31,17 @@
         (mine ? '<a class="btn" href="../' + c.path + '">' + (x.done ? 'Continue' : 'Start') + ' →</a>' : '') + '</div>';
     }).join('') + '</div></section>';
   }
+  var mine = null, mineErr = '';
+  function made() {
+    if (!A || !A.configured) return '';
+    var body = !A.user ? '<p class="fine">Sign in to keep your own courses in your account.</p>' : mineErr ? '<p class="fine">' + esc(mineErr) + '</p>' : mine == null ? '<p class="fine">Loading…</p>' : !mine.length ? '<p class="fine">You have not made a course yet. Turn your notes into one and track your progress through it.</p>' :
+      '<div class="courses">' + mine.map(function (c) {
+        return '<div class="card course" style="--c:' + esc(c.accent) + '"><h3>' + esc(c.title) + '<span>' + esc({ private: 'private', link: 'link', public: 'public' }[c.visibility]) + '</span></h3><p>' + c.lessonCount + ' lessons' + (c.kicker ? ' · ' + esc(c.kicker) : '') + '</p><div class="row"><a class="btn" href="../u/?c=' + esc(c.id) + '">Study</a><a class="btn" href="../create/#' + esc(c.id) + '">Edit</a></div></div>';
+      }).join('') + '</div>';
+    return '<section><h2>Courses you made <small><a href="../create/#new">+ Create a course</a></small></h2>' + body + '</section>';
+  }
+  function loadMine() { if (!A || !A.user || mine) return; A.myCourses().then(function (l) { mine = l; route(); }, function (e) { mine = []; mineErr = 'Could not load your courses (' + (e.code || e.message) + ').'; route(); }); }
+
   function heat(act) {
     var T = window.HubTrack, cells = [], d = new Date(); d.setHours(0, 0, 0, 0);
     var today = T.day(d.getTime()), start = new Date(d); start.setDate(start.getDate() - 7 * 25 - start.getDay());
@@ -91,7 +102,7 @@
     else if (A && !A.configured) banner = '<div class="banner"><span><b>Saved in this browser.</b> Accounts are not switched on for this copy of Study Hub yet, so progress stays on this device. Export it below to move it.</span></div>';
     else if (u && !p.public) banner = '<div class="banner"><span><b>Your profile is private.</b> Turn on "Show my profile" in Settings to appear on the leaderboard.</span><a class="btn" href="#settings">Settings</a></div>';
     root.innerHTML = hero(name, p.handle, p.photo || (u && u.photoURL), p.bio, s, u ? (p.public ? '<span class="tag p">public</span>' : '<span class="tag mute">private</span>') : '<span class="tag mute">guest</span>') +
-      banner + tiles(s) + courses(s.courses, true) + heat(s.activity) + badges(s.badges) + boardHtml(u && u.uid) + settings();
+      banner + tiles(s) + courses(s.courses, true) + made() + heat(s.activity) + badges(s.badges) + boardHtml(u && u.uid) + settings();
     var hw = root.querySelector('.heat-wrap'); if (hw) hw.scrollLeft = hw.scrollWidth;
     wire();
   }
@@ -151,6 +162,6 @@
   route();
   (function wait() {
     if (!window.HubAccount) return setTimeout(wait, 50);
-    window.HubAccount.onChange(function (acc) { A = acc; loadBoard(); route(); });
+    window.HubAccount.onChange(function (acc) { A = acc; loadBoard(); loadMine(); route(); });
   })();
 })();

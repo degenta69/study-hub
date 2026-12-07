@@ -13,7 +13,7 @@
   var T = window.HubTrack;
   if (!T) {
     var SP = Storage.prototype, rawSet = SP.setItem, rawRemove = SP.removeItem;
-    var LEGACY = ['backend-sprint-v2', 'dotnet-zero-v1'], PREFIX = ['studyhub-', 'studio:'], SKIP = /^studyhub-(theme|sync|account|activity)/;
+    var LEGACY = ['backend-sprint-v2', 'dotnet-zero-v1'], PREFIX = ['studyhub-', 'studio:'], SKIP = /^studyhub-(theme|sync|account|activity|draft)/;
     T = window.HubTrack = {
       prefixes: PREFIX, legacy: LEGACY,
       isTracked: function (k) { if (typeof k !== 'string' || SKIP.test(k)) return false; if (LEGACY.indexOf(k) >= 0) return true; for (var i = 0; i < PREFIX.length; i++) if (k.indexOf(PREFIX[i]) === 0) return true; return false; },
@@ -56,7 +56,7 @@
     bar.innerHTML = '<a class="fam-home" href="' + ROOT + '" aria-label="Study Hub home">' + logo + '<span class="n">' + CAT.site.name + '</span></a>' +
       '<div class="fam-nav" role="navigation" aria-label="Courses">' + CAT.courses.map(function (c) {
         return '<a href="' + ROOT + c.path + '" style="--c:' + c.accent + '"' + (cur && cur.slug === c.slug ? ' aria-current="true"' : '') + '><span class="fam-dot"></span>' + c.title + '</a>';
-      }).join('') + '<a href="' + ROOT + '#library">Library</a></div>' +
+      }).join('') + '<a href="' + ROOT + '#library">Library</a><a href="' + ROOT + 'create/">Create</a></div>' +
       '<button type="button" class="fam-btn" id="famSearch" aria-label="Search all lessons"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="fam-lbl">Search</span><kbd>Ctrl K</kbd></button>' +
       '<span class="fam-acct" data-acct></span>' +
       '<button type="button" class="fam-btn icon" id="famTheme" aria-label="Toggle light and dark theme" title="Theme"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>';

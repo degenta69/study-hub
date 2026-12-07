@@ -62,7 +62,7 @@
       '<div class="cstats">' + statsFor(c) + '</div>' +
       '<div class="crow"><a class="btn" href="' + c.path + '">Open course <span aria-hidden="true">→</span></a>' + '<span class="cprog" data-prog="' + esc(c.slug) + '"></span>' + '<span class="tag">' + esc(c.level) + '</span></div></article>';
   }).join('') +
-    '<article class="course next reveal"><span class="k">Next</span><h3>Your next resource lives here.</h3><p class="b">Notes, cheat sheets, courses, anything you build to learn. Add it once and it shows up in search, the library and this page.</p><div class="crow"><a class="btn" href="#add" style="--c:var(--ink);background:var(--ink);color:var(--bg)">How to add one</a></div></article>';
+    '<article class="course next reveal"><span class="k">Yours</span><h3>Your own course lives here.</h3><p class="b">Turn your notes, videos, PDFs and questions into a course, then track your progress through it like any other. No code needed.</p><div class="crow"><a class="btn" href="create/#new" style="--c:var(--ink);background:var(--ink);color:var(--bg)">How to add one</a></div></article>';
   $$('.course').forEach(function (el) {
     el.addEventListener('pointermove', function (e) {
       var r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
@@ -205,6 +205,18 @@
   $('#lineage').innerHTML = CAT.courses.map(function (c) {
     return '<div class="lrow" style="--c:' + c.accent + '"><b><i></i>' + esc(c.title) + '</b><a href="' + c.path + '">Open the course</a>' + '<span class="lprog" data-prog="' + esc(c.slug) + '"></span>' + '<a href="' + CAT.site.repo + '/tree/main/' + c.path.replace(/\/$/, '') + '" rel="noopener">Source on GitHub ↗</a></div>';
   }).join('');
+
+  /* ---------- community courses (made by learners, public) ---------- */
+  function drawCommunity(A) {
+    var el = $('#communityList'); if (!el) return;
+    if (!A.configured) { el.innerHTML = '<p class="note">Community courses appear here when accounts are switched on.</p>'; return; }
+    A.publicCourses(12).then(function (list) {
+      el.innerHTML = list.length ? list.map(function (c) {
+        return '<a class="ccard" style="--c:' + esc(c.accent) + '" href="u/?c=' + esc(c.id) + '"><em>' + esc(c.kicker || 'Community course') + '</em><b>' + esc(c.title) + '</b><span>' + esc((c.intro || '').slice(0, 140)) + '</span><small>' + c.lessonCount + ' lessons · by ' + esc(c.ownerName) + '</small></a>';
+      }).join('') : '<p class="note">No public courses yet. <a href="create/#new">Make the first one.</a></p>';
+    }, function () { el.innerHTML = '<p class="note">Community courses could not load right now.</p>'; });
+  }
+  (function waitCommunity(n) { if (window.HubAccount) window.HubAccount.onChange(function once(A) { if (once.done) return; once.done = true; drawCommunity(A); }); else if (n < 200) setTimeout(function () { waitCommunity(n + 1); }, 50); })(0);
 
   /* ---------- your progress (shared/account.js + shared/progress.js) ---------- */
   function drawYou(A) {

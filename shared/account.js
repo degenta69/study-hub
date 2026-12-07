@@ -200,7 +200,7 @@
       var u = A.user, p = A.profile || {};
       var doc = { name: (p.name || u.displayName || pendingName || (u.email ? slug(u.email) : 'Learner ' + String(u.phoneNumber || u.uid).slice(-4))).slice(0, 40), handle: p.handle || '', photo: (p.photo != null ? p.photo : u.photoURL || '').slice(0, 400), bio: (p.bio || '').slice(0, 200), public: !!p.public,
         points: s.points, level: s.level, title: s.title, lessons: s.lessons, streak: s.streak, best: s.best, activeDays: s.activeDays,
-        courses: Object.keys(s.courses).reduce(function (o, k) { var c = s.courses[k]; o[k] = { done: c.done, total: c.total, pct: c.pct }; return o; }, {}),
+        courses: Object.keys(s.courses).filter(function (k) { return !s.courses[k].own; }).reduce(function (o, k) { var c = s.courses[k]; o[k] = { done: c.done, total: c.total, pct: c.pct }; return o; }, {}),
         badges: s.badges.filter(function (b) { return b.got; }).map(function (b) { return b.id; }), joined: p.joined || Date.now(), updated: FB.serverTimestamp() };
       return (doc.handle ? Promise.resolve(doc.handle) : claimHandle(slug(doc.name), 0)).then(function (h) {
         doc.handle = h; A.profile = Object.assign({}, doc, { updated: Date.now() });
@@ -234,10 +234,35 @@
     return FB.getDoc(FB.doc(db, 'handles', String(handle).toLowerCase())).then(function (h) { if (!h.exists()) return null; return FB.getDoc(FB.doc(db, 'profiles', h.data().uid)); })
       .then(function (s) { return s && s.exists() ? Object.assign({ uid: s.id }, s.data()) : null; });
   };
+  /* ---------- courses made by learners: courses/{id} (see create/ and u/) ---------- */
+  var fbResolve, fbReject, fbReady = new Promise(function (ok, no) { fbResolve = ok; fbReject = no; });
+  fbReady.catch(function () {});
+  A.ready$ = function () { return fbReady; };
+  function courseDoc(snap) { var d = snap.data(); d.id = snap.id; return d; }
+  A.getCourse = function (id) { return fbReady.then(function () { return FB.getDoc(FB.doc(db, 'courses', id)); }).then(function (s) { return s.exists() ? courseDoc(s) : null; }); };
+  A.myCourses = function () {
+    if (!A.user) return Promise.resolve([]);
+    return FB.getDocs(FB.query(FB.collection(db, 'courses'), FB.where('owner', '==', A.user.uid), FB.limit(100)))
+      .then(function (qs) { var out = []; qs.forEach(function (d) { out.push(courseDoc(d)); }); return out.sort(function (a, b) { return (b.updated || 0) - (a.updated || 0); }); });
+  };
+  A.publicCourses = function (n) {
+    return fbReady.then(function () { return FB.getDocs(FB.query(FB.collection(db, 'courses'), FB.where('visibility', '==', 'public'), FB.orderBy('updated', 'desc'), FB.limit(n || 24))); })
+      .then(function (qs) { var out = []; qs.forEach(function (d) { out.push(courseDoc(d)); }); return out; });
+  };
+  A.saveCourse = function (c) {
+    if (!A.user) return Promise.reject(new Error('Sign in to save your course.'));
+    var p = A.profile || {}, id = c.id, ref = id ? FB.doc(db, 'courses', id) : FB.doc(FB.collection(db, 'courses'));
+    var data = { v: 1, owner: A.user.uid, ownerName: String(p.name || A.user.displayName || 'A learner').slice(0, 40), ownerHandle: p.public && p.handle ? p.handle : '',
+      title: c.title, kicker: c.kicker || '', intro: c.intro || '', accent: c.accent, visibility: c.visibility, modules: c.modules, lessons: c.lessons,
+      lessonCount: c.lessons.length, created: c.created || Date.now(), updated: Date.now() };
+    return FB.setDoc(ref, data).then(function () { data.id = ref.id; return data; });
+  };
+  A.deleteCourse = function (id) { return FB.deleteDoc(FB.doc(db, 'courses', id)); };
+
   A.exportData = function () { return { exported: new Date().toISOString(), profile: A.profile, progress: localState() }; };
   A.deleteAccount = function () {
     var u = A.user, h = A.profile && A.profile.handle;
-    return Promise.all([FB.deleteDoc(FB.doc(db, 'progress', u.uid)), FB.deleteDoc(FB.doc(db, 'profiles', u.uid)), h ? FB.deleteDoc(FB.doc(db, 'handles', h)) : null])
+    return A.myCourses().then(function (cs) { return Promise.all(cs.map(function (c) { return A.deleteCourse(c.id); })); }).then(function () { return Promise.all([FB.deleteDoc(FB.doc(db, 'progress', u.uid)), FB.deleteDoc(FB.doc(db, 'profiles', u.uid)), h ? FB.deleteDoc(FB.doc(db, 'handles', h)) : null]); })
       .then(function () { return FB.deleteUser(u); })
       .then(function () { T.keys().concat(['studyhub-sync-meta', 'studyhub-activity', 'studyhub-sync-uid']).forEach(function (k) { T.remove(k); }); location.href = ROOT; });
   };
@@ -246,10 +271,10 @@
   A.stats().then(render, function () {});
   load('shared/account-config.js', function () {
     var cfg = window.STUDYHUB_FIREBASE;
-    if (!cfg || !cfg.apiKey) { emit(); return; }
+    if (!cfg || !cfg.apiKey) { fbReject(new Error('Accounts are not switched on for this site.')); emit(); return; }
     A.configured = true; render();
     need('StudyFB', 'shared/vendor/firebase.js').then(function () {
-      FB = window.StudyFB; app = FB.initializeApp(cfg); auth = FB.getAuth(app); db = FB.getFirestore(app);
+      FB = window.StudyFB; app = FB.initializeApp(cfg); auth = FB.getAuth(app); db = FB.getFirestore(app); fbResolve();
       FB.getRedirectResult(auth).catch(function (e) { A.authError = msg(e); });
       FB.onAuthStateChanged(auth, function (u) {
         A.user = u || null;
@@ -257,6 +282,6 @@
         FB.getDoc(FB.doc(db, 'profiles', u.uid)).then(function (s) { A.profile = s.exists() ? s.data() : null; }, function () {})
           .then(function () { return sync(); }).then(emit, emit);
       });
-    }, function () { A.configured = false; emit(); });
+    }, function (e) { A.configured = false; fbReject(e || new Error('Could not load sign-in.')); emit(); });
   });
 })();

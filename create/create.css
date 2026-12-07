@@ -1,0 +1,85 @@
+/* Study Hub course builder (uses the profile page tokens from me/me.css) */
+.cr .kick{font:700 12px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--g);margin:0 0 12px}
+.cr-hero{padding:16px 0 8px}
+.cr-hero h1{font-size:clamp(30px,5vw,52px);line-height:1.05}
+.cr-hero .lede{max-width:64ch;color:var(--soft);font-size:17px;margin:14px 0 20px}
+.cr .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.cr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.cr-item{display:grid;gap:8px;padding:18px;border-top:3px solid var(--c);text-decoration:none;align-content:start}
+.cr-item b{font:700 18px/1.25 var(--display)}
+.cr-item>span:not(.tag){color:var(--soft);font-size:13.5px}
+.cr-item .tag{justify-self:start}
+.btn.small{min-height:32px;padding:0 12px;font-size:13px}
+
+/* editor */
+.cr-top{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:4px 0 16px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.crumb{color:var(--soft);text-decoration:none;font-size:14px;white-space:nowrap}
+.crumb:hover{color:var(--ink)}
+.cr-title{width:100%;background:transparent;border:0;border-bottom:2px solid transparent;color:var(--ink);font:700 clamp(20px,2.6vw,30px)/1.2 var(--display);padding:6px 2px;outline:none}
+.cr-title:focus{border-bottom-color:var(--g)}
+.cr-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.cr-status{color:var(--faint);font-size:13px;white-space:nowrap}
+.cr-body{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr);gap:16px;align-items:start}
+.cr-outline{position:sticky;top:12px;padding:10px;max-height:calc(100vh - 24px);overflow:auto}
+.ol-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink);font:500 14px/1.3 var(--text);padding:8px 10px;border-radius:9px;cursor:pointer;min-height:36px}
+.ol-item:hover{background:var(--surface2)}
+.ol-item.on{background:color-mix(in srgb,var(--g) 16%,transparent);box-shadow:inset 3px 0 0 var(--g)}
+.ol-course{font-weight:700}
+.ol-course .dot{width:12px;height:12px;border-radius:4px;flex:none}
+.ol-mod{margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
+.ol-mrow,.ol-lrow{display:flex;align-items:center;gap:2px}
+.ol-mtitle{font:700 12.5px/1.3 var(--mono);color:var(--soft);text-transform:uppercase;letter-spacing:.04em}
+.ol-lesson{padding-left:14px}
+.ol-n{font:600 12px/1 var(--mono);color:var(--faint);width:18px;flex:none}
+.ol-t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.ol-empty{font:600 10.5px/1 var(--mono);color:var(--amber);border:1px solid color-mix(in srgb,var(--amber) 50%,transparent);padding:3px 5px;border-radius:5px}
+.ol-tools{display:flex;opacity:.4;transition:opacity .15s}
+.ol-mrow:hover .ol-tools,.ol-lrow:hover .ol-tools,.ol-tools:focus-within{opacity:1}
+.ic{width:28px;height:28px;border-radius:7px;border:0;background:transparent;color:var(--soft);font-size:15px;cursor:pointer;flex:none}
+.ic:hover:not(:disabled){background:var(--surface2);color:var(--ink)}
+.ic:disabled{opacity:.25;cursor:default}
+.ol-add{display:block;border:0;background:transparent;color:var(--g);font:600 13px/1 var(--text);padding:9px 10px 9px 32px;cursor:pointer;border-radius:8px}
+.ol-add:hover{background:var(--surface2)}
+.ol-addm{padding-left:10px;margin-top:10px;border-top:1px solid var(--line);border-radius:0 0 8px 8px;width:100%;text-align:left}
+.ol-count{padding:0 10px}
+
+.cr-pane{padding:22px;display:grid;gap:16px}
+.fl{display:grid;gap:7px}
+.fl>span{font:600 13.5px/1.3 var(--text);color:var(--ink)}
+.fl>span em,.sub h3 em{font-style:normal;font-weight:500;color:var(--faint);font-size:12.5px}
+.cr input[type=text],.cr input[type=url],.cr input[type=number],.cr textarea,.cr select{width:100%;min-height:42px;border-radius:10px;border:1px solid var(--line2);background:var(--bg2);color:var(--ink);font:500 15px/1.5 var(--text);padding:9px 12px}
+.cr textarea{resize:vertical}
+.cr input:focus,.cr textarea:focus,.cr select:focus{outline:2px solid var(--g);outline-offset:1px;border-color:transparent}
+.fl.inline{grid-template-columns:auto minmax(160px,260px);align-items:center;gap:10px}
+.two{display:grid;grid-template-columns:140px minmax(0,1fr);gap:12px}
+.sub{display:grid;gap:10px;padding-top:14px;border-top:1px solid var(--line)}
+.sub h3{font-size:15px;margin:0}
+.sub.row{justify-content:space-between}
+.resrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;align-items:center}
+.qz{display:grid;gap:8px;padding:14px;border-radius:12px;background:var(--surface2)}
+.qz-h{display:flex;justify-content:space-between;align-items:center}
+.opt{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:8px;align-items:center}
+.opt input[type=radio]{width:18px;height:18px;accent-color:var(--g)}
+.warn{margin:-8px 0 0;color:var(--amber);font-size:13px}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:34px;height:34px;border-radius:10px;border:2px solid transparent;cursor:pointer}
+.sw.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.vis{display:grid;gap:8px}
+.vis-o{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 10px;padding:12px 14px;border-radius:12px;border:1px solid var(--line2);cursor:pointer}
+.vis-o.on{border-color:var(--g);background:color-mix(in srgb,var(--g) 8%,transparent)}
+.vis-o input{grid-row:span 2;margin-top:3px;accent-color:var(--g)}
+.vis-o span{color:var(--soft);font-size:13px}
+.sw-l{display:flex;gap:8px;align-items:center;font-size:14px}
+
+.cr-modal{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:12px;background:rgba(5,7,12,.6);backdrop-filter:blur(4px)}
+.cr-modal-box{width:min(720px,100%);max-height:94vh;overflow:auto;padding:22px;display:grid;gap:12px}
+.cr-modal-box h2{font-size:22px}
+.cr-modal-box code{font:500 12.5px var(--mono);background:var(--surface2);padding:1px 5px;border-radius:5px}
+.cr-modal-box textarea{font:500 14px/1.5 var(--mono)}
+
+@media (max-width:900px){
+  .cr-top{grid-template-columns:minmax(0,1fr)}.cr-actions{justify-content:flex-start}
+  .cr-body{grid-template-columns:minmax(0,1fr)}.cr-outline{position:static;max-height:none}
+  .ol-tools{opacity:1}
+}
+@media (max-width:560px){.two,.resrow{grid-template-columns:minmax(0,1fr)}.resrow .ic{justify-self:end}.cr-pane{padding:16px}.fl.inline{grid-template-columns:minmax(0,1fr)}}

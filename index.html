@@ -170,17 +170,19 @@
 
 <!-- ADD -->
 <section class="sec" id="add">
-  <div class="wrap narrow">
-    <p class="kicker reveal">Grow the family</p>
-    <h2 class="reveal d1">Adding your next resource takes three steps.</h2>
-    <ol class="steps reveal d2">
-      <li><b>Drop it in.</b> Put the page (or app) in <code>courses/&lt;your-slug&gt;/index.html</code>. Use relative links only.</li>
-      <li><b>List it.</b> Add one entry to <code>assets/catalog.js</code>: title, blurb, accent colour, original link.</li>
-      <li><b>Wire the shell.</b> Add the two shared lines to its <code>&lt;head&gt;</code>, then run <code>node scripts/build-index.mjs</code> and push.</li>
+  <div class="wrap">
+    <p class="kicker reveal">Make your own</p>
+    <h2 class="reveal d1">Turn your notes into a course.</h2>
+    <p class="sub reveal d2">No code needed. Paste your notes or build it lesson by lesson, then study it here: Study Hub tracks your progress, points and streak in it just like every other course. Keep it private, share a link with your class, or publish it for everyone.</p>
+    <ol class="mksteps reveal d2">
+      <li><b>Write or paste.</b> Use <code>#</code> for sections and <code>##</code> for lessons, or fill in simple forms.</li>
+      <li><b>Add your material.</b> Key points, a YouTube video, links to your PDFs and slides, and quiz questions.</li>
+      <li><b>Study and share.</b> Mark lessons done, answer the quizzes, and watch your profile grow.</li>
     </ol>
-    <pre class="code reveal d3"><code>&lt;link rel="stylesheet" href="../../shared/family.css"&gt;
-&lt;script src="../../shared/family.js"&gt;&lt;/script&gt;</code></pre>
-    <p class="note reveal">That gives the new page the family top bar, search, theme toggle, progress line and the "keep going" footer for free. Details are in <a href="https://github.com/degenta69/study-hub/blob/main/ADDING-A-RESOURCE.md" rel="noopener">ADDING-A-RESOURCE.md</a>.</p>
+    <div class="cta reveal d3"><a class="btn primary" href="create/#new">Create a course <span aria-hidden="true">→</span></a><a class="btn ghost" href="create/">Your courses</a></div>
+    <h3 class="lineage-h reveal" id="community">Community courses</h3>
+    <div class="ccomm" id="communityList"><p class="note">Loading community courses…</p></div>
+    <p class="note reveal">Developers: to add a course to the hub itself (with code samples, visuals and search), see <a href="https://github.com/degenta69/study-hub/blob/main/ADDING-A-RESOURCE.md" rel="noopener">ADDING-A-RESOURCE.md</a>.</p>
   </div>
 </section>
 </main>

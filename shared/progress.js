@@ -7,7 +7,7 @@
    courses built on shared/course.js are scored automatically): */
 (function () {
   'use strict';
-  var POINTS = { lesson: 10, step: 2, visualDone: 10, quizRight: 3, quizTried: 1, review: 5, build: 5, design: 15, activeDay: 5 };
+  var POINTS = { ownLesson: 5, ownQuiz: 1, lesson: 10, step: 2, visualDone: 10, quizRight: 3, quizTried: 1, review: 5, build: 5, design: 15, activeDay: 5 };
 
   function snapshotLocal() {
     var T = window.HubTrack, keys = {}; if (!T) return { keys: keys, activity: {} };
@@ -42,12 +42,35 @@
         points: steps * POINTS.step + full * POINTS.visualDone + designs * POINTS.design };
     }
   };
+  /* quiz answers on the shared engine: quiz {lesson: {q: option}}, ok {lesson: {q: true|false}} (ok was added later;
+     answers saved before it count as tried) */
+  function quizOf(st) {
+    var right = 0, tried = 0;
+    Object.keys(st.quiz || {}).forEach(function (l) { Object.keys(st.quiz[l] || {}).forEach(function (q) { tried++; if (st.ok && st.ok[l] && st.ok[l][q] === true) right++; }); });
+    return { right: right, tried: tried };
+  }
+  /* courses learners made (u/?c=<id>): studyhub-course-u-<id>, with { info: { title, total, accent } } saved by the
+     engine. They earn fewer points than the hub's own courses, so the leaderboard stays fair. */
+  function ownCourses(S, C) {
+    var pts = 0, lessons = 0, right = 0, tried = 0;
+    Object.keys(S.keys).forEach(function (k) {
+      var m = k.match(/^studyhub-course-u-([\w-]+)$/); if (!m) return;
+      var st = parse(S.keys[k], {}), info = st.info || {}, done = count(st.done), q = quizOf(st), total = Math.max(info.total || 0, done);
+      if (!done && !q.tried) return;
+      var p = done * POINTS.ownLesson + q.right * POINTS.ownQuiz;
+      C['u-' + m[1]] = { title: info.title || 'Your course', short: info.title || 'Your course', accent: /^#[0-9a-fA-F]{6}$/.test(info.accent || '') ? info.accent : '#64748b', href: 'u/?c=' + m[1], own: true,
+        done: done, total: total, unit: 'lessons', pct: total ? Math.min(100, Math.round(done / total * 100)) : 0, extra: [[q.right, 'quiz answer right', 'quiz answers right']], points: p };
+      pts += p; lessons += done; right += q.right; tried += q.tried;
+    });
+    return { points: pts, lessons: lessons, right: right, tried: tried };
+  }
+
   /* any course on the shared engine: studyhub-course-<slug> = { done: {id: 1}, quiz: {id: {q: option}} } */
   function generic(S, c, I) {
-    var st = parse(S.keys[c.progressKey || 'studyhub-course-' + c.slug], {}), done = count(st.done), tried = 0;
-    Object.keys(st.quiz || {}).forEach(function (l) { tried += Object.keys(st.quiz[l] || {}).length; });
+    var st = parse(S.keys[c.progressKey || 'studyhub-course-' + c.slug], {}), done = count(st.done), q = quizOf(st);
     var g = I.stats.courses && I.stats.courses[c.slug], total = g ? g.lessons : done;
-    return { done: done, total: total, unit: 'lessons', quizRight: 0, quizTried: tried, extra: [[tried, 'quiz answer', 'quiz answers']], points: done * POINTS.lesson + tried * POINTS.quizTried * 2 };
+    return { done: done, total: total, unit: 'lessons', quizRight: q.right, quizTried: q.tried, extra: [[q.right, 'quiz answer right', 'quiz answers right']],
+      points: done * POINTS.lesson + q.right * POINTS.quizRight + (q.tried - q.right) * POINTS.quizTried };
   }
 
   var TITLES = ['Curious', 'Learner', 'Apprentice', 'Practitioner', 'Builder', 'Engineer', 'Senior', 'Staff', 'Principal', 'Architect'];
@@ -76,7 +99,8 @@
     ['streak7', 'One week', 'Study 7 days in a row', function (s) { return s.best >= 7; }],
     ['streak30', 'Habit', 'Study 30 days in a row', function (s) { return s.best >= 30; }],
     ['poly', 'Polyglot', 'Make progress in 3 different courses', function (s, C) { return Object.keys(C).filter(function (k) { return C[k].done > 0; }).length >= 3; }],
-    ['finish', 'Finisher', 'Complete any course', function (s, C) { return Object.keys(C).some(function (k) { return C[k].total > 0 && C[k].pct >= 100; }); }]
+    ['finish', 'Finisher', 'Complete any Study Hub course', function (s, C) { return Object.keys(C).some(function (k) { return !C[k].own && C[k].total > 0 && C[k].pct >= 100; }); }],
+    ['self', 'Self-taught', 'Finish 10 lessons in courses made by learners', function (s, C) { return Object.keys(C).filter(function (k) { return C[k].own; }).reduce(function (n, k) { return n + C[k].done; }, 0) >= 10; }]
   ];
 
   function summary(CAT, IDX, S) {
@@ -90,6 +114,7 @@
       if (r.unit === 'lessons') lessons += r.done; else { lessons += r.lessonsDone || 0; visualDone += r.lessonsDone || 0; }
       designs += r.designs || 0;
     });
+    var own = ownCourses(S, C); pts += own.points; lessons += own.lessons; right += own.right; tried += own.tried;
     var st = streaks(S.activity); pts += st.active * POINTS.activeDay;
     var out = { points: pts, lessons: lessons, quizRight: right, quizTried: tried, visualDone: visualDone, designs: designs, streak: st.current, best: st.best, activeDays: st.active, courses: C, activity: S.activity || {} };
     var lv = level(pts); out.level = lv.level; out.title = lv.title; out.next = lv;

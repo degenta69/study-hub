@@ -34,6 +34,29 @@ service cloud.firestore {
         && d.courses is map && d.badges is list && d.badges.size() <= 50;
     }
 
+    // Courses made by learners. private: only the owner; link: anyone with the id; public: also listed.
+    match /courses/{courseId} {
+      allow get: if resource.data.visibility in ['link', 'public'] || (signedIn() && resource.data.owner == request.auth.uid);
+      allow list: if resource.data.visibility == 'public' || (signedIn() && resource.data.owner == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.owner == request.auth.uid && validCourse(request.resource.data);
+      allow update: if signedIn() && resource.data.owner == request.auth.uid && request.resource.data.owner == request.auth.uid && validCourse(request.resource.data);
+      allow delete: if signedIn() && resource.data.owner == request.auth.uid;
+    }
+    function validCourse(d) {
+      return d.keys().hasOnly(['v', 'owner', 'ownerName', 'ownerHandle', 'title', 'kicker', 'intro', 'accent', 'visibility', 'modules', 'lessons', 'lessonCount', 'created', 'updated'])
+        && d.title is string && d.title.size() > 0 && d.title.size() <= 80
+        && d.kicker is string && d.kicker.size() <= 60
+        && d.intro is string && d.intro.size() <= 1200
+        && d.ownerName is string && d.ownerName.size() <= 40
+        && d.ownerHandle is string && d.ownerHandle.size() <= 20
+        && d.accent is string && d.accent.matches('^#[0-9a-fA-F]{6}$')
+        && d.visibility in ['private', 'link', 'public']
+        && d.modules is list && d.modules.size() <= 40
+        && d.lessons is list && d.lessons.size() <= 300
+        && d.lessonCount is int && d.lessonCount == d.lessons.size()
+        && d.created is int && d.updated is int;
+    }
+
     // Handle -> uid, so handles are unique and public links work.
     match /handles/{handle} {
       allow get: if true;

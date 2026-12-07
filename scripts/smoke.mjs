@@ -63,8 +63,9 @@ for (const [theme, vp] of [['light', { width: 1400, height: 900 }], ['dark', { w
   }
   await go('/courses/visual-lab/studio.html', 'studio');
   await go('/me/', 'profile'); await go('/me/#@nobody', 'public profile');
+  await go('/create/', 'course builder'); await go('/create/#new', 'new course');
   await ctx.close();
 }
 await browser.close(); server.close();
 if (errors.length) { console.error(errors.length + ' error(s):\n' + [...new Set(errors)].join('\n')); process.exit(1); }
-console.log(`Smoke test passed: hub, ${cat.courses.length} courses, ${vlessons.length} visual lessons, profile, studio (light desktop + dark mobile).`);
+console.log(`Smoke test passed: hub, ${cat.courses.length} courses, ${vlessons.length} visual lessons, profile, course builder, studio (light desktop + dark mobile).`);

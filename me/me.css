@@ -138,3 +138,7 @@ details.how td{padding:5px 14px 5px 0;border-bottom:1px solid var(--line)}
   .board li a{grid-template-columns:26px 32px minmax(0,1fr) auto;gap:10px;padding:10px 12px}.board .st{display:none}
 }
 @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+.course .row{display:flex;gap:8px;flex-wrap:wrap}
+.course .row .btn{min-height:34px;font-size:13px}
+.me h2 small a{color:var(--g);text-decoration:none;font-weight:600}

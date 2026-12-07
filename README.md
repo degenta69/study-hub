@@ -85,3 +85,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [ADDING-A-RESOURCE.md](ADDING-A-RESOU
 ## Accounts and progress
 
 Learners can study as guests or sign in (Google, GitHub or email) to keep progress, points, streaks and badges across devices, with an optional public profile and leaderboard. It runs on Firebase with no server; see [ACCOUNTS.md](ACCOUNTS.md).
+
+## Make your own course
+
+Anyone can turn their notes into a course at `create/`, with no code: paste notes (`#` sections, `##` lessons, `Key:`, `Video:`, `Link:`, `Q:` lines) or fill in forms, then study it at `u/?c=<id>` with progress and points tracked like every other course. Courses can be private, shared by link, or public (listed under Community courses). Courses meant to ship with the hub itself still go through [ADDING-A-RESOURCE.md](ADDING-A-RESOURCE.md).

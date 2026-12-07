@@ -13,11 +13,15 @@ Firebase Authentication (Google, GitHub, email + password, phone) and Cloud Fire
 | Profile page | `me/` | Your stats, course progress, activity heatmap, badges, leaderboard, settings, export/import, delete account. Public profiles at `me/#@handle`. |
 | Config | `shared/account-config.js` | The Firebase web config. `null` = local mode (everything works, progress stays in the browser). |
 | Security | `firestore.rules`, `firestore.indexes.json` | Who can read and write what. |
+| Course builder | `create/`, `shared/usercourse.js` | Anyone signed in can make their own course (forms or pasted notes) and keep it private, share it by link, or make it public. |
+| Course viewer | `u/?c=<id>` | Opens a learner-made course on the shared course engine (`shared/course.js`). |
 | SDK | `shared/vendor/firebase.js` | Firebase Auth + Firestore Lite bundled locally (firebase@11), loaded only when accounts are configured. |
 
 **Progress keys.** Anything in `localStorage` whose key starts with `studyhub-` or `studio:`, plus the two original courses' keys (`backend-sprint-v2`, `dotnet-zero-v1`), is progress. It is synced and scored automatically. Courses built on `shared/course.js` use `studyhub-course-<slug>` and need nothing else. A course with its own storage must use a `studyhub-` key and either follow the `{ done: {id: 1}, quiz: {...} }` shape (set `progressKey` in its catalog entry) or get an adapter in `shared/progress.js`.
 
 **Sync rules.** The first time a browser signs in to an account, its guest progress is merged with the account's (union: nothing is lost). After that, the most recent write to each key wins, so undoing a lesson on one device undoes it everywhere. A page reloads once if sync brought new progress for it. Signing out removes the progress from that browser (it stays in the account).
+
+**Learner-made courses.** Stored in `courses/{id}` with an `owner`, a `visibility` (`private`, `link` or `public`) and the sections and lessons (notes, key points, video, study links, quiz, practice). Only the owner can write; `link` courses can be opened by id, `public` ones are also listed under Community courses on the hub. Every piece of text is escaped and then given a small markdown subset (`shared/usercourse.js`), because the course engine renders lesson bodies as HTML. Progress lives under `studyhub-course-u-<id>` and scores like any course, at half the points per lesson (5, and 1 per right quiz answer) so self-made courses cannot outweigh the hub's own. They show on the private profile, not in the public profile record. Deleting an account deletes its courses.
 
 **Data stored.** `progress/{uid}`: one private document with the saved progress. `profiles/{uid}`: name, handle, avatar URL, bio, stats; readable by others only if the user turns on "public". `handles/{handle}`: makes handles unique. Email addresses are never written to Firestore.
 
@@ -26,7 +30,7 @@ Firebase Authentication (Google, GitHub, email + password, phone) and Cloud Fire
 ## Current setup
 
 - Firebase project: `study-hub-80cf7`, web app "Study Hub Web" (config in `shared/account-config.js`).
-- Firestore: `(default)` database in `asia-south1`, rules and the leaderboard index deployed from this repo (`firebase deploy --only firestore`).
+- Firestore: `(default)` database in `asia-south1`, rules and the leaderboard and community-course indexes deployed from this repo (`firebase deploy --only firestore`).
 - Sign-in providers: Email/Password and Google on. GitHub and Phone are turned on in the console (steps below).
 - Phone sign-in uses an invisible reCAPTCHA. Real SMS needs the Blaze (pay as you go) plan; on Spark, add test numbers under Authentication → Sign-in method → Phone.
 

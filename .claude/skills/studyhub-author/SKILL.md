@@ -49,5 +49,6 @@ Most good resources are both: a code course for the words and code, plus Visual 
 - Colours: use the existing family tokens (`--<family>-t/0/1/2/3`) from `shared/iso.css`; do not hard-code new palettes in lessons.
 - Both light and dark themes and a 390px-wide phone must look right.
 - Progress must live under a `studyhub-` localStorage key (the engines already do this) so it syncs to accounts and counts towards points. See `ACCOUNTS.md`. Do not change the sync or scoring rules as part of a content PR.
+- If someone just wants their own notes as a course (no code, no PR), point them to the in-site builder at `create/` instead: it saves to their account and tracks progress the same way.
 
 For the isometric drawing craft itself (shading, painter's order, audits) use the `anatomy` skill in `.claude/skills/anatomy` whenever you create or change a component.
